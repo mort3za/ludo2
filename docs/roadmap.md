@@ -29,7 +29,7 @@ logic audit (2026-12-18). Each one is small; none is fixed yet.
 | 3   | The comment `createDb(); // in-memory SQLite` is wrong when `DB_PATH` is set.                                                                                                                                                                                        | `apps/server/src/index.ts`                       |
 | 4   | A seat that finishes while the game goes on is placed on the server, but no message says so: the client learns the standings only from `finished`, so a player who finished 1st sees nothing until the game ends. A `placed` message would fix it (protocol change). | `rooms/game-session.ts`, `use-game-animation.ts` |
 | 5   | A spectator stays a spectator after "Back to lobby": `joinRoom` refuses a known spectator, so they cannot take a free seat in the next game. The spec does not say what should happen.                                                                               | `rooms/room.ts`                                  |
-| 6   | Four e2e tests are stale: `create-room` (2) and `golden-path` wait for the removed `room-id` test id; `i18n` clicks a "فارسی" button that is now a `<select>` (`LocaleSelect`).                                                                                      | `e2e/*.spec.ts`                                  |
+| 6   | The dice button's `aria-label` ("Roll the dice" / "Dice") is hard-coded English, not translated through vue-i18n.                                                                                                                                                    | `features/match/BoardDice.vue`                   |
 
 ## Unused code
 

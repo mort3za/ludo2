@@ -40,13 +40,15 @@ test("create room → second player joins → both ready → game starts", async
   await guestLogin(player2);
   await player2.goto(roomUrl);
 
-  // Both should see the lobby
-  await expect(player1.getByTestId("room-id")).toHaveText(roomId!);
-  await expect(player2.getByTestId("room-id")).toHaveText(roomId!);
+  // Both should see the lobby (its ready button)
+  await expect(player1.getByTestId("ready-btn")).toBeVisible();
+  await expect(player2.getByTestId("ready-btn")).toBeVisible();
 
-  // The setup list shows joiners/bots and excludes the owner.
-  await expect(player1.getByTestId("player-list")).toContainText("Player2");
-  await expect(player1.getByTestId("player-list")).not.toContainText("Player1");
+  // The setup list shows joiners/bots and excludes the owner. Each browser picks
+  // its own random display name and keeps it in localStorage.
+  const nameOf = (page: Page) => page.evaluate(() => localStorage.getItem("ludo:player-name")!);
+  await expect(player1.getByTestId("player-list")).toContainText(await nameOf(player2));
+  await expect(player1.getByTestId("player-list")).not.toContainText(await nameOf(player1));
 
   // --- Both players ready up ---
   await player1.getByTestId("ready-btn").click();
@@ -84,7 +86,7 @@ test("room join clears stale session and auto-joins", async ({ browser }) => {
 
   await guest.goto(roomUrl);
 
-  await expect(guest.getByTestId("room-id")).toBeVisible({ timeout: 5000 });
+  await expect(guest.getByTestId("ready-btn")).toBeVisible({ timeout: 5000 });
   await expect(guest.locator("text=Disconnected — reconnecting…")).toHaveCount(0);
 
   await hostCtx.close();

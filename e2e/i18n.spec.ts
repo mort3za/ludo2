@@ -10,8 +10,8 @@ test("language switcher toggles to Persian + RTL and persists across reload", as
   await expect(html).toHaveAttribute("dir", "ltr");
   await expect(page.getByRole("heading", { name: "Setup the Game" })).toBeVisible();
 
-  // Switch to Persian via the header switcher.
-  await page.getByRole("button", { name: "فارسی" }).click();
+  // Switch to Persian via the header language select.
+  await page.getByLabel("Language").selectOption("fa");
 
   await expect(html).toHaveAttribute("dir", "rtl");
   await expect(html).toHaveAttribute("lang", "fa");
