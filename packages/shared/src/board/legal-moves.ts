@@ -105,7 +105,7 @@ export function legalMoves(
  *
  * Every home cell — including the final one (H/si/L) — holds at most one token.
  * A seat wins by filling all L home cells one-each, so there is no "goal" cell
- * that allows stacking. See terminal.ts and .claude/planning.md.
+ * that allows stacking. See terminal.ts and docs/decisions/0003.
  *
  * Only the landing cell matters: a token may pass over an occupied home cell as
  * long as it lands on an empty one (home cells are never opponent blocks).

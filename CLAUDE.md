@@ -1,10 +1,50 @@
 # Ludo 2
 
-## Engineering Principles
+Real-time multiplayer Ludo: Bun server (rules engine + WebSocket), Vue 3
+client, shared TypeScript package. Bun workspace monorepo.
+
+## Engineering principles
 
 - **Design for the bigger picture.** Before implementing any change, work out the right way to fit it into the existing architecture and abstractions — extend the system at its natural seams, don't bolt on a local hack. Choose the solution a senior engineer would consider correct system-wide. If the right way costs significantly more than a narrow quick fix, surface the tradeoff before proceeding.
+- **The server decides, the client draws.** Never put a game decision (dice, legality, capture, turn order, result) in the client. Shared pure logic goes in `packages/shared`, which stays framework-free.
+- **Docs follow the code.** A change to rules, protocol, options, timings or architecture updates the matching doc in the same commit. `docs/gameplay.md` is the rules spec: if code and spec disagree, fix one of them on purpose — never leave the drift.
 
-## Tasks & Todos
+## Where to look
+
+| Before you touch…                                | Read                                         |
+| ------------------------------------------------ | -------------------------------------------- |
+| Rules, turns, options, timers, lifetimes         | [docs/gameplay.md](docs/gameplay.md)         |
+| Cell IDs, seats, paths, board drawing            | [docs/board.md](docs/board.md)               |
+| Words like vacant, wall, entry square            | [docs/glossary.md](docs/glossary.md)         |
+| Server/client structure, persistence, bots, auth | [docs/architecture.md](docs/architecture.md) |
+| HTTP routes, WS messages, error codes            | [docs/protocol.md](docs/protocol.md)         |
+| Styling, theme, i18n/RTL, sound                  | [docs/ui.md](docs/ui.md)                     |
+| Running, tests, env vars, CI, deploy             | [docs/development.md](docs/development.md)   |
+| Deferred work, known gaps, unused code           | [docs/roadmap.md](docs/roadmap.md)           |
+| Why something is the way it is                   | [docs/decisions/](docs/decisions/)           |
+
+## Gotchas
+
+- **Turn timer is off in development** (server `NODE_ENV` gate + client `import.meta.env.DEV` gate). No countdown, skip or kick locally is expected, not a bug. Change both gates together.
+- **Sounds stay on pooled `<audio>` elements.** Never Web Audio (iOS mutes it), never one element per play (iOS slows down). See [decisions/0004](docs/decisions/0004-pooled-audio-elements.md).
+- **Home column: one token per square, no goal square.** Never stack on `H/si/4`. See [decisions/0003](docs/decisions/0003-home-column-one-token-per-square.md).
+- **The board must not mirror in RTL.** Only the chrome around it flips.
+- **Timings live in `TIMINGS`** (`packages/shared/src/constants/rules.ts`). The server deadline and client animations both read them; do not copy the numbers.
+- **Translate at the call site.** Every user-facing string goes through vue-i18n; `en.json` is the reference key set for all 15 locales.
+
+## Commands
+
+```bash
+bun run dev        # client :8100, server :8200
+bun run test       # Vitest (client, server, shared)
+bun run types      # type check all workspaces
+bun run lint       # oxlint
+bun run test:e2e   # Playwright
+```
+
+The pre-commit hook runs lint-staged, `types` and `test`.
+
+## Tasks & todos
 
 All implementation work is tracked as Linear issues, **not** in repo files.
 
@@ -14,13 +54,14 @@ All implementation work is tracked as Linear issues, **not** in repo files.
 
 ### How to read todos (via Linear MCP)
 
-Before starting work, list open issues for this project to pick the next task:
+Before starting work, list open issues for this project to pick the next task. Always pass a `state` and a `limit` — the unfiltered list is too large to read.
 
 ```
 mcp__plugin_linear_linear__list_issues
   project: f2727b43-1d7b-4e8e-ad5c-5ec04af336d4
   state: Backlog            # or Todo / In Progress
-  orderBy: createdAt        # phase order (MOR-5 → MOR-55)
+  orderBy: createdAt        # phase order
+  limit: 25
 ```
 
 Fetch a single issue (full description, status, links):
@@ -52,5 +93,5 @@ mcp__plugin_linear_linear__save_issue
 
 - Issues are titled `Phase <n>: <task>`; phase order is the implementation order — do not jump phases without reason.
 - TDD: tests-first items are titled `... (TDD)` — write the failing test before the impl in the same issue.
-- Architecture, scaffold rationale, and deferred work live in [.claude/planning.md](.claude/planning.md). Do not duplicate that content into Linear.
-- Commiting: after finishing every Linear task, create a git commit using /commit-general
+- Architecture lives in [docs/architecture.md](docs/architecture.md), design rationale in [docs/decisions/](docs/decisions/), deferred work and known gaps in [docs/roadmap.md](docs/roadmap.md). Do not duplicate that content into Linear.
+- Committing: after finishing every Linear task, create a git commit using /commit-general.
