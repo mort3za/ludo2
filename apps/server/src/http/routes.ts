@@ -23,6 +23,7 @@ class RateLimiter {
 
   isAllowed(key: string): boolean {
     const now = Date.now() / 1000;
+    if (this.buckets.size > MAX_BUCKETS) this.pruneIdle(now);
     let bucket = this.buckets.get(key);
 
     if (!bucket) {
@@ -41,13 +42,46 @@ class RateLimiter {
     }
     return false;
   }
+
+  /** Drop buckets idle long enough to be full again: they hold no state worth keeping. */
+  private pruneIdle(now: number): void {
+    const refillSeconds = this.capacity / this.refillRate;
+    for (const [key, bucket] of this.buckets) {
+      if (now - bucket.lastRefill >= refillSeconds) this.buckets.delete(key);
+    }
+  }
 }
+
+/** Above this many buckets, idle ones are pruned so the map cannot grow without bound. */
+const MAX_BUCKETS = 10_000;
 
 const authLimiter = new RateLimiter(10, 10); // 10 requests per minute
 const roomsLimiter = new RateLimiter(5, 5); // 5 requests per minute
 
+/**
+ * The client IP for rate limiting. Production sits behind a Cloudflare tunnel:
+ * Cloudflare sets CF-Connecting-IP itself, and appends the real IP as the LAST
+ * X-Forwarded-For entry — earlier entries are whatever the client sent, so
+ * keying on the whole header let a client pick a fresh bucket per request.
+ */
 function getClientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for") ?? "unknown";
+  const cloudflare = req.headers.get("cf-connecting-ip");
+  if (cloudflare) return cloudflare.trim();
+  const forwarded = req.headers.get("x-forwarded-for");
+  const last = forwarded?.split(",").at(-1)?.trim();
+  return last || "unknown";
+}
+
+/** Parse a JSON object body, or null when the body is not valid JSON or not an object. */
+async function readJsonObject(req: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body: unknown = await req.json();
+    return typeof body === "object" && body !== null && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface HttpDeps {
@@ -103,7 +137,10 @@ export function createHttpHandler(deps: HttpDeps) {
 
     // --- Guest Auth: Refresh ---
     if (url.pathname === "/auth/refresh" && method === "POST") {
-      const body = (await req.json()) as Record<string, unknown>;
+      const body = await readJsonObject(req);
+      if (!body) {
+        return logResponse(Response.json({ error: "invalid-body" }, { status: 400 }));
+      }
       const token = typeof body["token"] === "string" ? body["token"] : "";
       if (!token) {
         return logResponse(Response.json({ error: "missing-token" }, { status: 400 }));
@@ -134,7 +171,10 @@ export function createHttpHandler(deps: HttpDeps) {
       let bots = 0;
       const contentType = req.headers.get("content-type") ?? "";
       if (req.body && contentType.includes("application/json")) {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = await readJsonObject(req);
+        if (!body) {
+          return logResponse(Response.json({ error: "invalid-body" }, { status: 400 }));
+        }
 
         const rawBots = body["bots"];
         if (rawBots !== undefined) {

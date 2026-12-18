@@ -41,6 +41,15 @@ const STATIC_ROOT = STATIC_DIR ? resolve(STATIC_DIR) : null;
 const API_PREFIXES = ["/healthz", "/auth", "/rooms", "/games"];
 const isApiPath = (p: string) => API_PREFIXES.some((a) => p === a || p.startsWith(a + "/"));
 
+/** decodeURIComponent, or null when the path holds a malformed escape. */
+function safeDecodePath(pathname: string): string | null {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+}
+
 // Validate JWT_SECRET in production
 if (process.env["NODE_ENV"] === "production") {
   if (!JWT_SECRET || JWT_SECRET === DEFAULT_JWT_SECRET || JWT_SECRET.length < 32) {
@@ -156,9 +165,12 @@ const server = Bun.serve<WsData>({
     // --- Static client (SPA) ---
     if (STATIC_ROOT && req.method === "GET" && !isApiPath(url.pathname)) {
       const ifNoneMatch = req.headers.get("if-none-match");
-      const rel = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
+      // A malformed escape (e.g. "/%E0") makes decodeURIComponent throw: treat
+      // it as no file and fall through to the SPA page instead of a 500.
+      const decoded = safeDecodePath(url.pathname);
+      const rel = normalize(decoded ?? "/").replace(/^(\.\.[/\\])+/, "");
       const candidate = resolve(STATIC_ROOT, "." + (rel.startsWith("/") ? rel : "/" + rel));
-      if (candidate.startsWith(STATIC_ROOT) && !url.pathname.endsWith("/")) {
+      if (decoded !== null && candidate.startsWith(STATIC_ROOT) && !url.pathname.endsWith("/")) {
         const file = Bun.file(candidate);
         if (await file.exists()) return staticFileResponse(file, url.pathname, ifNoneMatch);
       }
@@ -178,6 +190,10 @@ const server = Bun.serve<WsData>({
     return httpHandler(req);
   },
   websocket: {
+    // Client messages are tiny (the largest, set_options, is under 1 KB). Bun's
+    // 16 MB default would let one socket push megabytes through JSON.parse and
+    // name sanitizing; anything larger than this closes the socket.
+    maxPayloadLength: 64 * 1024,
     open(ws) {
       const { playerId, roomId } = ws.data;
 

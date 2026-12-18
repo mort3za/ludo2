@@ -228,6 +228,71 @@ describe("HTTP routes", () => {
   });
 
   // --- 404 ---
+  describe("bad bodies and rate-limit keys", () => {
+    it("answers 400, not a crash, for a refresh body that is not JSON", async () => {
+      const res = await handler(
+        new Request("http://localhost/auth/refresh", { method: "POST", body: "{not json" }),
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "invalid-body" });
+    });
+
+    it("answers 400 for a refresh body that is JSON but not an object", async () => {
+      const res = await handler(
+        new Request("http://localhost/auth/refresh", { method: "POST", body: "null" }),
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "invalid-body" });
+    });
+
+    it("answers 400 for a room-create body that is not JSON", async () => {
+      const token = await auth.issue("p1");
+      const res = await handler(
+        new Request("http://localhost/rooms", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            "X-Forwarded-For": "198.51.100.20",
+          },
+          body: "{not json",
+        }),
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "invalid-body" });
+    });
+
+    it("a fake X-Forwarded-For prefix does not give a fresh rate-limit bucket", async () => {
+      // Behind Cloudflare the real client IP is the LAST X-Forwarded-For entry;
+      // anything before it is whatever the client sent.
+      const statuses: number[] = [];
+      for (let i = 0; i < 12; i++) {
+        const res = await handler(
+          new Request("http://localhost/auth/guest", {
+            method: "POST",
+            headers: { "X-Forwarded-For": `10.0.0.${i}, 203.0.113.7` },
+          }),
+        );
+        statuses.push(res.status);
+      }
+      expect(statuses.filter((s) => s === 429).length).toBeGreaterThan(0);
+    });
+
+    it("keys the rate limit on CF-Connecting-IP when Cloudflare sends it", async () => {
+      const statuses: number[] = [];
+      for (let i = 0; i < 12; i++) {
+        const res = await handler(
+          new Request("http://localhost/auth/guest", {
+            method: "POST",
+            headers: { "CF-Connecting-IP": "203.0.113.8", "X-Forwarded-For": `10.1.0.${i}` },
+          }),
+        );
+        statuses.push(res.status);
+      }
+      expect(statuses.filter((s) => s === 429).length).toBeGreaterThan(0);
+    });
+  });
+
   describe("unknown routes", () => {
     it("returns 404", async () => {
       const res = await handler(new Request("http://localhost/nope"));
