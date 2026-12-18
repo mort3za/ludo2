@@ -33,11 +33,13 @@ export function scheduleBotTurn(
     // Normal play mutates session.state in place, so the reference stays stable.
     if (session.state !== state || state.status === "finished") return;
 
-    const rollMsgs = handleRoll(session);
-    broadcast(rollMsgs);
-
-    const hasFinished = rollMsgs.some((m) => m.type === "finished");
-    if (hasFinished) return;
+    // A game restored after a restart may already be past the roll ("moving"):
+    // then the bot only has to pick. Rolling again would only send "not-rolling".
+    if (state.status === "rolling") {
+      const rollMsgs = handleRoll(session);
+      broadcast(rollMsgs);
+      if (rollMsgs.some((m) => m.type === "finished")) return;
+    }
 
     if (session.state.status === "moving") {
       // Multiple legal moves — bot must pick one

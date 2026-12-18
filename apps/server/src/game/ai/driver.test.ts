@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { scheduleBotTurn } from "./driver.js";
-import type { GameSession } from "../../rooms/game-session.js";
+import { createGameSession, type GameSession } from "../../rooms/game-session.js";
+import { initGame } from "../../rooms/init-game.js";
+import { addBotMember, createRoom } from "../../rooms/room.js";
+import { createSeededRng } from "../rng/rng.js";
 import { TIMINGS, type GameState, type ServerMessage, type Seat, type Token } from "@ludo/shared";
 import { makeState as buildState, seat, tok } from "../../test/make-state.js";
 
@@ -143,5 +146,62 @@ describe("scheduleBotTurn", () => {
     scheduleBotTurn(session, broadcast);
     vi.runAllTimers();
     expect(broadcast).not.toHaveBeenCalled();
+  });
+});
+
+describe("scheduleBotTurn — resumed mid-turn", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("a bot restored while it waits to pick moves on, without a second roll", () => {
+    // A restart between the bot's roll and its pick persists status "moving".
+    const session = makeSession({
+      activeSeat: 2,
+      status: "moving",
+      diceValue: 3,
+      tokens: [
+        tok("1-1", "blue", "Y/1/1"),
+        tok("2-1", "red", "T/14"),
+        tok("2-2", "red", "T/20"),
+        tok("2-3", "red", "Y/2/3"),
+        tok("2-4", "red", "Y/2/4"),
+      ],
+    });
+    const sent: ServerMessage[] = [];
+    scheduleBotTurn(session, (msgs) => sent.push(...msgs));
+
+    vi.runAllTimers();
+
+    expect(sent.filter((m) => m.type === "error")).toEqual([]);
+    expect(sent.filter((m) => m.type === "rolled")).toEqual([]);
+    expect(sent.some((m) => m.type === "moved")).toBe(true);
+  });
+});
+
+describe("scheduleBotTurn — a bots-only game (gameplay §1)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("plays to the end on its own, with no error and one result", () => {
+    const rng = createSeededRng(7);
+    let room = createRoom("r1", 8, 0);
+    for (let i = 0; i < 4; i++) {
+      const added = addBotMember(
+        room,
+        () => (["aggressor", "defender", "sprinter"] as const)[i % 3]!,
+      );
+      if (added.ok) room = added.room;
+    }
+    const session = createGameSession(initGame(room, "g1", rng));
+    session.rng = rng;
+    const sent: ServerMessage[] = [];
+
+    scheduleBotTurn(session, (msgs) => sent.push(...msgs));
+    for (let i = 0; i < 50 && session.state.status !== "finished"; i++) vi.runAllTimers();
+
+    expect(session.state.status).toBe("finished");
+    expect(sent.filter((m) => m.type === "error")).toEqual([]);
+    expect(sent.filter((m) => m.type === "finished")).toHaveLength(1);
+    expect(session.state.standings).toHaveLength(4);
   });
 });
