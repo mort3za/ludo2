@@ -1,8 +1,7 @@
 import { createGuestAuth } from "./auth/guest-auth.js";
 import {
   createRoom,
-  joinRoom,
-  joinAsSpectator,
+  admitPlayer,
   addBotMember,
   isExpired,
   isPastMatchLifetime,
@@ -223,12 +222,7 @@ const server = Bun.serve<WsData>({
       // Join room
       const room = rooms.get(roomId)!;
       const isExistingMember = room.members.has(playerId) || room.spectators.has(playerId);
-      let joinResult = joinRoom(room, playerId, ws.data.name);
-
-      // If room is full and game is running, allow as spectator
-      if (!joinResult.ok && joinResult.error === "room-full" && room.phase === "playing") {
-        joinResult = joinAsSpectator(room, playerId);
-      }
+      const joinResult = admitPlayer(room, playerId, ws.data.name);
 
       if (joinResult.ok) {
         rooms.set(roomId, joinResult.room);
@@ -322,8 +316,7 @@ let expireInterval = setInterval(() => {
     if (
       isExpired(room, now) &&
       (room.phase === "lobby" || room.phase === "post-game") &&
-      !router.hasConnectedPlayers(roomId) &&
-      room.spectators.size === 0
+      !router.hasConnectedPlayers(roomId)
     ) {
       // The persisted game is kept (flagged completed) for the whole post-game
       // window so a mid-window restart doesn't lose it; delete it now.

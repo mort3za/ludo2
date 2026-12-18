@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  admitPlayer,
   createRoom,
   joinRoom,
   removeMember,
@@ -493,5 +494,40 @@ describe("addBotMember", () => {
       const newBot = [...room.members.values()].find((m) => m.personality === pers)!;
       expect(newBot.personality).toBe(pers);
     }
+  });
+});
+
+describe("admitPlayer (gameplay §2, §7)", () => {
+  function playingRoom(): Room {
+    let room = createRoom("r1", 8, 0);
+    room = (joinRoom(room, "p1") as { ok: true; room: Room }).room;
+    room = (joinRoom(room, "p2") as { ok: true; room: Room }).room;
+    return { ...room, phase: "playing", gameId: "g1" };
+  }
+
+  it("seats a newcomer as a member while the room is in its lobby", () => {
+    const result = admitPlayer(createRoom("r1", 8, 0), "p1", "Alice");
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.room.members.get("p1")?.name).toBe("Alice");
+  });
+
+  it("lets a newcomer watch a running game as a spectator", () => {
+    const result = admitPlayer(playingRoom(), "late");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.room.spectators.has("late")).toBe(true);
+      expect(result.room.members.has("late")).toBe(false);
+    }
+  });
+
+  it("lets a newcomer watch a finished game as a spectator", () => {
+    const result = admitPlayer({ ...playingRoom(), phase: "post-game" }, "late");
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.room.spectators.has("late")).toBe(true);
+  });
+
+  it("does not turn a seated member into a spectator on reconnect", () => {
+    const result = admitPlayer(playingRoom(), "p1");
+    expect(result).toEqual({ ok: false, error: "already-joined" });
   });
 });

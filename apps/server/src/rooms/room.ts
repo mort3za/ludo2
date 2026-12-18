@@ -116,6 +116,21 @@ export function joinRoom(
 }
 
 /**
+ * Admit a connecting player. A lobby seats a newcomer as a member; a running
+ * or finished game lets a newcomer watch as a spectator (gameplay §7). A player
+ * who is already a member or spectator gets "already-joined" and keeps their role.
+ */
+export function admitPlayer(
+  room: Room,
+  playerId: string,
+  requestedName?: string,
+): Result<{ room: Room }> {
+  return room.phase === "lobby"
+    ? joinRoom(room, playerId, requestedName)
+    : joinAsSpectator(room, playerId);
+}
+
+/**
  * Allow a player to join an in-progress game as a spectator.
  * Spectators watch read-only and cannot affect game state.
  */
