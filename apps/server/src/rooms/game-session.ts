@@ -142,7 +142,10 @@ export function handleRoll(session: GameSession): ServerMessage[] {
     if (!outcome.extraTurn) {
       advanceTurn(session, messages);
     } else {
+      // Bonus roll: a fresh turn for the same seat, so clear the dice like
+      // advanceTurn does (and like the client does on every "turn").
       state.status = "rolling";
+      state.diceValue = null;
       messages.push({
         type: "turn",
         seat: state.activeSeat,
@@ -151,6 +154,10 @@ export function handleRoll(session: GameSession): ServerMessage[] {
     }
     return messages;
   }
+
+  // A roll with legal moves always enters "moving" (the client does the same on
+  // "rolled"), so handleMove — auto or picked — only ever runs after a roll.
+  state.status = "moving";
 
   const activeIsBot = state.seats.find((s) => s.index === state.activeSeat)?.isBot ?? false;
   const shouldAutoMove = activeIsBot || state.options.autoMoveEnabled;
@@ -170,7 +177,6 @@ export function handleRoll(session: GameSession): ServerMessage[] {
   }
 
   // Multiple non-equivalent moves (or auto-move off) — wait for pick.
-  state.status = "moving";
   return messages;
 }
 
@@ -178,9 +184,7 @@ export function handleMove(session: GameSession, tokenId: string): ServerMessage
   const { state } = session;
   const messages: ServerMessage[] = [];
 
-  if (state.status !== "moving" && state.status !== "rolling") {
-    return [{ type: "error", message: "not-moving" }];
-  }
+  if (state.status !== "moving") return [{ type: "error", message: "not-moving" }];
 
   const seatTokens = state.tokens.filter((t) => session.colorToSeat[t.color] === state.activeSeat);
   const moves = legalMoves(

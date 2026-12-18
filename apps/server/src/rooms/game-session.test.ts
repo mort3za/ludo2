@@ -532,3 +532,92 @@ describe("turn timing", () => {
     vi.useRealTimers();
   });
 });
+
+describe("turn flow — dice and status stay in step with the client", () => {
+  // Seat 1 can do nothing with a 6: three tokens sit too deep in the home
+  // column, and the yard token cannot deploy onto red's wall on T/1.
+  const noMoveOnSix: Token[] = [
+    { id: "1-1", color: "blue", cell: "H/1/1" },
+    { id: "1-2", color: "blue", cell: "H/1/3" },
+    { id: "1-3", color: "blue", cell: "H/1/4" },
+    { id: "1-4", color: "blue", cell: "Y/1/4" },
+    { id: "2-1", color: "red", cell: "T/1" },
+    { id: "2-2", color: "red", cell: "T/1" },
+    { id: "2-3", color: "red", cell: "Y/2/3" },
+    { id: "2-4", color: "red", cell: "Y/2/4" },
+  ];
+
+  it("a 6 with no legal move keeps the turn and clears the dice, like any new turn", () => {
+    const state = makeState({
+      tokens: noMoveOnSix,
+      options: { ...makeState().options, wallEnabled: true },
+    });
+    const session = createGameSession(state);
+    session.forcedRolls.set(1, 6);
+
+    const msgs = handleRoll(session);
+
+    expect(msgs.map((m) => m.type)).toEqual(["rolled", "turn"]);
+    expect(session.state.activeSeat).toBe(1);
+    expect(session.state.status).toBe("rolling");
+    // The client clears its dice on every "turn" (applyTurn); a reconnect
+    // snapshot must match that, not show a stale 6.
+    expect(session.state.diceValue).toBeNull();
+  });
+
+  it("refuses a move while the seat still has to roll, whatever diceValue says", () => {
+    const state = makeState({
+      tokens: [
+        { id: "1-1", color: "blue", cell: "T/5" },
+        { id: "2-1", color: "red", cell: "Y/2/1" },
+      ],
+      status: "rolling",
+      diceValue: 6,
+    });
+    const session = createGameSession(state);
+
+    const msgs = handleMove(session, "1-1");
+
+    expect(msgs).toEqual([{ type: "error", message: "not-moving" }]);
+    expect(session.state.tokens.find((t) => t.id === "1-1")!.cell).toBe("T/5");
+  });
+
+  it("auto-deploys when every legal move is a yard deploy", () => {
+    const state = makeState({
+      tokens: [
+        { id: "1-1", color: "blue", cell: "Y/1/1" },
+        { id: "1-2", color: "blue", cell: "Y/1/2" },
+        { id: "2-1", color: "red", cell: "Y/2/1" },
+      ],
+    });
+    const session = createGameSession(state);
+    session.forcedRolls.set(1, 6);
+
+    const msgs = handleRoll(session);
+
+    const moved = msgs.find((m) => m.type === "moved");
+    expect(moved).toMatchObject({ to: "T/1" });
+    expect(session.state.status).toBe("rolling");
+    expect(session.state.activeSeat).toBe(1);
+  });
+
+  it("the third 6 in a row is void even when a move exists, and the turn passes", () => {
+    const state = makeState({
+      tokens: [
+        { id: "1-1", color: "blue", cell: "T/5" },
+        { id: "2-1", color: "red", cell: "Y/2/1" },
+      ],
+      consecutiveSixes: 2,
+      options: { ...makeState().options, consecutiveSixLimitEnabled: true },
+    });
+    const session = createGameSession(state);
+    session.forcedRolls.set(1, 6);
+
+    const msgs = handleRoll(session);
+
+    expect(msgs.map((m) => m.type)).toEqual(["rolled", "turn"]);
+    expect(session.state.activeSeat).toBe(2);
+    expect(session.state.tokens.find((t) => t.id === "1-1")!.cell).toBe("T/5");
+    expect(session.state.consecutiveSixes).toBe(0);
+  });
+});
