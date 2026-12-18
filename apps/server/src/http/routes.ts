@@ -87,10 +87,18 @@ async function readJsonObject(req: Request): Promise<Record<string, unknown> | n
 export interface HttpDeps {
   auth: GuestAuth;
   db: Db;
+  /**
+   * Per-IP rate limits on guest login and room create. On by default; the
+   * server turns it off outside production, where every local client (dev,
+   * e2e) shares one IP and would throttle the others.
+   */
+  rateLimit?: boolean;
 }
 
 export function createHttpHandler(deps: HttpDeps) {
-  const { auth, db } = deps;
+  const { auth, db, rateLimit = true } = deps;
+  const allowed = (limiter: RateLimiter, req: Request) =>
+    !rateLimit || limiter.isAllowed(getClientIp(req));
 
   return async function handle(req: Request): Promise<Response> {
     const url = new URL(req.url);
@@ -121,8 +129,7 @@ export function createHttpHandler(deps: HttpDeps) {
 
     // --- Guest Auth: Issue ---
     if (url.pathname === "/auth/guest" && method === "POST") {
-      const clientIp = getClientIp(req);
-      if (!authLimiter.isAllowed(clientIp)) {
+      if (!allowed(authLimiter, req)) {
         return logResponse(
           Response.json(
             { error: "rate-limited" },
@@ -154,8 +161,7 @@ export function createHttpHandler(deps: HttpDeps) {
 
     // --- Room Create ---
     if (url.pathname === "/rooms" && method === "POST") {
-      const clientIp = getClientIp(req);
-      if (!roomsLimiter.isAllowed(clientIp)) {
+      if (!allowed(roomsLimiter, req)) {
         return logResponse(
           Response.json(
             { error: "rate-limited" },

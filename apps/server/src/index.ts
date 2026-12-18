@@ -115,7 +115,11 @@ for (const row of getActiveGames(db)) {
   router.restoreSession(row.roomId, restored.session);
 }
 
-const httpHandler = createHttpHandler({ auth, db });
+const httpHandler = createHttpHandler({
+  auth,
+  db,
+  rateLimit: process.env["NODE_ENV"] === "production",
+});
 
 // Map Bun WebSocket → WsClient for lifecycle management
 const wsClients = new WeakMap<object, WsClient>();

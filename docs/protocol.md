@@ -22,7 +22,8 @@ JSON object gets `400 invalid-body`.
 | GET    | `/rooms/:roomId/result`  | Bearer | → `{state, endedAt}` of the last finished game. `404` none, `410` after the 15-min post-game window. |
 | GET    | `/games/:gameId/history` | Bearer | → `{entries: []}`. Always empty today: no code writes the move log.                                  |
 
-Rate-limited requests get `429` with `Retry-After: 60`. The client IP is
+Rate limits apply in production only. Rate-limited requests get `429` with
+`Retry-After: 60`. The client IP is
 `CF-Connecting-IP`, else the last `X-Forwarded-For` entry (the one Cloudflare
 adds; earlier entries come from the client).
 

@@ -53,6 +53,7 @@ switches the client.
 | Database       | `:memory:` unless `DB_PATH` is set.                                | File at `DB_PATH`; parent folder is created.                                     |
 | Client serving | Vite on :8100, proxy to :8200.                                     | Server serves `STATIC_DIR` (the built SPA).                                      |
 | Debug tools    | On (see below).                                                    | Refused (`debug-disabled`).                                                      |
+| Rate limits    | Off: dev and e2e clients all share one IP.                         | Guest login 10/min, room create 5/min per client IP.                             |
 | Undo history   | Kept (max 100 states per game).                                    | Not kept.                                                                        |
 | Service worker | Not registered.                                                    | Caches background images.                                                        |
 | WS log         | Client logs every message to the console.                          | Silent.                                                                          |

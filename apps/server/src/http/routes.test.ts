@@ -293,6 +293,23 @@ describe("HTTP routes", () => {
     });
   });
 
+  describe("rate limit switch", () => {
+    it("never answers 429 when rate limiting is off (development, e2e)", async () => {
+      const open = createHttpHandler({ auth, db, rateLimit: false });
+      const statuses: number[] = [];
+      for (let i = 0; i < 20; i++) {
+        const res = await open(
+          new Request("http://localhost/auth/guest", {
+            method: "POST",
+            headers: { "CF-Connecting-IP": "203.0.113.99" },
+          }),
+        );
+        statuses.push(res.status);
+      }
+      expect(statuses.every((s) => s === 200)).toBe(true);
+    });
+  });
+
   describe("unknown routes", () => {
     it("returns 404", async () => {
       const res = await handler(new Request("http://localhost/nope"));
