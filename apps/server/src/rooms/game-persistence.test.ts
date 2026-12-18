@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { createRoom, joinRoom, type Room } from "./room.js";
+import { addBotMember, createRoom, joinRoom, type Room } from "./room.js";
 import { initGame } from "./init-game.js";
-import { createGameSession } from "./game-session.js";
+import { createGameSession, handleRoll, handleTimeout } from "./game-session.js";
 import { serializeGame, deserializeGame } from "./game-persistence.js";
 import type { Rng } from "../game/rng/rng.js";
 
@@ -49,6 +49,28 @@ describe("game persistence round-trip", () => {
     // colorToSeat is recomputed from seats, deadline is reset (not 0) for a timed game.
     expect(restored.session.turnDeadline).toBeGreaterThan(0);
     expect(restored.session.colorToSeat).toEqual(session.colorToSeat);
+  });
+
+  it("keeps a kicked seat, the bots and their personality, and play goes on", () => {
+    let { room } = setup();
+    room = (addBotMember(room, () => "defender") as { ok: true; room: Room }).room;
+    const session = createGameSession(initGame(room, "game-1", mockRng));
+    // Kick seat 1 (human p1) the real way: three missed turns.
+    session.seatMisses.set(1, 2);
+    handleTimeout(session);
+    expect(session.state.seats[0]!.state).toBe("vacant");
+
+    const restored = deserializeGame("room-1", serializeGame(room, session), 9999)!;
+
+    expect(restored.session.state.seats[0]!.state).toBe("vacant");
+    expect(restored.session.state.tokens.some((t) => t.id.startsWith("1-"))).toBe(false);
+    const bot = [...restored.room.members.values()].find((m) => m.kind === "bot")!;
+    expect(bot).toMatchObject({ ready: true, personality: "defender" });
+    // The restored game is playable: the seat on turn can roll.
+    const onTurn = restored.session.state.activeSeat;
+    expect(onTurn).not.toBe(1);
+    const msgs = handleRoll(restored.session);
+    expect(msgs[0]).toMatchObject({ type: "rolled", seat: onTurn });
   });
 
   it("returns null for malformed JSON", () => {
