@@ -65,7 +65,8 @@
     "roll": "Бросок",
     "loadingGame": "Загрузка игры…",
     "captureSentHome": "Фишка {color} отправлена домой",
-    "secondsSuffix": "с"
+    "secondsSuffix": "с",
+    "youFinished": "Ваше место: {place} — смотрите за остальными"
   },
   "spectator": {
     "badge": "Наблюдение",

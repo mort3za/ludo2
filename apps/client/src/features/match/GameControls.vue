@@ -41,7 +41,16 @@ const phase = computed(() => {
   return "waiting" as const;
 });
 
+/** 1-based place once this player has filled their home column, else null. */
+const myPlace = computed(() => {
+  const index = props.state.standings.indexOf(props.mySeat);
+  return index === -1 ? null : index + 1;
+});
+
 const statusText = computed(() => {
+  if (myPlace.value !== null) {
+    return t("match.youFinished", { place: t(`postgame.ordinal.${myPlace.value}`) });
+  }
   switch (phase.value) {
     case "waiting":
       if (activeSeatIsBot.value)

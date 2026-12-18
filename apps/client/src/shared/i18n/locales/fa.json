@@ -73,7 +73,8 @@
     "roll": "تاس",
     "loadingGame": "در حال بارگذاری بازی…",
     "captureSentHome": "مهرهٔ {color} به خانه فرستاده شد",
-    "secondsSuffix": "ث"
+    "secondsSuffix": "ث",
+    "youFinished": "شما {place} شدید — در حال تماشای بقیه"
   },
   "spectator": {
     "badge": "تماشاگر",

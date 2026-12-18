@@ -123,6 +123,9 @@ describe("handleMove — standings and finished", () => {
 
     const finishedMsg = msgs.find((m) => m.type === "finished");
     expect(finishedMsg).toBeUndefined();
+    // Everyone is told at once that seat 1 is placed, before the next turn.
+    expect(msgs.map((m) => m.type)).toEqual(["moved", "placed", "turn"]);
+    expect(msgs.find((m) => m.type === "placed")).toEqual({ type: "placed", standings: [1] });
 
     // Turn should advance (skip seat 1 since it finished)
     const turnMsg = msgs.find((m) => m.type === "turn");

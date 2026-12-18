@@ -65,7 +65,8 @@
     "roll": "Lançar",
     "loadingGame": "Carregando jogo…",
     "captureSentHome": "A peça de {color} foi enviada de volta à base",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Você terminou em {place} lugar — assistindo aos outros"
   },
   "spectator": {
     "badge": "Assistindo",

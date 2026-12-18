@@ -65,7 +65,8 @@
     "roll": "振る",
     "loadingGame": "ゲームを読み込み中…",
     "captureSentHome": "{color}の駒が振り出しに戻されました",
-    "secondsSuffix": "秒"
+    "secondsSuffix": "秒",
+    "youFinished": "{place}でゴール — 他のプレイヤーを観戦中"
   },
   "spectator": {
     "badge": "観戦中",

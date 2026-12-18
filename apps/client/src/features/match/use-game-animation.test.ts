@@ -301,4 +301,18 @@ describe("useGameAnimation", () => {
 
     expect(gameState.value?.tokens.find((token) => token.id === "b1")?.cell).toBe("T/6");
   });
+
+  it("stores the standings from a placed message, after the move it follows", () => {
+    vi.useFakeTimers();
+    const { gameState, handleMessage } = useGameAnimation();
+    handleMessage({ type: "state", state: makeState({ status: "moving", diceValue: 1 }) });
+
+    handleMessage({ type: "moved", tokenId: "b1", to: "T/6", path: ["T/6"] });
+    handleMessage({ type: "placed", standings: [1] });
+    // Queued behind the move animation, like every game event.
+    expect(gameState.value?.standings).toEqual([]);
+
+    vi.runAllTimers();
+    expect(gameState.value?.standings).toEqual([1]);
+  });
 });

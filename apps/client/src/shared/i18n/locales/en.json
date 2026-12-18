@@ -75,7 +75,8 @@
     "roll": "Roll",
     "loadingGame": "Loading game…",
     "captureSentHome": "{color}'s token sent home",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "You finished {place} — watching the rest"
   },
   "spectator": {
     "badge": "Spectating",

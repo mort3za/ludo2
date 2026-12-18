@@ -32,7 +32,7 @@ export interface GameAnimationState {
  * - "state" message: replace entire game state (reconnect/initial sync)
  * - "moved" message: set animating token, then update position on animation end
  * - "captured" message: animate capture (token returns to yard)
- * - "rolled" / "turn" / "finished" / "kicked": update state directly
+ * - "rolled" / "turn" / "placed" / "finished" / "kicked": update state directly
  */
 export function useGameAnimation(
   onAppliedMessage?: (msg: ServerMessage) => void,
@@ -166,6 +166,7 @@ export function useGameAnimation(
       msg.type === "moved" ||
       msg.type === "captured" ||
       msg.type === "turn" ||
+      msg.type === "placed" ||
       msg.type === "finished" ||
       msg.type === "kicked"
     );
@@ -304,6 +305,11 @@ export function useGameAnimation(
         emitAppliedMessage(msg);
         break;
       }
+
+      case "placed":
+        if (gameState.value) gameState.value.standings = msg.standings;
+        emitAppliedMessage(msg);
+        break;
 
       case "finished":
         clearStackingPriority();

@@ -16,17 +16,13 @@ import { initGame } from "./init-game.js";
 import { createRoom } from "./room.js";
 import { createSeededRng } from "../game/rng/rng.js";
 
-/**
- * The fields a client can see. Server-only: consecutiveSixes, and standings
- * while the game runs — a seat that finishes mid-game is placed on the server
- * but no message says so; the client learns the standings from "finished".
- */
+/** The fields a client can see; consecutiveSixes is server-only bookkeeping. */
 function visible(state: GameState) {
   return {
     status: state.status,
     activeSeat: state.activeSeat,
     diceValue: state.diceValue,
-    standings: state.status === "finished" ? [...state.standings] : [],
+    standings: [...state.standings],
     seats: state.seats.map((s) => `${s.index}:${s.state}`),
     tokens: Object.fromEntries(state.tokens.map((t) => [t.id, t.cell])),
   };

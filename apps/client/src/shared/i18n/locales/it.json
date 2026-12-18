@@ -65,7 +65,8 @@
     "roll": "Tira",
     "loadingGame": "Caricamento partita…",
     "captureSentHome": "La pedina di {color} è stata rimandata alla base",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Hai finito {place} — guardi gli altri"
   },
   "spectator": {
     "badge": "In osservazione",

@@ -65,7 +65,8 @@
     "roll": "ارمِ",
     "loadingGame": "جارٍ تحميل اللعبة…",
     "captureSentHome": "أُعيدت قطعة {color} إلى القاعدة",
-    "secondsSuffix": "ث"
+    "secondsSuffix": "ث",
+    "youFinished": "حللت في المركز {place} — تشاهد الباقين"
   },
   "spectator": {
     "badge": "مشاهدة",

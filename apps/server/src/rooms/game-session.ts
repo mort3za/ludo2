@@ -245,6 +245,10 @@ export function handleMove(session: GameSession, tokenId: string): ServerMessage
     messages.push({ type: "finished", standings: state.standings });
     return messages;
   }
+  // The game goes on without the seat that just finished: tell everyone now.
+  if (terminal.seatFinished !== null) {
+    messages.push({ type: "placed", standings: [...state.standings] });
+  }
 
   // Check for extra turn (rolled a 6 and no forfeit). A seat that just finished
   // has nothing left to move, so its bonus roll is dropped.

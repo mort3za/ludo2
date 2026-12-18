@@ -65,7 +65,8 @@
     "roll": "掷骰",
     "loadingGame": "正在加载游戏…",
     "captureSentHome": "{color}的棋子被送回基地",
-    "secondsSuffix": "秒"
+    "secondsSuffix": "秒",
+    "youFinished": "你获得{place}名 — 正在观看其他玩家"
   },
   "spectator": {
     "badge": "观战中",

@@ -68,5 +68,11 @@ export type ServerMessage =
        */
       serverNow?: number;
     }
+  /**
+   * A seat finished while the game goes on. Carries the full standings so far,
+   * so the client never has to work out a place itself. At game end "finished"
+   * carries the standings instead.
+   */
+  | { type: "placed"; standings: number[] }
   | { type: "finished"; standings: number[] }
   | { type: "kicked"; seat: number };

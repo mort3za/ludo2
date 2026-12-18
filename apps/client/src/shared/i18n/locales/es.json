@@ -65,7 +65,8 @@
     "roll": "Lanzar",
     "loadingGame": "Cargando partida…",
     "captureSentHome": "La ficha de {color} fue enviada a casa",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Terminaste en {place} lugar — mirando al resto"
   },
   "spectator": {
     "badge": "Como espectador",

@@ -100,7 +100,8 @@ Runtime: Bun (`Bun.serve` with WebSocket upgrade). Libraries: `drizzle-orm`
 3. `handleMove` recomputes `legalMoves`, rejects anything not in it, applies
    the move and capture, updates standings, picks the next turn.
 4. The router broadcasts `moved` (with the full `path`), maybe `captured`,
-   then `turn` or `finished`.
+   maybe `placed` (a seat finished, the game goes on), then `turn` or
+   `finished`.
 5. The router re-arms the turn timer or schedules the bot, and saves the
    snapshot.
 

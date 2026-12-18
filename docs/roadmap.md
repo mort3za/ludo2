@@ -19,16 +19,15 @@ Keep each of these behind a clear seam (an option, a module), never hard-coded.
 
 ## Known gaps
 
-Rows 1–3 were found while rewriting these docs (2026-12-01), rows 4–5 by the
+Rows 1–3 were found while rewriting these docs (2026-12-01), row 4 by the
 logic audit (2026-12-18). Each one is small; none is fixed yet.
 
-| #   | Gap                                                                                                                                                                                                                                                                  | Where                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1   | Font stacks start with `akkurat` and `fragmentMono`, which are not bundled.                                                                                                                                                                                          | `apps/client/src/styles/main.css`                |
-| 2   | `scripts/deploy.sh` (rsync + systemd + `--migrate`) does not match the real deploy (Docker Compose via GitHub Actions).                                                                                                                                              | `scripts/deploy.sh`                              |
-| 3   | The comment `createDb(); // in-memory SQLite` is wrong when `DB_PATH` is set.                                                                                                                                                                                        | `apps/server/src/index.ts`                       |
-| 4   | A seat that finishes while the game goes on is placed on the server, but no message says so: the client learns the standings only from `finished`, so a player who finished 1st sees nothing until the game ends. A `placed` message would fix it (protocol change). | `rooms/game-session.ts`, `use-game-animation.ts` |
-| 5   | The dice button's `aria-label` ("Roll the dice" / "Dice") is hard-coded English, not translated through vue-i18n.                                                                                                                                                    | `features/match/BoardDice.vue`                   |
+| #   | Gap                                                                                                                     | Where                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| 1   | Font stacks start with `akkurat` and `fragmentMono`, which are not bundled.                                             | `apps/client/src/styles/main.css` |
+| 2   | `scripts/deploy.sh` (rsync + systemd + `--migrate`) does not match the real deploy (Docker Compose via GitHub Actions). | `scripts/deploy.sh`               |
+| 3   | The comment `createDb(); // in-memory SQLite` is wrong when `DB_PATH` is set.                                           | `apps/server/src/index.ts`        |
+| 4   | The dice button's `aria-label` ("Roll the dice" / "Dice") is hard-coded English, not translated through vue-i18n.       | `features/match/BoardDice.vue`    |
 
 ## Unused code
 

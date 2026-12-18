@@ -65,7 +65,8 @@
     "roll": "Gooien",
     "loadingGame": "Spel laden…",
     "captureSentHome": "De pion van {color} is naar huis gestuurd",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Je bent {place} geworden — je kijkt naar de rest"
   },
   "spectator": {
     "badge": "Toeschouwer",

@@ -137,7 +137,8 @@ See [decisions/0003](decisions/0003-home-column-one-token-per-square.md).
 - A seat **finishes** when all 4 of its tokens are in its home column — which,
   with one token per square, means all 4 squares are full.
 - Finished seats go into the **standings** in the order they finish (1st,
-  2nd, …). Play continues for everyone else.
+  2nd, …). Every player is told at once, and the finished player sees their
+  place while play continues for everyone else.
 - When only **one** unfinished active seat is left, the server places it at
   once and the game ends. Nobody plays alone.
 

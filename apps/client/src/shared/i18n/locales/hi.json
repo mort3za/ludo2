@@ -65,7 +65,8 @@
     "roll": "फेंकें",
     "loadingGame": "खेल लोड हो रहा है…",
     "captureSentHome": "{color} की गोटी घर भेज दी गई",
-    "secondsSuffix": "से"
+    "secondsSuffix": "से",
+    "youFinished": "आप {place} स्थान पर रहे — बाकी को देख रहे हैं"
   },
   "spectator": {
     "badge": "दर्शक",

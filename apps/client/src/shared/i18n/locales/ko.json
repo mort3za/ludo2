@@ -65,7 +65,8 @@
     "roll": "굴리기",
     "loadingGame": "게임을 불러오는 중…",
     "captureSentHome": "{color}의 말이 집으로 돌아갔습니다",
-    "secondsSuffix": "초"
+    "secondsSuffix": "초",
+    "youFinished": "{place}로 완주 — 다른 플레이어 관전 중"
   },
   "spectator": {
     "badge": "관전 중",

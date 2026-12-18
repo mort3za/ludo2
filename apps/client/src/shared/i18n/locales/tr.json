@@ -65,7 +65,8 @@
     "roll": "At",
     "loadingGame": "Oyun yükleniyor…",
     "captureSentHome": "{color} taşı başlangıca gönderildi",
-    "secondsSuffix": "sn"
+    "secondsSuffix": "sn",
+    "youFinished": "{place} oldun — diğerlerini izliyorsun"
   },
   "spectator": {
     "badge": "İzleniyor",

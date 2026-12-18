@@ -65,7 +65,8 @@
     "roll": "Lancer",
     "loadingGame": "Chargement de la partie…",
     "captureSentHome": "Le pion de {color} est renvoyé à la base",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Tu as fini {place} — tu regardes les autres"
   },
   "spectator": {
     "badge": "Spectateur",

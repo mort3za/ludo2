@@ -76,14 +76,15 @@ Debug messages answer `error: debug-disabled` in production.
 | `captured` | `tokenId`, `to`                               | Right after a `moved` that captured. `to` = a yard slot.        |
 | `kicked`   | `seat`                                        | A seat was kicked for missed turns.                             |
 | `presence` | `seat`, `connected`                           | A seated player dropped or came back during a game.             |
+| `placed`   | `standings[]`                                 | A seat finished and the game goes on. Standings so far.         |
 | `finished` | `standings[]`                                 | Game over. Also replayed on reconnect after the end.            |
 | `error`    | `message`                                     | See the codes below.                                            |
 
 `LobbyPlayer` = `{playerId, name, ready, isBot, connected}`.
 
 **Typical order** for one human turn:
-`turn` → (roll) `rolled` → (pick, or auto) `moved` [`captured`] → `turn` |
-`finished`. With no legal move: `rolled` → `turn`.
+`turn` → (roll) `rolled` → (pick, or auto) `moved` [`captured`] [`placed`] →
+`turn` | `finished`. With no legal move: `rolled` → `turn`.
 
 **Reconnect / resync** sends `state` (with the live `deadline`), then `turn`
 only if the status is `rolling`, or `finished` if the game is over. A `turn`

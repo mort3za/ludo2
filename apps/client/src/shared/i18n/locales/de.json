@@ -65,7 +65,8 @@
     "roll": "Würfeln",
     "loadingGame": "Spiel wird geladen…",
     "captureSentHome": "{color}s Stein wurde nach Hause geschickt",
-    "secondsSuffix": "s"
+    "secondsSuffix": "s",
+    "youFinished": "Du bist auf Platz {place} — du schaust den anderen zu"
   },
   "spectator": {
     "badge": "Zuschauen",
