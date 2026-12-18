@@ -135,7 +135,9 @@ Production is one Docker container behind a Cloudflare tunnel.
 - [.github/workflows/deploy.yml](../.github/workflows/deploy.yml): on every push
   to `main`, SSH to the host, `git pull --ff-only`,
   `docker compose up -d --build`, prune images. Secrets: `SSH_HOST`,
-  `SSH_PORT`, `SSH_USER`, `SSH_PRIVATE_KEY`.
+  `SSH_PORT`, `SSH_USER`, `SSH_PRIVATE_KEY`. `SSH_PORT` must match the host's
+  sshd `Port` (29643 since 2026-11-29); a wrong port fails the "Set up SSH"
+  step with "No SSH answer from the host".
 
 Games in progress survive a deploy: the server saves them to the volume, the
 graceful shutdown tells clients `server-restart`, and clients reconnect for
