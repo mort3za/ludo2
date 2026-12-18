@@ -38,7 +38,7 @@ export interface GameOptions {
   autoMoveEnabled: boolean;
   /**
    * When true, each turn is capped by the 30s turn timer; when false, players
-   * have unlimited time and missed-turn kicks are disabled. Default on.
+   * have unlimited time and missed-turn kicks are disabled. Default off.
    */
   timerEnabled: boolean;
   /**
