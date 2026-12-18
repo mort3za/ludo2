@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRouter, type WsClient, type RoomStore } from "./router.js";
 import type { ServerMessage } from "@ludo/shared";
-import { addBotMember, createRoom, joinRoom, setReady, type Room } from "../rooms/room.js";
+import {
+  addBotMember,
+  admitPlayer,
+  createRoom,
+  joinRoom,
+  setReady,
+  type Room,
+} from "../rooms/room.js";
 import { initGame } from "../rooms/init-game.js";
 import { createGameSession } from "../rooms/game-session.js";
 
@@ -361,6 +368,102 @@ describe("WS router", () => {
       const stateMsg = sentMessages(c1).find((m) => m.type === "state");
       // Turn / active player, dice + phase, tokens, standings, sixes — all intact.
       expect(stateMsg).toMatchObject({ type: "state", state: before });
+    });
+  });
+
+  describe("who may act (gameplay §5, §7)", () => {
+    function runningGame() {
+      let room = makeLobbyRoom(["p1", "p2", "p3"]);
+      for (const pid of ["p1", "p2", "p3"]) {
+        room = (setReady(room, pid, true) as { ok: true; room: Room }).room;
+      }
+      rooms.set("room-1", room);
+      const router = createRouter(rooms);
+      const c1 = makeMockClient("p1");
+      router.addClient(c1);
+      router.dispatch(c1, { type: "start" });
+      const session = router.getGameSession("room-1")!;
+      // A late visitor joins as a spectator (what the socket open handler does).
+      const watched = admitPlayer(rooms.get("room-1")!, "late");
+      if (watched.ok) rooms.set("room-1", watched.room);
+      return { router, session };
+    }
+    const lastSent = (client: WsClient) =>
+      (client.send as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0];
+
+    it("refuses a roll from a seated player whose turn it is not", () => {
+      const { router, session } = runningGame();
+      const other = session.state.seats.find(
+        (s) => s.state === "active" && s.index !== session.state.activeSeat,
+      )!;
+      const client = makeMockClient(other.playerId!);
+      router.addClient(client);
+
+      router.dispatch(client, { type: "roll" });
+
+      expect(lastSent(client)).toEqual({ type: "error", message: "not-your-turn" });
+      expect(session.state.diceValue).toBeNull();
+    });
+
+    it("refuses any game action from a spectator", () => {
+      const { router, session } = runningGame();
+      const spectator = makeMockClient("late");
+      router.addClient(spectator);
+
+      router.dispatch(spectator, { type: "roll" });
+      expect(lastSent(spectator)).toEqual({ type: "error", message: "not-in-room" });
+      router.dispatch(spectator, { type: "move", tokenId: "1-1" });
+      expect(lastSent(spectator)).toEqual({ type: "error", message: "not-in-room" });
+      expect(session.state.diceValue).toBeNull();
+    });
+
+    it("lets a spectator ask for a fresh snapshot (resync: any time)", () => {
+      const { router } = runningGame();
+      const spectator = makeMockClient("late");
+      router.addClient(spectator);
+
+      router.dispatch(spectator, { type: "resync" });
+
+      expect(spectator.send).toHaveBeenCalledWith(expect.objectContaining({ type: "state" }));
+    });
+
+    it("refuses owner-only lobby actions from other members", () => {
+      const room = makeLobbyRoom(["p1", "p2"]);
+      rooms.set("room-1", room);
+      const router = createRouter(rooms);
+      const c2 = makeMockClient("p2");
+      router.addClient(c2);
+
+      for (const message of [
+        { type: "add_bot" },
+        { type: "remove_player", playerId: "p1" },
+        { type: "start" },
+      ] as const) {
+        router.dispatch(c2, message);
+        expect(lastSent(c2)).toEqual({
+          type: "error",
+          message: message.type === "start" ? "cannot-start" : "not-owner",
+        });
+      }
+      expect(rooms.get("room-1")!.members.size).toBe(2);
+    });
+
+    it("refuses debug messages in production", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      try {
+        const { router, session } = runningGame();
+        const active = session.state.seats.find((s) => s.index === session.state.activeSeat)!;
+        const client = makeMockClient(active.playerId!);
+        router.addClient(client);
+
+        router.dispatch(client, { type: "debug_set_dice", seat: active.index, value: 6 });
+        expect(lastSent(client)).toEqual({ type: "error", message: "debug-disabled" });
+        router.dispatch(client, { type: "debug_undo" });
+        expect(lastSent(client)).toEqual({ type: "error", message: "debug-disabled" });
+        expect(session.forcedRolls.size).toBe(0);
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
   });
 

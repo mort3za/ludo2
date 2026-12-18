@@ -256,6 +256,12 @@ export function createRouter(rooms: RoomStore, deps: RouterDeps = {}): Router {
     }
 
     if (!room.members.has(client.playerId)) {
+      // Spectators watch read-only: the one thing they may ask for is a fresh
+      // snapshot (protocol: resync works any time).
+      if (message.type === "resync" && room.spectators.has(client.playerId)) {
+        sendGameSnapshot(client);
+        return;
+      }
       client.send({ type: "error", message: "not-in-room" });
       return;
     }
