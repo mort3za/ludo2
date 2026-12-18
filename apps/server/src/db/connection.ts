@@ -56,7 +56,7 @@ export function applySchema(db: Db) {
     bot_count INTEGER NOT NULL DEFAULT 0,
     wall_enabled INTEGER NOT NULL DEFAULT 0,
     auto_move_enabled INTEGER NOT NULL DEFAULT 1,
-    timer_enabled INTEGER NOT NULL DEFAULT 1,
+    timer_enabled INTEGER NOT NULL DEFAULT 0,
     start_guard_enabled INTEGER NOT NULL DEFAULT 1,
     consecutive_six_limit_enabled INTEGER NOT NULL DEFAULT 0,
     phase TEXT NOT NULL,
@@ -68,7 +68,7 @@ export function applySchema(db: Db) {
   // Migrate pre-existing file databases that lack the option columns.
   addColumnIfMissing(db, "rooms", "wall_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(db, "rooms", "auto_move_enabled", "INTEGER NOT NULL DEFAULT 1");
-  addColumnIfMissing(db, "rooms", "timer_enabled", "INTEGER NOT NULL DEFAULT 1");
+  addColumnIfMissing(db, "rooms", "timer_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(db, "rooms", "start_guard_enabled", "INTEGER NOT NULL DEFAULT 1");
   addColumnIfMissing(db, "rooms", "consecutive_six_limit_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(db, "rooms", "deleted_at", "INTEGER");

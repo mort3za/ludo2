@@ -24,7 +24,7 @@ export default defineConfig({
       "/auth": serverOrigin,
       "/rooms": serverOrigin,
       "/games": serverOrigin,
-      "/health": serverOrigin,
+      "/healthz": serverOrigin,
       "/ws": {
         target: wsOrigin,
         ws: true,

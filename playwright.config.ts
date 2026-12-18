@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: [
     {
       command: "bun run --cwd apps/server src/index.ts",
-      url: `http://localhost:${SERVER_PORT}/health`,
+      url: `http://localhost:${SERVER_PORT}/healthz`,
       reuseExistingServer: !process.env["CI"],
     },
     {
