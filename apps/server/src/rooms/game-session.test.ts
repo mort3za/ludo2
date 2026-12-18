@@ -621,3 +621,132 @@ describe("turn flow — dice and status stay in step with the client", () => {
     expect(session.state.consecutiveSixes).toBe(0);
   });
 });
+
+describe("handleTimeout — missed turns and kicks (gameplay §5)", () => {
+  // A fresh array each call: a kick sets `seat.state` in place.
+  const threeSeats = (): Seat[] => [
+    { index: 1, state: "active", color: "blue", playerId: "p1", isBot: false },
+    { index: 2, state: "active", color: "red", playerId: "p2", isBot: false },
+    { index: 3, state: "active", color: "green", playerId: "p3", isBot: false },
+  ];
+  const yardTokens = (seat: number, color: Token["color"]): Token[] =>
+    [1, 2, 3, 4].map((i) => ({ id: `${seat}-${i}`, color, cell: `Y/${seat}/${i}` }));
+
+  it("skips a turn that waits for a pick: no auto-move, one miss, next seat", () => {
+    const state = makeState({
+      tokens: [
+        { id: "1-1", color: "blue", cell: "T/5" },
+        { id: "1-2", color: "blue", cell: "T/8" },
+        ...yardTokens(2, "red"),
+      ],
+      status: "moving",
+      diceValue: 3,
+    });
+    const session = createGameSession(state);
+
+    const msgs = handleTimeout(session);
+
+    expect(msgs.map((m) => m.type)).toEqual(["turn"]);
+    expect(session.state.tokens.find((t) => t.id === "1-1")!.cell).toBe("T/5");
+    expect(session.state.tokens.find((t) => t.id === "1-2")!.cell).toBe("T/8");
+    expect(session.seatMisses.get(1)).toBe(1);
+    expect(session.state.activeSeat).toBe(2);
+    expect(session.state.diceValue).toBeNull();
+  });
+
+  it("a roll resets the counter, so a kick needs 3 misses in a row again", () => {
+    const state = makeState({ tokens: [...yardTokens(1, "blue"), ...yardTokens(2, "red")] });
+    const session = createGameSession(state);
+    session.seatMisses.set(1, 2);
+
+    session.forcedRolls.set(1, 3); // no legal move: a pass, not a miss
+    handleRoll(session);
+    expect(session.seatMisses.get(1)).toBe(0);
+
+    for (let miss = 1; miss <= 2; miss++) {
+      session.state.activeSeat = 1;
+      session.state.status = "rolling";
+      handleTimeout(session);
+      expect(session.state.seats[0]!.state).toBe("active");
+    }
+    session.state.activeSeat = 1;
+    session.state.status = "rolling";
+    const msgs = handleTimeout(session);
+    expect(msgs.some((m) => m.type === "kicked")).toBe(true);
+  });
+
+  it("a kick that leaves one unplaced seat places it after the seats already placed", () => {
+    const home = (seat: number, color: Token["color"]): Token[] =>
+      [1, 2, 3, 4].map((i) => ({ id: `${seat}-${i}`, color, cell: `H/${seat}/${i}` }));
+    const state = makeState({
+      seats: threeSeats(),
+      tokens: [...yardTokens(1, "blue"), ...home(2, "red"), ...yardTokens(3, "green")],
+      standings: [2],
+    });
+    const session = createGameSession(state);
+    session.seatMisses.set(1, 2);
+
+    const msgs = handleTimeout(session);
+
+    expect(msgs.map((m) => m.type)).toEqual(["kicked", "finished"]);
+    expect(session.state.status).toBe("finished");
+    expect(session.state.standings).toEqual([2, 3]);
+    expect(session.state.tokens.some((t) => t.color === "blue")).toBe(false);
+    expect(session.state.seats[0]!.state).toBe("vacant");
+  });
+
+  it("turn order skips the vacant seat from then on", () => {
+    const state = makeState({
+      seats: threeSeats(),
+      tokens: [...yardTokens(1, "blue"), ...yardTokens(2, "red"), ...yardTokens(3, "green")],
+      activeSeat: 2,
+    });
+    const session = createGameSession(state);
+    session.seatMisses.set(2, 2);
+    handleTimeout(session); // seat 2 kicked → seat 3
+
+    session.forcedRolls.set(3, 2); // no legal move → pass
+    const msgs = handleRoll(session);
+
+    expect(msgs.find((m) => m.type === "turn")).toMatchObject({ seat: 1 });
+    session.forcedRolls.set(1, 2);
+    expect(handleRoll(session).find((m) => m.type === "turn")).toMatchObject({ seat: 3 });
+  });
+
+  it("a bot turn never times out", () => {
+    const state = makeState({
+      seats: [
+        { index: 1, state: "active", color: "blue", playerId: "b1", isBot: true },
+        { index: 2, state: "active", color: "red", playerId: "p2", isBot: false },
+      ],
+      tokens: [...yardTokens(1, "blue"), ...yardTokens(2, "red")],
+    });
+    const session = createGameSession(state);
+
+    expect(handleTimeout(session)).toEqual([]);
+    expect(session.seatMisses.get(1)).toBeUndefined();
+    expect(session.state.activeSeat).toBe(1);
+  });
+
+  it("the next turn's deadline is 30 s plus the turn-change hold", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    try {
+      const state = makeState({
+        tokens: [...yardTokens(1, "blue"), ...yardTokens(2, "red")],
+        options: { ...makeState().options, timerEnabled: true },
+      });
+      const session = createGameSession(state);
+
+      const turn = handleTimeout(session).find((m) => m.type === "turn");
+
+      expect(turn).toMatchObject({
+        seat: 2,
+        deadline: 1_000_000 + TIMINGS.turnTimeout + TIMINGS.turnPass,
+      });
+      expect(session.turnDeadline).toBe(1_000_000 + TIMINGS.turnTimeout + TIMINGS.turnPass);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
