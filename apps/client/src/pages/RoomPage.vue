@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { DButton, DCard } from "@/shared/ui";
 import { useSessionStore } from "@/stores/session";
+import { useGameResultStore } from "@/stores/game-result";
 import { ApiError, guestLogin, refreshToken } from "@/shared/api/client";
 import { createWsConnection, type WsConnection } from "@/shared/lib/ws";
 import { usePlayerName } from "@/shared/lib/use-player-name";
@@ -14,6 +15,7 @@ const props = defineProps<{ roomId: string }>();
 const { t } = useI18n();
 const router = useRouter();
 const session = useSessionStore();
+const gameResult = useGameResultStore();
 const { playerName } = usePlayerName();
 
 const players = ref<LobbyPlayer[]>([]);
@@ -69,6 +71,11 @@ function handleMessage(msg: ServerMessage) {
   } else if (msg.type === "state" && msg.state.status !== "finished") {
     gameStarted.value = true;
     router.push({ name: "match", params: { roomId: props.roomId } });
+  } else if (msg.type === "state") {
+    // The link was opened after the game ended (the room is in post-game, so no
+    // lobby comes): show the result instead of an empty lobby.
+    gameResult.setResult(msg.state);
+    router.push({ name: "post-game", params: { roomId: props.roomId } });
   } else if (
     msg.type === "error" &&
     (msg.message === "room-expired" || msg.message === "room-not-found")

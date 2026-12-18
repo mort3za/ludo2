@@ -151,7 +151,15 @@ const mySeat = computed(() => {
   return seat?.index ?? null;
 });
 
-const isSpectator = computed(() => mySeat.value === null);
+/**
+ * Watching only: no seat, or a seat that was kicked (vacant). A kicked player
+ * stays connected as a spectator (gameplay §5); `mySeat` still points at their
+ * old seat so the board keeps its orientation.
+ */
+const isSpectator = computed(() => {
+  const seat = gameState.value?.seats.find((s) => s.playerId === session.playerId);
+  return !seat || seat.state !== "active";
+});
 
 /** Whether the local player may roll right now (drives the center dice button). */
 const canRoll = computed(() => {
