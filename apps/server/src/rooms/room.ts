@@ -20,7 +20,8 @@ export interface Room {
   id: string;
   ownerId: string | null;
   members: Map<string, RoomMember>;
-  spectators: Set<string>;
+  /** Watchers who are not members: playerId → the display name they asked for. */
+  spectators: Map<string, string>;
   phase: RoomPhase;
   boardSize: number;
   options: GameOptions;
@@ -41,8 +42,8 @@ function cloneMembers(members: Map<string, RoomMember>): Map<string, RoomMember>
   return copy;
 }
 
-function cloneSpectators(spectators: Set<string>): Set<string> {
-  return new Set(spectators);
+function cloneSpectators(spectators: Map<string, string>): Map<string, string> {
+  return new Map(spectators);
 }
 
 export function createRoom(id: string, boardSize: number, now: number): Room {
@@ -50,7 +51,7 @@ export function createRoom(id: string, boardSize: number, now: number): Room {
     id,
     ownerId: null,
     members: new Map(),
-    spectators: new Set(),
+    spectators: new Map(),
     phase: "lobby",
     boardSize,
     options: { ...DEFAULT_GAME_OPTIONS },
@@ -127,14 +128,18 @@ export function admitPlayer(
 ): Result<{ room: Room }> {
   return room.phase === "lobby"
     ? joinRoom(room, playerId, requestedName)
-    : joinAsSpectator(room, playerId);
+    : joinAsSpectator(room, playerId, requestedName);
 }
 
 /**
  * Allow a player to join an in-progress game as a spectator.
  * Spectators watch read-only and cannot affect game state.
  */
-export function joinAsSpectator(room: Room, playerId: string): Result<{ room: Room }> {
+export function joinAsSpectator(
+  room: Room,
+  playerId: string,
+  requestedName = "",
+): Result<{ room: Room }> {
   if (room.spectators.has(playerId)) {
     return { ok: false, error: "already-joined" };
   }
@@ -143,7 +148,8 @@ export function joinAsSpectator(room: Room, playerId: string): Result<{ room: Ro
   }
 
   const spectators = cloneSpectators(room.spectators);
-  spectators.add(playerId);
+  // Kept so a spectator who later takes a seat (back to lobby) keeps their name.
+  spectators.set(playerId, requestedName);
 
   return {
     ok: true,
@@ -320,8 +326,9 @@ export function requestRematch(room: Room, requesterId: string): Result<{ room: 
 /**
  * Move a finished room back to its lobby, for everyone. Any member may do it:
  * the room keeps its members and owner, humans must ready up again, and bots
- * stay ready (they are always ready, or the room could never start). The lobby
- * idle clock restarts at `now`, as for a freshly created room.
+ * stay ready (they are always ready, or the room could never start), and
+ * spectators take the free seats. The lobby idle clock restarts at `now`, as for
+ * a freshly created room.
  */
 export function returnToLobby(
   room: Room,
@@ -335,13 +342,22 @@ export function returnToLobby(
   for (const member of members.values()) {
     if (member.kind === "human") member.ready = false;
   }
+  // Spectators take the free seats, in the order they came: they opened the
+  // invite link too, and the next game can include them. The rest keep watching.
+  const spectators = cloneSpectators(room.spectators);
+  for (const [playerId, requestedName] of spectators) {
+    if (members.size >= room.boardSize) break;
+    const name = sanitizePlayerName(requestedName) ?? nextPlayerName(members, room.boardSize);
+    members.set(playerId, { playerId, name, ready: false, kind: "human" });
+    spectators.delete(playerId);
+  }
 
   return {
     ok: true,
     room: {
       ...room,
       members,
-      spectators: cloneSpectators(room.spectators),
+      spectators,
       phase: "lobby",
       gameId: null,
       gameEndedAt: null,

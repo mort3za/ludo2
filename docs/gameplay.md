@@ -210,7 +210,8 @@ Source of truth: `DEFAULT_GAME_OPTIONS` in
   new colors. Every member gets a seat again — kicked players too, since a kick
   only lasts one game.
 - **Any member** can choose **Back to lobby**. The whole room returns to the
-  lobby: same members, humans not ready, bots ready.
+  lobby: same members, humans not ready, bots ready. Spectators take the free
+  seats as members (not ready), in the order they came; the rest keep watching.
 
 ## 9. Lifetimes
 

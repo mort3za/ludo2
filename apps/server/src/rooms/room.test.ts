@@ -531,3 +531,36 @@ describe("admitPlayer (gameplay §2, §7)", () => {
     expect(result).toEqual({ ok: false, error: "already-joined" });
   });
 });
+
+describe("returnToLobby seats the spectators (gameplay §8)", () => {
+  function postGameWithSpectators(members: number, spectators: string[]): Room {
+    let room = createRoom("r1", 4, 0);
+    for (let i = 1; i <= members; i++) {
+      room = (joinRoom(room, `p${i}`) as { ok: true; room: Room }).room;
+    }
+    room = { ...room, phase: "playing", gameId: "g1" };
+    for (const id of spectators) {
+      room = (admitPlayer(room, id, `Name ${id}`) as { ok: true; room: Room }).room;
+    }
+    return { ...room, phase: "post-game", gameEndedAt: 10 };
+  }
+
+  it("turns spectators into not-ready members with their own names", () => {
+    const result = returnToLobby(postGameWithSpectators(2, ["s1"]), "p1", 100);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.room.members.get("s1")).toMatchObject({
+      name: "Name s1",
+      ready: false,
+      kind: "human",
+    });
+    expect(result.room.spectators.has("s1")).toBe(false);
+  });
+
+  it("fills only the free seats, in the order the spectators came", () => {
+    const result = returnToLobby(postGameWithSpectators(2, ["s1", "s2", "s3"]), "p1", 100);
+    if (!result.ok) throw new Error(result.error);
+    expect([...result.room.members.keys()]).toEqual(["p1", "p2", "s1", "s2"]);
+    expect([...result.room.spectators.keys()]).toEqual(["s3"]);
+  });
+});
