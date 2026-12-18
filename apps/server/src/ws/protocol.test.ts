@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseClientMessage } from "./protocol.js";
+import { encodeServerMessage, parseClientMessage } from "./protocol.js";
 
 describe("parseClientMessage", () => {
   it("parses a valid ready message", () => {
@@ -132,5 +132,22 @@ describe("parseClientMessage", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toBe("invalid-format");
+  });
+});
+
+describe("encodeServerMessage", () => {
+  it("stamps the server time on a message that carries a deadline", () => {
+    const json = encodeServerMessage({ type: "turn", seat: 2, deadline: 50_000 }, 20_000);
+    expect(JSON.parse(json)).toEqual({
+      type: "turn",
+      seat: 2,
+      deadline: 50_000,
+      serverNow: 20_000,
+    });
+  });
+
+  it("leaves a message without a deadline as it is", () => {
+    const json = encodeServerMessage({ type: "rolled", seat: 1, value: 4 }, 20_000);
+    expect(JSON.parse(json)).toEqual({ type: "rolled", seat: 1, value: 4 });
   });
 });

@@ -9,7 +9,7 @@ import {
   type Room,
 } from "./rooms/room.js";
 import { createRouter, type WsClient, type RoomStore } from "./ws/router.js";
-import { parseClientMessage } from "./ws/protocol.js";
+import { encodeServerMessage, parseClientMessage } from "./ws/protocol.js";
 import { createHttpHandler } from "./http/routes.js";
 import { staticFileResponse } from "./http/static-files.js";
 import { createDb, applySchema } from "./db/connection.js";
@@ -239,7 +239,7 @@ const server = Bun.serve<WsData>({
         playerId,
         roomId,
         send(msg: ServerMessage) {
-          ws.send(JSON.stringify(msg));
+          ws.send(encodeServerMessage(msg));
         },
       };
       wsClients.set(ws, client);

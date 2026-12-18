@@ -2,6 +2,7 @@ import { ref, type Ref } from "vue";
 import { apiConfig } from "@/shared/config/api";
 import { getPlayerName } from "@/shared/lib/use-player-name";
 import type { ClientMessage, ServerMessage } from "@ludo/shared";
+import { syncServerClock } from "./server-clock";
 
 /**
  * "disconnected" = between reconnect attempts; "failed" = the attempts ran out
@@ -54,6 +55,8 @@ export function createWsConnection(roomId: string, token: string): WsConnection 
       if (ws !== socket) return;
       if (!messageHandler) return;
       const msg = JSON.parse(event.data as string) as ServerMessage;
+      // Sync on arrival: the handler may queue the message behind animations.
+      if ("serverNow" in msg && msg.serverNow !== undefined) syncServerClock(msg.serverNow);
       messageHandler(msg);
     };
 

@@ -1,6 +1,7 @@
 import { nextTick } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWsConnection } from "./ws";
+import { serverClockNow } from "./server-clock";
 
 class MockWebSocket {
   static readonly OPEN = 1;
@@ -67,6 +68,23 @@ describe("createWsConnection", () => {
       MockWebSocket.instances.at(-1)!.disconnect();
     }
   }
+
+  it("syncs the server clock from a message that carries serverNow, on arrival", () => {
+    vi.setSystemTime(100_000);
+    const connection = createWsConnection("room-1", "token-1");
+    connection.onMessage(() => {});
+    const socket = MockWebSocket.instances[0]!;
+    socket.open();
+
+    socket.onmessage?.({
+      data: JSON.stringify({ type: "turn", seat: 1, deadline: 140_000, serverNow: 110_000 }),
+    } as MessageEvent);
+
+    // The device clock is 10 s behind the server's.
+    expect(serverClockNow()).toBe(110_000);
+    vi.setSystemTime(105_000);
+    expect(serverClockNow()).toBe(115_000);
+  });
 
   it("reports a failed connection once it stops retrying, not 'disconnected'", async () => {
     const connection = createWsConnection("room-1", "token-1");

@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@ludo/shared";
+import type { ClientMessage, ServerMessage } from "@ludo/shared";
 
 type Ok = { ok: true; message: ClientMessage };
 type Err = { ok: false; error: string };
@@ -115,4 +115,13 @@ export function parseClientMessage(raw: string): ParseResult {
   }
 
   return { ok: false, error: "unknown-type" };
+}
+
+/**
+ * Serialize a message for the socket. A message with a turn deadline also gets
+ * `serverNow`, so the client can count the deadline down on the server's clock
+ * instead of its own (which may be off).
+ */
+export function encodeServerMessage(msg: ServerMessage, now = Date.now()): string {
+  return JSON.stringify("deadline" in msg ? { ...msg, serverNow: now } : msg);
 }

@@ -50,11 +50,23 @@ export type ServerMessage =
        * Mid-move no "turn" follows, so this is how the client keeps its countdown.
        */
       deadline?: number;
+      /** Server epoch ms at send time, set when `deadline` is. See `serverNow` on "turn". */
+      serverNow?: number;
     }
   | { type: "rolled"; seat: number; value: number }
   | { type: "moved"; tokenId: string; to: Cell; path: Cell[] }
   | { type: "captured"; tokenId: string; to: Cell }
   | { type: "presence"; seat: number; connected: boolean }
-  | { type: "turn"; seat: number; deadline: number }
+  | {
+      type: "turn";
+      seat: number;
+      deadline: number;
+      /**
+       * Server epoch ms at send time, stamped by the transport. The client
+       * keeps the offset to its own clock, so a wrong device clock does not
+       * skew the countdown.
+       */
+      serverNow?: number;
+    }
   | { type: "finished"; standings: number[] }
   | { type: "kicked"; seat: number };
