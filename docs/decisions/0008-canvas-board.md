@@ -23,7 +23,12 @@ too much layer and paint work.
 3. **Frames run only while something moves.** A `requestAnimationFrame` loop
    runs during a glide or a tween. When idle, a change draws once. No endless
    loop. A frame that only advances motion repaints just the rectangle around
-   the tokens that moved (clipped); a new scene, theme or size repaints all.
+   the tokens that moved (clipped). A scene that changes what is drawn (token
+   set, colors, legal flags, draw order, ghosts, walls, badges, board), a
+   theme or a size repaints all. A scene that only moves tokens does not: each
+   hop of a move sends one, and a full repaint per hop made the glide stutter
+   on iPhones. Frames read the `requestAnimationFrame` timestamp, so motion
+   advances in even steps however late in the frame the code runs.
 4. **Motion is a pure timeline.** A glide walks the whole path in one run
    (linear, `path.length * TIMINGS.tokenStep`); any other change of a token's
    resting spot is a linear tween of `TIMINGS.tokenStep` from where it is drawn.

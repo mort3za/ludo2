@@ -5,7 +5,10 @@
  *
  * The loop runs only while something moves (or waits to move). When idle, a
  * scene, theme or size change schedules exactly one draw. A frame that only
- * advances motion repaints just the rectangle around the moving tokens. While
+ * advances motion repaints just the rectangle around the moving tokens; so
+ * does a new scene that only moves tokens (each hop of a move sends one), as
+ * the motion timeline carries them. Frames are timed by the frame's own
+ * timestamp, so a glide advances in even steps. While
  * the legal tokens flash and nothing moves, one timeout per step wakes the
  * renderer, which repaints just the legal tokens' rectangle; no timeout is set
  * once the flash is over. A browser without a 2D context (jsdom) makes every
@@ -38,6 +41,23 @@ const defaultMakeCanvas: MakeCanvas = (width, height) => {
   return canvas;
 };
 
+/**
+ * Everything a scene draws except where its tokens rest: the motion timeline
+ * moves tokens, and the dirty rectangle repaints them. Two scenes with the
+ * same key differ only in token positions.
+ */
+function paintKey(s: Scene): string {
+  return JSON.stringify([
+    s.geometry.boardSize,
+    s.geometry.rotation,
+    s.seatColors,
+    s.tokens.map((t) => [t.id, t.color, t.edge, t.legal]),
+    s.ghosts,
+    s.walls,
+    s.badges,
+  ]);
+}
+
 export function createBoardRenderer(
   canvas: HTMLCanvasElement,
   makeCanvas: MakeCanvas = defaultMakeCanvas,
@@ -59,6 +79,8 @@ export function createBoardRenderer(
   let drawn = new Map<string, Point>();
   /** The flash step the last frame drew. */
   let drawnFlashOn = false;
+  /** `paintKey` of the current scene. */
+  let sceneKey = "";
 
   let art: {
     image: HTMLCanvasElement | OffscreenCanvas;
@@ -120,7 +142,8 @@ export function createBoardRenderer(
 
   /**
    * A frame that only advances motion redraws just the rectangle around the
-   * tokens that moved; a new scene, theme or size redraws everything.
+   * tokens that moved; a scene that changes what is drawn, a theme or a size
+   * redraws everything.
    */
   function draw(now: number) {
     if (!ctx || !scene || !theme || backing === 0) return;
@@ -158,9 +181,8 @@ export function createBoardRenderer(
     ctx.restore();
   }
 
-  function frame() {
+  function frame(now: number) {
     frameId = null;
-    const now = performance.now();
     draw(now);
     if (motion.isActive(now)) {
       // The loop already draws every frame, so no timeout is needed.
@@ -200,7 +222,9 @@ export function createBoardRenderer(
     setScene(next) {
       if (!ctx || destroyed) return;
       scene = next;
-      fullRedraw = true;
+      const key = paintKey(next);
+      if (key !== sceneKey) fullRedraw = true;
+      sceneKey = key;
       const now = performance.now();
       motion.update(next, now);
       flash.update(

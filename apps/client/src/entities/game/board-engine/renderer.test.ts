@@ -186,7 +186,20 @@ describe("createBoardRenderer", () => {
     for (const area of rest) expect(area).toBeLessThan(first! / 10);
   });
 
-  it("redraws everything again after a new scene, and skips a frame where nothing moved", () => {
+  it("redraws everything again after a scene that changes what is drawn", () => {
+    const { canvas, calls } = fakeCanvas();
+    const renderer = createBoardRenderer(canvas, makeCanvas);
+    renderer.setTheme(theme);
+    renderer.resize(400, 1);
+    renderer.setScene(legalSceneOf([], true));
+    runFrame();
+    renderer.setScene(legalSceneOf(["a"], true));
+    runFrame();
+
+    expect(clearedAreas(calls)).toEqual([400 * 400, 400 * 400]);
+  });
+
+  it("skips a frame where nothing moved after a scene that only starts a glide", () => {
     const { canvas, calls } = fakeCanvas();
     const renderer = createBoardRenderer(canvas, makeCanvas);
     renderer.setTheme(theme);
@@ -207,7 +220,45 @@ describe("createBoardRenderer", () => {
     clock = 20;
     runFrame();
 
-    expect(clearedAreas(calls)).toEqual([400 * 400, 400 * 400]);
+    expect(clearedAreas(calls)).toEqual([400 * 400]);
+  });
+
+  it("keeps repainting only a small rectangle when each hop of a glide sends a new scene", () => {
+    const { canvas, calls } = fakeCanvas();
+    const renderer = createBoardRenderer(canvas, makeCanvas);
+    const move = { tokenId: "a", from: "T/8", path: ["T/9", "T/10", "T/11"], delay: 0, nonce: 1 };
+    renderer.setTheme(theme);
+    renderer.resize(400, 1);
+    renderer.setScene(sceneOf("T/8", move));
+    runFrame();
+    // Each hop moves the token's cell in the game state; the glide carries on.
+    for (const [hop, cell] of move.path.entries()) {
+      clock = (hop + 0.5) * TIMINGS.tokenStep;
+      renderer.setScene(sceneOf(cell, move));
+      runFrame();
+    }
+
+    const [first, ...rest] = clearedAreas(calls);
+    expect(first).toBe(400 * 400);
+    expect(rest).toHaveLength(3);
+    for (const area of rest) expect(area).toBeLessThan(first! / 10);
+  });
+
+  it("moves a glide by the frame's timestamp, not the time the frame code runs", () => {
+    const { canvas, calls } = fakeCanvas();
+    const renderer = createBoardRenderer(canvas, makeCanvas);
+    renderer.setTheme(theme);
+    renderer.resize(400, 1);
+    renderer.setScene(
+      sceneOf("T/8", { tokenId: "a", from: "T/8", path: ["T/9"], delay: 0, nonce: 1 }),
+    );
+    runFrame();
+    // The frame is stamped at the glide's start; its code runs later.
+    const run = queue.shift()!;
+    clock = TIMINGS.tokenStep / 2;
+    run(0);
+
+    expect(clearedAreas(calls)).toEqual([400 * 400]);
   });
 
   it("draws nothing without a theme or a size, and nothing after destroy", () => {
