@@ -85,8 +85,7 @@
     "dice": "Dado",
     "ai": "IA",
     "you": "tu",
-    "tokensHome": "{count} pedine su 4 a casa",
-    "youRolled": "Hai fatto {value}. Tocca una pedina cerchiata."
+    "tokensHome": "{count} pedine su 4 a casa"
   },
   "spectator": {
     "badge": "In osservazione",

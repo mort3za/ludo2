@@ -118,7 +118,11 @@ scroll:
 
 - **Phone (portrait):** top bar (leave, sound, theme) → opponents strip → board
   → bottom sheet. The sheet holds the status text, my plate and my dice (76 px,
-  in thumb reach). With more than 3 opponents the strip uses dense plates.
+  in thumb reach). The status text keeps a fixed room of two title lines (there
+  is no hint line), so the sheet has one height in every state and language and
+  the board does not move between turns. On my turn the sheet gets a 2 px
+  border in my seat color (an overlay that fades in). With more than 3
+  opponents the strip uses dense plates.
 - **Wide** (`min-width: 640px` and `min-aspect-ratio: 5/4`): the board column is
   as large as the height allows; opponents sit in rails on both sides in turn
   order; the sheet sits at the bottom of the end rail. On short landscape
@@ -258,7 +262,7 @@ smooth, linear glide. Change them together, in `TIMINGS` only.
 | What        | Motion                                                                               |
 | ----------- | ------------------------------------------------------------------------------------ |
 | Token glide | One Web Animation over the whole path, `TIMINGS.tokenStep` per cell, linear          |
-| Legal token | Static lift, halo and rings (no loop)                                                |
+| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes  |
 | Dice roll   | Face strip and ±8° rattle step together every 75 ms; settle `scale(1.08 → 1)` 220 ms |
 | Dice ready  | Static ring in the seat color                                                        |
 | Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                 |
@@ -282,7 +286,12 @@ The match screen must stay smooth on old phones. Rules:
   animation still makes the GPU draw a frame on every vsync. Cues (halo, dice
   ring) are static; the timer ring and its seconds chip step once per second;
   the dice rattle and face strip step every 75 ms, so the GPU draws only when
-  something changes.
+  something changes. One exception: the legal-token halo flashes in steps
+  (`TIMINGS.legalFlashStep`, 2 per second) for `TIMINGS.legalFlashDuration`
+  after the legal set changes, then holds still. It runs on one timeout per
+  step, not a frame loop, repaints only the legal tokens' rectangle, and is off
+  under reduced motion
+  ([decisions/0008](decisions/0008-canvas-board.md#legal-token-flash)).
 - **Draw only while something moves.** The frame loop runs during a glide or
   a tween; when idle, a change draws once. The glide walks the whole path in
   one run, so per-hop state updates draw nothing extra. A moving frame repaints

@@ -69,13 +69,15 @@ export function paintPieces(
   positions: Map<string, Point>,
   sprites: SpriteCache,
   theme: BoardTheme,
+  /** The legal tokens' flash is in its "on" step. */
+  flashOn: boolean,
 ): void {
   for (const ghost of scene.ghosts) paintGhost(ctx, ghost, ghost.color ?? theme.ink);
   for (const wall of scene.walls) paintWall(ctx, wall, wall.color);
 
   for (const token of scene.tokens) {
     const at = positions.get(token.id) ?? token;
-    const sprite = sprites.get(token.color, token.edge, token.legal);
+    const sprite = sprites.get(token.color, token.edge, token.legal, token.legal && flashOn);
     // On the pixel grid the sprite stays sharp; between pixels it would blur.
     const snap = (v: number) => Math.round(v * sprite.pxPerUnit) / sprite.pxPerUnit;
     ctx.drawImage(

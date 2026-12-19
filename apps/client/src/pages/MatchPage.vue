@@ -167,6 +167,20 @@ const activeSeatColor = computed(() => {
   return seat ? playerColorHex(seat.color) : undefined;
 });
 
+/** My turn and I still play: the sheet border takes my color. */
+const isMyTurnToPlay = computed(() => {
+  const state = gameState.value;
+  const seat = mySeat.value;
+  return (
+    state !== null &&
+    seat !== null &&
+    !isSpectator.value &&
+    state.status !== "finished" &&
+    state.activeSeat === seat &&
+    !state.standings.includes(seat)
+  );
+});
+
 /** The local player's legal moves right now (empty when it is not their pick). */
 const myLegalMoves = computed(() => {
   const state = gameState.value;
@@ -221,6 +235,10 @@ const seatsInTurnOrder = computed<Seat[]>(() => {
   return [...seats].sort((a, b) => ((a.index - start + 64) % 64) - ((b.index - start + 64) % 64));
 });
 const mySeatData = computed(() => gameState.value?.seats.find((s) => s.index === mySeat.value));
+
+const myColorHex = computed(() =>
+  mySeatData.value ? playerColorHex(mySeatData.value.color) : undefined,
+);
 const opponents = computed(() => seatsInTurnOrder.value.filter((s) => s.index !== mySeat.value));
 /** Side rails next to the board (landscape tablets and desktops). */
 const isWide = useMediaQuery("(min-width: 640px) and (min-aspect-ratio: 5/4)");
@@ -455,7 +473,11 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <section class="sheet glass-strong">
+      <section
+        class="sheet glass-strong"
+        :class="{ 'sheet--my-turn': isMyTurnToPlay }"
+        :style="{ '--sheet-ring': myColorHex }"
+      >
         <template v-if="mySeat !== null && !isSpectator && mySeatData">
           <GameControls
             :state="gameState"
@@ -480,7 +502,9 @@ onUnmounted(() => {
       </section>
     </template>
 
-    <p v-else class="match-loading text-body-sm text-text-muted">{{ t("match.loadingGame") }}</p>
+    <p v-else class="match-loading text-body-sm text-text-muted">
+      {{ t("match.loadingGame") }}
+    </p>
 
     <details
       v-if="isDev && mySeat !== null"
@@ -595,6 +619,29 @@ onUnmounted(() => {
   gap: 14px;
   padding: 18px 18px 18px 20px;
   border-radius: var(--radius-sheet);
+}
+/* My color on my turn: an overlay that only fades, so nothing but opacity animates. */
+.sheet {
+  position: relative;
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  /* Over the 1px glass edge, so the ring sits flush with the outside of the sheet. */
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--sheet-ring, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.sheet--my-turn::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet::after {
+    transition: none;
+  }
 }
 .sheet-row {
   display: flex;

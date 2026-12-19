@@ -85,8 +85,7 @@
     "dice": "Würfel",
     "ai": "KI",
     "you": "du",
-    "tokensHome": "{count} von 4 Steinen zu Hause",
-    "youRolled": "Du hast eine {value} gewürfelt. Tippe auf einen Stein mit Ring."
+    "tokensHome": "{count} von 4 Steinen zu Hause"
   },
   "spectator": {
     "badge": "Zuschauen",

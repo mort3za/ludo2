@@ -85,8 +85,7 @@
     "dice": "Dé",
     "ai": "IA",
     "you": "toi",
-    "tokensHome": "{count} pions sur 4 à la maison",
-    "youRolled": "Tu as fait {value}. Touche un pion entouré."
+    "tokensHome": "{count} pions sur 4 à la maison"
   },
   "spectator": {
     "badge": "Spectateur",

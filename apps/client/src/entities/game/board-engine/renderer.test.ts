@@ -46,7 +46,11 @@ function fakeContext() {
 
 function fakeCanvas() {
   const { ctx, calls } = fakeContext();
-  const canvas = { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement;
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: () => ctx,
+  } as unknown as HTMLCanvasElement;
   return { canvas, calls };
 }
 
@@ -63,6 +67,24 @@ const sceneOf = (
     movingPath,
     reducedMotion: false,
   });
+
+const legalSceneOf = (ids: string[], reducedMotion = false) =>
+  computeBoardScene({
+    boardSize: 4,
+    tokens: [
+      { id: "a", color: "blue", cell: "T/8" },
+      { id: "b", color: "blue", cell: "T/20" },
+      { id: "c", color: "red", cell: "T/30" },
+    ],
+    legalTokenIds: ids,
+    reducedMotion,
+  });
+
+/** Move the clock and fire the timeouts due by then, as the browser would. */
+function advanceTo(time: number) {
+  vi.advanceTimersByTime(time - clock);
+  clock = time;
+}
 
 let queue: Array<(time: number) => void>;
 let clock: number;
@@ -87,9 +109,11 @@ beforeEach(() => {
   vi.stubGlobal("cancelAnimationFrame", () => queue.pop());
   vi.stubGlobal("Path2D", class {});
   vi.spyOn(performance, "now").mockImplementation(() => clock);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -118,7 +142,13 @@ describe("createBoardRenderer", () => {
     renderer.setTheme(theme);
     renderer.resize(400, 1);
     renderer.setScene(
-      sceneOf("T/8", { tokenId: "a", from: "T/8", path: ["T/9", "T/10"], delay: 0, nonce: 1 }),
+      sceneOf("T/8", {
+        tokenId: "a",
+        from: "T/8",
+        path: ["T/9", "T/10"],
+        delay: 0,
+        nonce: 1,
+      }),
     );
 
     runFrame();
@@ -164,7 +194,13 @@ describe("createBoardRenderer", () => {
     renderer.setScene(sceneOf("T/8"));
     runFrame();
     renderer.setScene(
-      sceneOf("T/8", { tokenId: "a", from: "T/8", path: ["T/9"], delay: 50, nonce: 1 }),
+      sceneOf("T/8", {
+        tokenId: "a",
+        from: "T/8",
+        path: ["T/9"],
+        delay: 50,
+        nonce: 1,
+      }),
     );
     runFrame();
     // Still in the glide delay: the token has not moved.
@@ -195,5 +231,77 @@ describe("createBoardRenderer", () => {
     renderer.setScene({} as Scene);
 
     expect(queue).toHaveLength(0);
+  });
+
+  describe("legal token flash", () => {
+    const STEP = TIMINGS.legalFlashStep;
+    const DURATION = TIMINGS.legalFlashDuration;
+
+    function startFlash() {
+      const { canvas, calls } = fakeCanvas();
+      const renderer = createBoardRenderer(canvas, makeCanvas);
+      renderer.setTheme(theme);
+      renderer.resize(400, 1);
+      renderer.setScene(legalSceneOf(["a", "b"]));
+      runFrame();
+      return { renderer, calls };
+    }
+
+    it("steps with one timeout each, repainting only a small rectangle", () => {
+      const { calls } = startFlash();
+      expect(vi.getTimerCount()).toBe(1);
+      expect(queue).toHaveLength(0);
+
+      for (let step = 1; step <= 3; step++) {
+        advanceTo(step * STEP);
+        expect(queue).toHaveLength(1);
+        runFrame();
+      }
+
+      const [first, ...rest] = clearedAreas(calls);
+      expect(first).toBe(400 * 400);
+      expect(rest).toHaveLength(3);
+      for (const area of rest) expect(area).toBeLessThan(first! / 4);
+      // Never a frame loop: nothing queued between steps.
+      expect(queue).toHaveLength(0);
+      expect(vi.getTimerCount()).toBe(1);
+    });
+
+    it("schedules nothing after the flash duration", () => {
+      startFlash();
+      for (let at = STEP; at <= DURATION; at += STEP) {
+        advanceTo(at);
+        if (queue.length > 0) runFrame();
+      }
+
+      expect(vi.getTimerCount()).toBe(0);
+      expect(queue).toHaveLength(0);
+      advanceTo(DURATION + 10 * STEP);
+      expect(queue).toHaveLength(0);
+    });
+
+    it("does not flash under reduced motion", () => {
+      const { canvas } = fakeCanvas();
+      const renderer = createBoardRenderer(canvas, makeCanvas);
+      renderer.setTheme(theme);
+      renderer.resize(400, 1);
+      renderer.setScene(legalSceneOf(["a"], true));
+      runFrame();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("stops the timeout when the legal tokens go away or the renderer is destroyed", () => {
+      const { renderer } = startFlash();
+      renderer.setScene(legalSceneOf([]));
+      runFrame();
+      expect(vi.getTimerCount()).toBe(0);
+
+      renderer.setScene(legalSceneOf(["c"]));
+      runFrame();
+      expect(vi.getTimerCount()).toBe(1);
+      renderer.destroy();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

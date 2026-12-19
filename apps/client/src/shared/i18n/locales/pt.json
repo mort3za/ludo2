@@ -85,8 +85,7 @@
     "dice": "Dado",
     "ai": "IA",
     "you": "você",
-    "tokensHome": "{count} de 4 peças em casa",
-    "youRolled": "Você tirou {value}. Toque em uma peça com anel."
+    "tokensHome": "{count} de 4 peças em casa"
   },
   "spectator": {
     "badge": "Assistindo",

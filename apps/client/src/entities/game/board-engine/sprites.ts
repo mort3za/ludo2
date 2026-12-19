@@ -1,8 +1,10 @@
 /**
- * Token sprites: each (color, legal) token is drawn once into an offscreen
- * canvas at device pixels, then every frame is a `drawImage`. A sprite is the
- * contact shadow, the halo (legal tokens only) and the disc, centered on the
- * token's center.
+ * Token sprites: each (color, legal, flash) token is drawn once into an
+ * offscreen canvas at device pixels, then every frame is a `drawImage`. A
+ * sprite is the contact shadow, the halo (legal tokens only) and the disc,
+ * centered on the token's center. The flash variant of a legal sprite has a
+ * bright white halo ring and a stronger tint; the disc, lift and shadow stay
+ * the same, so only the halo changes.
  */
 
 export type SpriteCanvas = HTMLCanvasElement | OffscreenCanvas;
@@ -19,7 +21,8 @@ export interface Sprite {
 export interface SpriteCache {
   /** Set the scale and shadow color of new sprites; drops the old ones if they changed. */
   configure(pxPerUnit: number, shadow: string): void;
-  get(color: string, edge: string, legal: boolean): Sprite;
+  /** `flash` only changes a legal sprite. */
+  get(color: string, edge: string, legal: boolean, flash?: boolean): Sprite;
   clear(): void;
 }
 
@@ -69,6 +72,7 @@ function drawSprite(
   color: string,
   edge: string,
   legal: boolean,
+  flash: boolean,
   shadow: string,
 ) {
   const diameter = DISC_RADIUS * 2;
@@ -76,7 +80,8 @@ function drawSprite(
   disc(ctx, diameter * (legal ? 0.18 : 0.1), DISC_RADIUS, shadow);
 
   if (legal) {
-    const tint = withAlpha(color, 0.2);
+    const tint = withAlpha(color, flash ? 0.38 : 0.2);
+    const ring = flash ? "#ffffff" : color;
     disc(
       ctx,
       0,
@@ -86,7 +91,7 @@ function drawSprite(
         HALO_RADIUS,
         [
           [0, 0.8, tint],
-          [0.81, 0.92, color],
+          [0.81, 0.92, ring],
           [0.93, 0.95, tint],
           [0.96, 0.99, "rgba(255, 255, 255, 0.9)"],
         ],
@@ -126,8 +131,8 @@ export function createSpriteCache(makeCanvas: MakeCanvas): SpriteCache {
       shadow = nextShadow;
     },
 
-    get(color, edge, legal) {
-      const key = `${color}|${edge}|${legal}`;
+    get(color, edge, legal, flash = false) {
+      const key = `${color}|${edge}|${legal}|${legal && flash}`;
       let sprite = sprites.get(key);
       if (!sprite) {
         // Even, so the token's center sits on a pixel corner.
@@ -137,7 +142,7 @@ export function createSpriteCache(makeCanvas: MakeCanvas): SpriteCache {
         if (ctx) {
           ctx.translate(px / 2, px / 2);
           ctx.scale(pxPerUnit, pxPerUnit);
-          drawSprite(ctx, color, edge, legal, shadow);
+          drawSprite(ctx, color, edge, legal, legal && flash, shadow);
         }
         sprite = { image, size: px / pxPerUnit, pxPerUnit };
         sprites.set(key, sprite);
