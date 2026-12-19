@@ -85,8 +85,7 @@
     "dice": "Dado",
     "ai": "IA",
     "you": "tú",
-    "tokensHome": "{count} de 4 fichas en casa",
-    "youRolled": "Sacaste {value}. Toca una ficha con aro."
+    "tokensHome": "{count} de 4 fichas en casa"
   },
   "spectator": {
     "badge": "Como espectador",

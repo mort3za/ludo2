@@ -36,6 +36,21 @@ too much layer and paint work.
 
 This supersedes points 3 and 5 of 0007. The rest of 0007 still holds.
 
+## Legal-token flash
+
+When the set of legal tokens changes, their halos flash, then hold still:
+
+- **Stepped.** The legal sprite switches between its normal and a "flash"
+  variant (bright white halo ring, stronger tint; disc, lift and shadow
+  unchanged). `TIMINGS.legalFlashStep` per step, starting "on": 2 flashes per
+  second, under the WCAG 2.3.1 limit of 3.
+- **Timeout-driven, no loop.** `flash.ts` is a pure timeline. While it runs and
+  nothing moves, the renderer sets one `setTimeout` to the next step, then draws
+  one frame. A step repaints only the rectangle around the legal tokens.
+- **Stops by itself** after `TIMINGS.legalFlashDuration`, so the GPU rests while
+  the player thinks. It restarts only when the legal set changes.
+- **Off under reduced motion.**
+
 ## Consequences
 
 - The main thread repaints a small rectangle every frame during a move, instead

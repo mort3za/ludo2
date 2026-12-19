@@ -85,8 +85,7 @@
     "dice": "サイコロ",
     "ai": "AI",
     "you": "あなた",
-    "tokensHome": "4つ中{count}つがゴール",
-    "youRolled": "{value}が出ました。輪のついた駒をタップしてください。"
+    "tokensHome": "4つ中{count}つがゴール"
   },
   "spectator": {
     "badge": "観戦中",

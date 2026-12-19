@@ -85,8 +85,7 @@
     "dice": "Кубик",
     "ai": "ИИ",
     "you": "вы",
-    "tokensHome": "Фишек дома: {count} из 4",
-    "youRolled": "Выпало {value}. Нажмите на фишку с кольцом."
+    "tokensHome": "Фишек дома: {count} из 4"
   },
   "spectator": {
     "badge": "Наблюдение",

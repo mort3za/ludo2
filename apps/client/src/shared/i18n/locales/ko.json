@@ -85,8 +85,7 @@
     "dice": "주사위",
     "ai": "AI",
     "you": "나",
-    "tokensHome": "말 4개 중 {count}개 도착",
-    "youRolled": "주사위 눈: {value}. 링이 있는 말을 탭하세요."
+    "tokensHome": "말 4개 중 {count}개 도착"
   },
   "spectator": {
     "badge": "관전 중",

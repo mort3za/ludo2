@@ -85,8 +85,7 @@
     "dice": "Zar",
     "ai": "YZ",
     "you": "sen",
-    "tokensHome": "4 taştan {count} tanesi evde",
-    "youRolled": "{value} attın. Halkalı bir taşa dokun."
+    "tokensHome": "4 taştan {count} tanesi evde"
   },
   "spectator": {
     "badge": "İzleniyor",

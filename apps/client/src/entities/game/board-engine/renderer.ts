@@ -5,9 +5,13 @@
  *
  * The loop runs only while something moves (or waits to move). When idle, a
  * scene, theme or size change schedules exactly one draw. A frame that only
- * advances motion repaints just the rectangle around the moving tokens. A browser without a
- * 2D context (jsdom) makes every call a no-op.
+ * advances motion repaints just the rectangle around the moving tokens. While
+ * the legal tokens flash and nothing moves, one timeout per step wakes the
+ * renderer, which repaints just the legal tokens' rectangle; no timeout is set
+ * once the flash is over. A browser without a 2D context (jsdom) makes every
+ * call a no-op.
  */
+import { createFlash } from "./flash";
 import { createMotion } from "./motion";
 import { paintArt } from "./paint-art";
 import { paintPieces } from "./paint-pieces";
@@ -40,20 +44,27 @@ export function createBoardRenderer(
 ): BoardRenderer {
   const ctx = canvas.getContext("2d");
   const motion = createMotion();
+  const flash = createFlash();
   const sprites = createSpriteCache(makeCanvas);
 
   let scene: Scene | null = null;
   let theme: BoardTheme | null = null;
   let backing = 0;
   let frameId: number | null = null;
+  let flashTimer: ReturnType<typeof setTimeout> | null = null;
   let destroyed = false;
   /** Set by anything but motion; the next frame then redraws the whole canvas. */
   let fullRedraw = true;
   /** Where each token was drawn in the last frame. */
   let drawn = new Map<string, Point>();
+  /** The flash step the last frame drew. */
+  let drawnFlashOn = false;
 
-  let art: { image: HTMLCanvasElement | OffscreenCanvas; key: string; theme: BoardTheme } | null =
-    null;
+  let art: {
+    image: HTMLCanvasElement | OffscreenCanvas;
+    key: string;
+    theme: BoardTheme;
+  } | null = null;
 
   /** The art bitmap, redrawn only when board size, rotation, seats, canvas size or theme change. */
   function artBitmap(s: Scene, t: BoardTheme) {
@@ -76,10 +87,10 @@ export function createBoardRenderer(
 
   /**
    * The device-pixel rectangle that covers every token that moved since the
-   * last frame, at its old and new spot (sprite bounds plus a 1 px margin).
-   * Null when nothing moved.
+   * last frame, at its old and new spot, and (on a flash step) every legal
+   * token (sprite bounds plus a 1 px margin). Null when nothing changed.
    */
-  function dirtyRect(s: Scene, positions: Map<string, Point>, k: number) {
+  function dirtyRect(s: Scene, positions: Map<string, Point>, k: number, flashChanged: boolean) {
     let x0 = Infinity;
     let y0 = Infinity;
     let x1 = -Infinity;
@@ -87,7 +98,7 @@ export function createBoardRenderer(
     for (const token of s.tokens) {
       const next = positions.get(token.id) ?? token;
       const prev = drawn.get(token.id) ?? next;
-      if (next.cx === prev.cx && next.cy === prev.cy) continue;
+      if (next.cx === prev.cx && next.cy === prev.cy && !(flashChanged && token.legal)) continue;
       const half = sprites.get(token.color, token.edge, token.legal).size / 2;
       for (const at of [prev, next]) {
         x0 = Math.min(x0, (at.cx - half) * k);
@@ -116,11 +127,13 @@ export function createBoardRenderer(
     const k = backing / (2 * scene.half);
     sprites.configure(k, theme.tokenShadow);
     const positions = motion.positions(now);
+    const flashOn = flash.isOn(now);
     const rect = fullRedraw
       ? { x: 0, y: 0, w: backing, h: backing }
-      : dirtyRect(scene, positions, k);
+      : dirtyRect(scene, positions, k, flashOn !== drawnFlashOn);
     fullRedraw = false;
     drawn = positions;
+    drawnFlashOn = flashOn;
     if (!rect || rect.w <= 0 || rect.h <= 0) return;
 
     ctx.save();
@@ -141,7 +154,7 @@ export function createBoardRenderer(
       rect.h,
     );
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    paintPieces(ctx, scene, positions, sprites, theme);
+    paintPieces(ctx, scene, positions, sprites, theme, flashOn);
     ctx.restore();
   }
 
@@ -149,7 +162,33 @@ export function createBoardRenderer(
     frameId = null;
     const now = performance.now();
     draw(now);
-    if (motion.isActive(now)) schedule();
+    if (motion.isActive(now)) {
+      // The loop already draws every frame, so no timeout is needed.
+      clearFlashTimer();
+      schedule();
+    } else {
+      scheduleFlashStep(now);
+    }
+  }
+
+  function clearFlashTimer() {
+    if (flashTimer !== null) clearTimeout(flashTimer);
+    flashTimer = null;
+  }
+
+  /** One timeout to the next flash step; it wakes a single frame, no loop. */
+  function scheduleFlashStep(now: number) {
+    clearFlashTimer();
+    if (destroyed) return;
+    const at = flash.nextStepAt(now);
+    if (at === null) return;
+    flashTimer = setTimeout(
+      () => {
+        flashTimer = null;
+        schedule();
+      },
+      Math.max(0, at - now),
+    );
   }
 
   function schedule() {
@@ -162,7 +201,13 @@ export function createBoardRenderer(
       if (!ctx || destroyed) return;
       scene = next;
       fullRedraw = true;
-      motion.update(next, performance.now());
+      const now = performance.now();
+      motion.update(next, now);
+      flash.update(
+        next.tokens.filter((token) => token.legal).map((token) => token.id),
+        next.reducedMotion,
+        now,
+      );
       schedule();
     },
 
@@ -185,6 +230,7 @@ export function createBoardRenderer(
       destroyed = true;
       if (frameId !== null) cancelAnimationFrame(frameId);
       frameId = null;
+      clearFlashTimer();
       sprites.clear();
       art = null;
     },

@@ -43,7 +43,9 @@ const myPlace = computed(() => {
 
 const statusText = computed(() => {
   if (myPlace.value !== null) {
-    return t("match.youFinished", { place: t(`postgame.ordinal.${myPlace.value}`) });
+    return t("match.youFinished", {
+      place: t(`postgame.ordinal.${myPlace.value}`),
+    });
   }
   switch (phase.value) {
     case "waiting":
@@ -62,18 +64,20 @@ const statusText = computed(() => {
       return t("match.yourTurnMove");
   }
 });
-
-/** Second line while picking: which value the player is moving. */
-const hint = computed(() =>
-  myPlace.value === null && phase.value === "pick" && props.state.diceValue
-    ? t("match.youRolled", { value: props.state.diceValue })
-    : "",
-);
 </script>
 
 <template>
-  <div class="min-w-0" aria-live="polite">
+  <div class="game-status min-w-0" aria-live="polite">
     <p class="text-title font-[620] text-text-primary">{{ statusText }}</p>
-    <p v-if="hint" class="mt-1 text-body-sm text-text-muted">{{ hint }}</p>
   </div>
 </template>
+
+<style scoped>
+/*
+ * Room for exactly two title lines, so the sheet keeps one height in every
+ * state and locale (a long title may wrap). The board above never moves.
+ */
+.game-status {
+  min-height: calc(2 * var(--text-title) * var(--text-title--line-height));
+}
+</style>

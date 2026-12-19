@@ -85,8 +85,7 @@
     "dice": "Dobbelsteen",
     "ai": "AI",
     "you": "jij",
-    "tokensHome": "{count} van 4 pionnen thuis",
-    "youRolled": "Je gooide {value}. Tik op een pion met een ring."
+    "tokensHome": "{count} van 4 pionnen thuis"
   },
   "spectator": {
     "badge": "Toeschouwer",

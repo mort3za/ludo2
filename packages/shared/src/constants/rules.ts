@@ -33,6 +33,16 @@ export const TIMINGS = {
    * mid-flight and the token would visibly trail its real cell.
    */
   tokenStep: 140,
+  /**
+   * Length of one on or off step of the legal-token halo flash. 250 ms gives
+   * 2 flashes per second, under the WCAG 2.3.1 limit of 3 per second.
+   */
+  legalFlashStep: 250,
+  /**
+   * How long the halo flashes after the legal tokens change. Then it holds
+   * still, so the GPU rests while the player thinks.
+   */
+  legalFlashDuration: 3000,
   turnTimeout: 30_000,
   kickAfterMisses: 3,
   // How long a finished game's room stays alive so players can view the result

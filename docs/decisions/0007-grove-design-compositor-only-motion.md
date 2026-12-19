@@ -39,7 +39,8 @@ where the old client spent its time:
    above it, each a one-unit box placed with `translate(x·100%, y·100%)`.
 4. **No endless loops and no long smooth animations.** Even a compositor-only
    animation makes the GPU draw every vsync. Cues (legal-token halo, dice
-   ring) are static. The turn timer ring (two rotating half-disc covers) steps
+   ring) are static (the legal-token cue may flash in steps for a fixed short
+   time, see [0008](0008-canvas-board.md)). The turn timer ring (two rotating half-disc covers) steps
    once per second, together with its seconds chip. The dice rattle and its
    face strip step together every 75 ms. Only the token glide is smooth.
 5. _(Superseded by [0008](0008-canvas-board.md).)_ **One animation per move.** The moving token is pinned to its destination

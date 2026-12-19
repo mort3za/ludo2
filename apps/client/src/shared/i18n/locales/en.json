@@ -85,8 +85,7 @@
     "dice": "Dice",
     "ai": "AI",
     "you": "you",
-    "tokensHome": "{count} of 4 tokens home",
-    "youRolled": "You rolled {value}. Tap a ringed token."
+    "tokensHome": "{count} of 4 tokens home"
   },
   "spectator": {
     "badge": "Spectating",

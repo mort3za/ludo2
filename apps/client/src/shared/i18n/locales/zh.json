@@ -85,8 +85,7 @@
     "dice": "骰子",
     "ai": "AI",
     "you": "你",
-    "tokensHome": "4 枚棋子中有 {count} 枚到家",
-    "youRolled": "你掷出了 {value}。点按带圆环的棋子。"
+    "tokensHome": "4 枚棋子中有 {count} 枚到家"
   },
   "spectator": {
     "badge": "观战中",

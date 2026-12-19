@@ -231,18 +231,20 @@ _"This match link is not valid"_.
 
 All in `TIMINGS`, [packages/shared/src/constants/rules.ts](../packages/shared/src/constants/rules.ts).
 
-| Constant          | Value  | Use                                                        |
-| ----------------- | ------ | ---------------------------------------------------------- |
-| `diceReveal`      | 800 ms | Dice spin animation.                                       |
-| `diceShow`        | 300 ms | Hold after the dice settles, before the token moves.       |
-| `turnPass`        | 500 ms | Pause when the turn changes.                               |
-| `tokenStep`       | 140 ms | Time per square a token travels (also the CSS transition). |
-| `turnTimeout`     | 30 s   | Turn deadline (timer option on, production only).          |
-| `kickAfterMisses` | 3      | Missed turns in a row before a kick.                       |
-| `idleRoomExpiry`  | 15 min | Idle lobby lifetime.                                       |
-| `postGameWindow`  | 15 min | Post-game room lifetime; result API window.                |
-| `matchLifetime`   | 24 h   | Absolute link lifetime.                                    |
-| `gameRetention`   | 24 h   | Retired rows kept before the daily purge.                  |
+| Constant             | Value  | Use                                                        |
+| -------------------- | ------ | ---------------------------------------------------------- |
+| `diceReveal`         | 800 ms | Dice spin animation.                                       |
+| `diceShow`           | 300 ms | Hold after the dice settles, before the token moves.       |
+| `turnPass`           | 500 ms | Pause when the turn changes.                               |
+| `tokenStep`          | 140 ms | Time per square a token travels (also the CSS transition). |
+| `legalFlashStep`     | 250 ms | One on or off step of the legal-token halo flash.          |
+| `legalFlashDuration` | 3 s    | How long the halo flashes before it holds still.           |
+| `turnTimeout`        | 30 s   | Turn deadline (timer option on, production only).          |
+| `kickAfterMisses`    | 3      | Missed turns in a row before a kick.                       |
+| `idleRoomExpiry`     | 15 min | Idle lobby lifetime.                                       |
+| `postGameWindow`     | 15 min | Post-game room lifetime; result API window.                |
+| `matchLifetime`      | 24 h   | Absolute link lifetime.                                    |
+| `gameRetention`      | 24 h   | Retired rows kept before the daily purge.                  |
 
 Bots also wait about 800 ms before they roll and 600 ms before they pick a move,
 so humans can follow them.
