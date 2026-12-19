@@ -77,18 +77,18 @@ export function useGameAnimation(
   const TURN_PASS_MS = TIMINGS.turnPass;
 
   /**
-   * Delay between per-cell steps, and the duration of the BoardView token CSS
-   * transition — the same number by construction (see TIMINGS.tokenStep), so
+   * Delay between per-cell steps, and the duration of the board's per-hop
+   * canvas tween — the same number by construction (see TIMINGS.tokenStep), so
    * each hop lands exactly as the next one starts.
    */
   const STEP_INTERVAL_MS = TIMINGS.tokenStep;
   const TOKEN_TRANSITION_MS = TIMINGS.tokenStep;
   /**
    * Hold the token at its current cell for one animation frame before the
-   * first cell change. Without this, the DOM reorder from `stackingTokenId`
-   * (via BoardView's renderedTokens) coincides with the cx/cy update in the
-   * same browser paint, so the first hop's CSS transition has no starting
-   * state and the token appears to teleport to path[0].
+   * first cell change. Without this, the draw-order change from
+   * `stackingTokenId` coincides with the position update in the same frame,
+   * so the first hop's canvas tween has no starting position and the token
+   * appears to teleport to path[0].
    */
   const FIRST_STEP_DELAY_MS = 16;
 

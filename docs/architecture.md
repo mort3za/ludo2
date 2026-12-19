@@ -185,15 +185,15 @@ Vite 8 · Vue 3 (`<script setup>`, TS) · Vue Router 4 · Pinia · Tailwind CSS 
 Layered folders, feature-sliced style. Keep imports pointing down the table
 (pages → features → entities → shared):
 
-| Folder            | Contents                                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `app/`            | `App.vue`, `AppBackground.vue` (drawn SVG landscape).                                                                       |
-| `pages/`          | Routes: Home, Room (lobby), Match, PostGame, HowToPlay, About.                                                              |
-| `features/match/` | Dice, status text, seat plates, turn timer ring, capture toast, reconnect banner, standings, `use-game-animation.ts`.       |
-| `entities/game/`  | `BoardView.vue` (board + HTML token layer), `BoardArt.vue` (static SVG) and `board-geometry.ts`.                            |
-| `shared/`         | `api/` (HTTP client), `lib/` (ws, sound, theme, player name), `ui/` (D* primitives, header, selectors), `i18n/`, `config/`. |
-| `stores/`         | Pinia: `session` (token, playerId), `game-result`.                                                                          |
-| `styles/`         | `main.css` (Grove tokens, theme, utilities), `button.css`.                                                                  |
+| Folder            | Contents                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`            | `App.vue`, `AppBackground.vue` (drawn SVG landscape).                                                                               |
+| `pages/`          | Routes: Home, Room (lobby), Match, PostGame, HowToPlay, About.                                                                      |
+| `features/match/` | Dice, status text, seat plates, turn timer ring, capture toast, reconnect banner, standings, `use-game-animation.ts`.               |
+| `entities/game/`  | `BoardView.vue` (composition), `BoardCanvas.vue`, `BoardTokenButtons.vue`, `board-engine/` (canvas engine) and `board-geometry.ts`. |
+| `shared/`         | `api/` (HTTP client), `lib/` (ws, sound, theme, player name), `ui/` (D* primitives, header, selectors), `i18n/`, `config/`.         |
+| `stores/`         | Pinia: `session` (token, playerId), `game-result`.                                                                                  |
+| `styles/`         | `main.css` (Grove tokens, theme, utilities), `button.css`.                                                                          |
 
 ### Routes
 

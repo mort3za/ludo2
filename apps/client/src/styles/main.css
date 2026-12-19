@@ -126,7 +126,7 @@
     0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 0 0 0.5px rgba(20, 33, 14, 0.1),
     0 24px 60px -24px rgba(28, 46, 18, 0.45);
 
-  /* board (the SVG and the token layer read these with var()) */
+  /* board (board-engine/theme.ts reads these once per theme change) */
   --board-panel: rgba(252, 253, 248, 0.86);
   --board-panel-solid: #fbfcf7;
   --board-rim: rgba(255, 255, 255, 0.9);
