@@ -5,6 +5,8 @@ as HQ previews. CC0 needs no attribution; this list keeps each file traceable.
 `prepare.sh` rebuilds `sources/` from the raw downloads: mono, 44.1 kHz, -6 dB
 plain gain, trim to the onset, short fades. No pitch change, no EQ, no reverb.
 
+dice-roll is not a patch: `scripts/sounds/build-dice-roll.ts` builds it from `sources/die-roll.wav` (cut, fade, place, level only; the knock files are a fallback that is not used).
+
 - piano-C3.wav (game-start, win, game-over) ← 794429, "Upright Piano Remeau 8 C3", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794429/, CC0
 - piano-C4.wav (game-start, win, game-over) ← 794435, "Upright Piano Remeau up close XY - C4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794435/, CC0
 - piano-E4.wav (token-capture-win, token-capture-sad, game-start, win, game-over) ← 794459, "Upright Piano Remeau up close XY - E4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794459/, CC0

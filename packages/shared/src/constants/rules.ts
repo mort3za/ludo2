@@ -17,7 +17,12 @@ export const DEFAULT_RULES = {
 
 /** Timing defaults (milliseconds unless noted) */
 export const TIMINGS = {
-  diceReveal: 800,
+  /**
+   * From the `rolled` message to the die landing on its value. The throw
+   * animation and every pack's dice sound follow DICE_HITS_MS, whose last hit
+   * is this landing.
+   */
+  diceReveal: 600,
   /**
    * Hold after the dice has already settled on its value. Pure dead time — no
    * animation is attached to it — and it gates the "moved" message, so every
@@ -56,3 +61,12 @@ export const TIMINGS = {
   matchLifetime: 24 * 60 * 60_000,
   gameRetention: 24 * 60 * 60_000,
 } as const;
+
+/**
+ * Moments (ms after the `rolled` message) when the thrown die hits the table.
+ * The dice animation bounces and changes face on each hit, and every pack's
+ * dice-roll.ogg has an impact at each one (scripts/sounds/build-dice-roll.ts),
+ * so picture and sound stay in step. The gaps shrink like real bounces; the
+ * last hit is the landing on the rolled value.
+ */
+export const DICE_HITS_MS = [200, 340, 440, 520, TIMINGS.diceReveal] as const;

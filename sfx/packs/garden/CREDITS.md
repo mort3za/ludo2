@@ -5,6 +5,8 @@ All recordings are Freesound, Creative Commons 0 (public domain). Each file in
 (`ffmpeg -i <preview> -ss <cut start> -t <cut length> -ac 1 -ar 44100 -c:a pcm_s24le`).
 No synth layers. The patches crop further with `start` / `length`.
 
+dice-roll is not a patch: `scripts/sounds/build-dice-roll.ts` builds it from `sources/dice-roll_558204.wav`.
+
 - dice-roll ← `dice-roll_558204.wav` (cut 0.26 s +0.80 s): Freesound 558204, "GAMEMisc_Dice Roll On Wood_Jaku5.wav" by jakubp.jp, https://freesound.org/people/jakubp.jp/sounds/558204/, CC0
 - token-land ← `gostone-a_588317.wav` (cut 6.15 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0
 - game-start ← `gostone-b_588317.wav` (cut 0.09 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0

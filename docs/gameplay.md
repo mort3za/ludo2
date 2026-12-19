@@ -233,7 +233,7 @@ All in `TIMINGS`, [packages/shared/src/constants/rules.ts](../packages/shared/sr
 
 | Constant             | Value  | Use                                                        |
 | -------------------- | ------ | ---------------------------------------------------------- |
-| `diceReveal`         | 800 ms | Dice spin animation.                                       |
+| `diceReveal`         | 600 ms | Dice throw, until it lands on the value (`DICE_HITS_MS`).  |
 | `diceShow`           | 300 ms | Hold after the dice settles, before the token moves.       |
 | `turnPass`           | 500 ms | Pause when the turn changes.                               |
 | `tokenStep`          | 140 ms | Time per square a token travels (also the CSS transition). |

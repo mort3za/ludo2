@@ -4,6 +4,8 @@ All recordings are Creative Commons 0 (public domain), from Freesound. CC0 needs
 no attribution; this list keeps each file traceable. `prepare.sh` rebuilds
 `sources/` from the raw downloads (trim, mono, fades, pitch shift noted below).
 
+dice-roll is not a patch: `scripts/sounds/build-dice-roll.ts` builds it from `sources/die-throw.wav`.
+
 - die-throw.wav (dice-roll) ← 572660, "Dice1.wav", PatriGrief, https://freesound.org/people/PatriGrief/sounds/572660/, CC0
 - piece-place.wav (token-select) ← 546119, "Piece Placement.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546119/, CC0
 - piece-set.wav (token-land) ← 546120, "Piece Capture.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546120/, CC0

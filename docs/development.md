@@ -147,6 +147,20 @@ done
 python3 "$SKILL/scripts/doctor.py" "apps/client/public/sounds/$PACK/"*.ogg   # level, clicks, peaks
 ```
 
+`dice-roll.ogg` is the exception: there is no patch for it. The impacts in
+every pack's file must fall on `DICE_HITS_MS`, the same times the dice animation
+uses, so a script builds it from the pack's die recording (needs `bun` and
+`ffmpeg` with libopus). Run it again whenever `DICE_HITS_MS` or a die source
+changes:
+
+```bash
+bun scripts/sounds/build-dice-roll.ts          # build the four dice-roll.ogg files
+bun scripts/sounds/build-dice-roll.ts --check  # onsets vs DICE_HITS_MS, LUFS, true peak
+```
+
+`--check` exits non-zero if a hit is more than 15 ms off or missing. It also
+writes a waveform per pack to `/tmp/dice-sfx/<pack>.png`.
+
 Finding new recordings uses `scripts/freesound.py` with a free
 `FREESOUND_API_KEY` (CC0 only). Read [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md)
 before you change a sound.

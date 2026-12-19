@@ -6,6 +6,8 @@ trimmed mono 44.1 kHz WAV copies of the Freesound HQ previews. Only
 `pizz-d5-from-e5-374507.wav` is processed more: pitched down 2 semitones
 (E5 to D5) by resampling.
 
+dice-roll is not a patch: `scripts/sounds/build-dice-roll.ts` builds it from `sources/dice-629982.wav`.
+
 | File                       | Used in                    | Freesound id | Title                                                                      | Author    | URL                                                   | License |
 | -------------------------- | -------------------------- | ------------ | -------------------------------------------------------------------------- | --------- | ----------------------------------------------------- | ------- |
 | dice-629982.wav            | dice-roll                  | 629982       | Dice Rolling on Table                                                      | Flem0527  | https://freesound.org/people/Flem0527/sounds/629982/  | CC0     |

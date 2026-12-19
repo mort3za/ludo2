@@ -259,18 +259,33 @@ Token and dice motion follow the server messages, timed by `TIMINGS`
 delay between hops and the CSS transition length, so the hops join into one
 smooth, linear glide. Change them together, in `TIMINGS` only.
 
-| What        | Motion                                                                               |
-| ----------- | ------------------------------------------------------------------------------------ |
-| Token glide | One Web Animation over the whole path, `TIMINGS.tokenStep` per cell, linear          |
-| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes  |
-| Dice roll   | Face strip and ±8° rattle step together every 75 ms; settle `scale(1.08 → 1)` 220 ms |
-| Dice ready  | Static ring in the seat color                                                        |
-| Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                 |
-| Toast       | `translateY(-120%) → 0`, 400 ms ease-out, leaves the same way                        |
-| Popover     | From its trigger, `scale(.96) → 1` + opacity, 180 ms ease-out                        |
+| What        | Motion                                                                              |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Token glide | One Web Animation over the whole path, `TIMINGS.tokenStep` per cell, linear         |
+| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes |
+| Dice shake  | After my tap, until `rolled`: face strip and ±8° rattle step together every 75 ms   |
+| Dice throw  | One Web Animation, `TIMINGS.diceReveal` long (see below), then a 180 ms settle pop  |
+| Dice ready  | Static ring in the seat color                                                       |
+| Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                |
+| Toast       | `translateY(-120%) → 0`, 400 ms ease-out, leaves the same way                       |
+| Popover     | From its trigger, `scale(.96) → 1` + opacity, 180 ms ease-out                       |
 
-`prefers-reduced-motion`: tokens jump without a glide, the die does not rattle,
-and its faces change in slow steps.
+**Dice throw** ([BoardDice.vue](../apps/client/src/features/match/BoardDice.vue),
+[dice-throw.ts](../apps/client/src/features/match/dice-throw.ts)). It starts on
+every `rolled` message, for every seat (also the spectators' die), at the same
+moment as the dice sound. The die is thrown up (about 22% of its size, one
+turn, a little bigger), then bounces on the hit times `DICE_HITS_MS`: at each
+hit it touches down and squashes, and each hop is about 0.55 times as high as
+the one before. The face changes only at a hit, as if the die tipped over. A
+second Web Animation jumps the face strip at the hit offsets (step easing), so
+there is no timer and no re-render per face. The last hit is the landing at
+`TIMINGS.diceReveal`: the real value arrives, the static face shows, and a short
+pop settles the die. The sounds are built on the same hit times, so change them
+only together (see [development.md](development.md)).
+
+`prefers-reduced-motion`: tokens jump without a glide, the die does not move
+and its faces still change: in slow steps while shaking, at each hit while
+throwing.
 
 ## Performance
 
@@ -285,8 +300,10 @@ The match screen must stay smooth on old phones. Rules:
 - **No endless loops, and no long smooth animations.** A compositor-only
   animation still makes the GPU draw a frame on every vsync. Cues (halo, dice
   ring) are static; the timer ring and its seconds chip step once per second;
-  the dice rattle and face strip step every 75 ms, so the GPU draws only when
-  something changes. One exception: the legal-token halo flashes in steps
+  the dice shake and face strip step every 75 ms, so the GPU draws only when
+  something changes. The dice throw is the one short smooth exception: it runs
+  once, for `TIMINGS.diceReveal`, then stops.
+  The other exception: the legal-token halo flashes in steps
   (`TIMINGS.legalFlashStep`, 2 per second) for `TIMINGS.legalFlashDuration`
   after the legal set changes, then holds still. It runs on one timeout per
   step, not a frame loop, repaints only the legal tokens' rectangle, and is off

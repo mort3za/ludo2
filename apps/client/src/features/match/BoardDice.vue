@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, onUnmounted } from "vue";
+import { computed, nextTick, ref, watch, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
+import { DICE_HITS_MS, TIMINGS } from "@ludo/shared";
+import { SETTLE_KEYFRAMES, SETTLE_MS, buildThrowKeyframes } from "./dice-throw";
 
 const props = withDefaults(
   defineProps<{
@@ -63,38 +65,51 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 };
 
-/** Currently displayed face (changes rapidly while rolling). */
+/** Currently displayed face (the static one; the strip shows the others while rolling). */
 const face = ref(props.value ?? 5);
-const rolling = ref(false);
-const landed = ref(false);
+/**
+ * idle: static face. shaking: tapped, waiting for the server's `rolled`.
+ * throwing: the die bounces on the hit times of DICE_HITS_MS.
+ */
+const phase = ref<"idle" | "shaking" | "throwing">("idle");
+const rolling = computed(() => phase.value !== "idle");
 
-let landedTimer: ReturnType<typeof setTimeout> | null = null;
+const bodyEl = ref<HTMLElement | null>(null);
+const stripEl = ref<HTMLElement | null>(null);
+
 let safetyTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
- * Hard cap on how long the dice may tumble. A spin is normally stopped by the
- * reveal (`value` arriving ~800ms after the roll). Defense-in-depth in case that
- * settle signal is ever lost (e.g. iOS Safari suspends the page mid-roll),
- * leaving the dice spinning forever. The watcher self-corrects the face if the
- * real value arrives afterwards.
+ * Hard cap on how long the dice may roll. A roll is normally stopped by the
+ * reveal (`value` arriving TIMINGS.diceReveal after the roll). Defense-in-depth
+ * in case that settle signal is ever lost (e.g. iOS Safari suspends the page
+ * mid-roll), leaving the dice rolling forever. The watcher self-corrects the
+ * face if the real value arrives afterwards.
  */
 const MAX_SPIN_MS = 4000;
 
 /**
- * Faces shown while the die tumbles. They sit in one strip that a CSS
+ * Faces shown while the die shakes. They sit in one strip that a CSS
  * animation slides in steps (compositor-only): no timer, no re-render and no
  * repaint per face, unlike changing the face from JavaScript every 75 ms.
  */
 const STRIP_FACES = [3, 6, 1, 4, 2, 5];
+const stripFaces = ref(STRIP_FACES);
 
-/**
- * Start tumbling. Stopped by the reveal (`value` arriving ~800 ms after the
- * roll), or by the safety timer if that signal is ever lost.
- */
-function startSpin() {
-  if (rolling.value) return;
-  rolling.value = true;
-  landed.value = false;
+/** Running Web Animations (the throw's body and faces, then the settle pop). */
+let animations: Animation[] = [];
+/** The throw reached its last hit. `value` waits for it (it can arrive a frame early). */
+let throwEnded = false;
+let pendingValue: number | null = null;
+let throwToken = 0;
+
+function cancelAnimations() {
+  throwToken++;
+  for (const a of animations) a.cancel();
+  animations = [];
+}
+
+function armSafetyTimer() {
   if (safetyTimer) clearTimeout(safetyTimer);
   safetyTimer = setTimeout(() => {
     safetyTimer = null;
@@ -102,51 +117,110 @@ function startSpin() {
   }, MAX_SPIN_MS);
 }
 
-/** Stop tumbling and snap to the rolled face with a brief "thunk" pop. */
+/** Tapped: shake until the server's `rolled` arrives. */
+function startShake() {
+  if (rolling.value) return;
+  phase.value = "shaking";
+  stripFaces.value = STRIP_FACES;
+  armSafetyTimer();
+}
+
+/**
+ * `rolled` arrived (every seat, including the spectator's die): throw the die.
+ * Two Web Animations over TIMINGS.diceReveal, both built from DICE_HITS_MS: the
+ * body bounces, and the face strip jumps to a new face at each hit. The last
+ * hit is the landing; `value` arrives then and the static face takes over.
+ */
+async function startThrow() {
+  cancelAnimations();
+  throwEnded = false;
+  pendingValue = null;
+  // Hits 1..n-1 each tip the die onto another face; the real one comes last.
+  const others = [1, 2, 3, 4, 5, 6]
+    .filter((f) => f !== face.value)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, DICE_HITS_MS.length - 1);
+  stripFaces.value = [face.value, ...others];
+  phase.value = "throwing";
+  armSafetyTimer();
+  const token = throwToken;
+  await nextTick();
+  const faces = stripEl.value;
+  if (token !== throwToken || phase.value !== "throwing" || !faces?.animate) {
+    // Nothing to animate (no Web Animations): the value settles it.
+    throwEnded = true;
+    return;
+  }
+  const keyframes = buildThrowKeyframes(DICE_HITS_MS, TIMINGS.diceReveal);
+  const options = { duration: TIMINGS.diceReveal, fill: "forwards" as const };
+  const facesAnimation = faces.animate(keyframes.faces, options);
+  animations = [facesAnimation];
+  if (!prefersReducedMotion()) animations.push(bodyEl.value!.animate(keyframes.body, options));
+  facesAnimation.onfinish = () => {
+    if (token !== throwToken) return;
+    throwEnded = true;
+    if (pendingValue !== null) settle(pendingValue);
+  };
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+/** Stop rolling and show the rolled face, with a brief "thunk" pop. */
 function settle(final: number) {
   if (safetyTimer) {
     clearTimeout(safetyTimer);
     safetyTimer = null;
   }
-  rolling.value = false;
+  const wasRolling = rolling.value;
+  cancelAnimations();
+  phase.value = "idle";
   face.value = final;
-  landed.value = true;
-  if (landedTimer) clearTimeout(landedTimer);
-  landedTimer = setTimeout(() => {
-    landed.value = false;
-    landedTimer = null;
-  }, 320);
+  pendingValue = null;
+  // Started in the same task as the cancel, so no frame shows the plain die in between.
+  if (wasRolling && !prefersReducedMotion() && bodyEl.value?.animate) {
+    animations = [
+      bodyEl.value.animate(SETTLE_KEYFRAMES, {
+        duration: SETTLE_MS,
+        easing: "ease-out",
+      }),
+    ];
+  }
 }
 
 // Settle to the revealed face. A null value (idle / not-yet-rolled, e.g. from a
-// reconnect resync) is intentionally a no-op here — it must not start a spin.
+// reconnect resync) is intentionally a no-op here — it must not start a roll.
+// During a throw the value waits for the last hit, so the landing is never cut short.
 watch(
   () => props.value,
   (val) => {
-    if (val !== null) settle(val);
+    if (val === null) return;
+    if (phase.value === "throwing" && !throwEnded) pendingValue = val;
+    else settle(val);
   },
 );
 
-// The spin is driven solely by an explicit roll event, never by `value`.
+// The throw is driven solely by an explicit roll event, never by `value`.
 watch(
   () => props.rollNonce,
-  () => startSpin(),
+  () => void startThrow(),
 );
 
 /**
- * Start tumbling immediately on click. The value-driven watch can't be relied
+ * Start shaking immediately on click. The value-driven watch can't be relied
  * on for this: on the very first roll `value` is already null, so the server's
- * `value → null` reset is a no-op and the spin would never start. Spinning on
- * click also makes the dice feel responsive ahead of the server round-trip.
+ * `value → null` reset is a no-op and nothing would move. Shaking on click also
+ * makes the dice feel responsive ahead of the server round-trip.
  */
 function onClick() {
   if (!props.canRoll || props.interactive === false) return;
-  startSpin();
+  startShake();
   emit("roll");
 }
 
 onUnmounted(() => {
-  if (landedTimer) clearTimeout(landedTimer);
+  cancelAnimations();
   if (safetyTimer) clearTimeout(safetyTimer);
 });
 </script>
@@ -163,14 +237,13 @@ onUnmounted(() => {
     class="dice"
     :class="{
       'dice--ready': canRoll && !rolling,
-      'dice--rolling': rolling,
-      'dice--landed': landed,
+      'dice--shaking': phase === 'shaking',
     }"
     :style="{ '--dice-ring': color ?? 'var(--color-accent)' }"
     @click="onClick"
   >
     <span class="dice__ring" />
-    <span class="dice__body">
+    <span ref="bodyEl" class="dice__body">
       <svg viewBox="0 0 100 100" class="dice__svg" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="dice-face" x1="0" y1="0" x2="0" y2="1">
@@ -204,8 +277,8 @@ onUnmounted(() => {
         </template>
       </svg>
       <span v-if="rolling" class="dice__window" aria-hidden="true">
-        <span class="dice__strip">
-          <svg v-for="f in STRIP_FACES" :key="f" viewBox="0 0 100 100">
+        <span ref="stripEl" class="dice__strip">
+          <svg v-for="(f, n) in stripFaces" :key="n" viewBox="0 0 100 100">
             <circle
               v-for="([cx, cy], i) in PIPS[f]"
               :key="i"
@@ -223,9 +296,10 @@ onUnmounted(() => {
 
 <style scoped>
 /*
- * Only transform and opacity animate. The tumble, the face strip and the
- * settle are CSS animations, so the browser promotes them to a compositor
- * layer while they run and nothing is repainted per frame.
+ * Only transform and opacity animate, so the browser promotes the moving
+ * parts to a compositor layer while they run and nothing is repainted per
+ * frame. The shake is a CSS animation; the throw and the settle pop are Web
+ * Animations (see dice-throw.ts), played from the script.
  */
 .dice {
   position: relative;
@@ -253,7 +327,10 @@ onUnmounted(() => {
   height: 100%;
 }
 
-/* The tumbling faces: a strip of six, one face tall, slid in six steps. */
+/*
+ * The faces: a strip, one face tall per face. While shaking, a CSS animation
+ * slides it in six steps; while throwing, a Web Animation jumps it at each hit.
+ */
 .dice__window {
   position: absolute;
   inset: 0;
@@ -264,6 +341,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   width: 100%;
+}
+.dice--shaking .dice__strip {
   animation: dice-faces 450ms steps(6, end) infinite;
 }
 .dice__strip svg {
@@ -311,16 +390,12 @@ onUnmounted(() => {
 }
 
 /*
- * The rattle jumps between four poses in step with the face strip (75 ms each)
+ * The shake jumps between four poses in step with the face strip (75 ms each)
  * instead of rotating smoothly. It reads as a die shaking in a cup, and the GPU
  * only has to draw when the pose or face changes (~13 frames/s, not 120).
  */
-.dice--rolling .dice__body {
+.dice--shaking .dice__body {
   animation: dice-rattle 300ms steps(1, end) infinite;
-}
-
-.dice--landed .dice__body {
-  animation: dice-settle 220ms var(--ease-out);
 }
 
 @keyframes dice-rattle {
@@ -338,22 +413,12 @@ onUnmounted(() => {
   }
 }
 
-@keyframes dice-settle {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .dice--rolling .dice__body,
-  .dice--landed .dice__body {
+  .dice--shaking .dice__body {
     animation: none;
   }
-  /* The faces still change, but in slow steps. */
-  .dice__strip {
+  /* The faces still change: in slow steps while shaking, at each hit while throwing. */
+  .dice--shaking .dice__strip {
     animation-duration: 1.2s;
   }
 }

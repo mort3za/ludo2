@@ -7,6 +7,9 @@ No attribution is required; the uploaders are listed below with thanks.
 
 Layout: <pack>/<sound>.ogg (Ogg Opus, mono, 48 kHz). Sources, patches and
 render commands: sfx/packs/<pack>/ and docs/development.md ("Sounds").
+Exception: <pack>/dice-roll.ogg is not rendered from a patch. It is built from
+the pack's die recording by scripts/sounds/build-dice-roll.ts, so its impacts
+fall on DICE_HITS_MS (packages/shared/src/constants/rules.ts).
 
 --- cinematic ---
 

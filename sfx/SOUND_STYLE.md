@@ -4,7 +4,8 @@ Read this before you make or change a sound. Every sound belongs to one of the
 **packs** below, and every pack has the same 9 sounds. The player picks a pack
 in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
 
-- Patches: `sfx/packs/<pack>/patches/<name>.json` (game-sfx skill format).
+- Patches: `sfx/packs/<pack>/patches/<name>.json` (game-sfx skill format), for
+  every sound except dice-roll (built by a script, see Rules).
 - Recordings: `sfx/packs/<pack>/sources/` (trimmed CC0 cuts), credits in
   `sfx/packs/<pack>/CREDITS.md`. Some packs have a `prepare.sh` that rebuilds
   `sources/` from the raw Freesound downloads.
@@ -43,6 +44,15 @@ in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
   capture = small triumph, my token captured = gentle "oh no", my turn = a
   friendly nudge, win = joy, game over = a kind ending.
 - Per-turn sounds under 0.65 s; game-start, win and game-over up to about 2.5 s.
+  Exception: dice-roll (next point).
+- **dice-roll is built on the dice timeline, not rendered from a patch.**
+  `scripts/sounds/build-dice-roll.ts` cuts single impacts from the pack's die
+  recording and puts one on each time in `DICE_HITS_MS`
+  (`packages/shared/src/constants/rules.ts`); the dice animation follows the
+  same times. Gains fall like real bounces and the last hit (the landing) is
+  firmer. The length rule is "to the landing at `TIMINGS.diceReveal` plus a
+  short ring, at most 0.75 s". Same rules as above: real recordings only, cut,
+  fade, gain, one high-pass (and the pack's low-pass), loudness.
 
 ## Loudness ladder (master.lufs, peak ceiling -1 dBFS)
 

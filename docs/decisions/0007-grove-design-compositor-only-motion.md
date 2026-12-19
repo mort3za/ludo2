@@ -41,8 +41,11 @@ where the old client spent its time:
    animation makes the GPU draw every vsync. Cues (legal-token halo, dice
    ring) are static (the legal-token cue may flash in steps for a fixed short
    time, see [0008](0008-canvas-board.md)). The turn timer ring (two rotating half-disc covers) steps
-   once per second, together with its seconds chip. The dice rattle and its
-   face strip step together every 75 ms. Only the token glide is smooth.
+   once per second, together with its seconds chip. The dice shake and its
+   face strip step together every 75 ms. The dice throw is a second short,
+   one-shot smooth animation (transform only, `TIMINGS.diceReveal` long, hits
+   from `DICE_HITS_MS`, in step with the dice sound). The token glide is the
+   other smooth one.
 5. _(Superseded by [0008](0008-canvas-board.md).)_ **One animation per move.** The moving token is pinned to its destination
    and glides along its whole path in one Web Animation; the per-hop state
    updates (still needed for sounds and stack badges) change nothing in the
