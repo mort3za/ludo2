@@ -1,62 +1,108 @@
 {
   "name": "token-capture-sad",
-  "description": "Your token was sent home: a muted knock of a fist on a wooden table (Freesound 63535, florian_reinke, CC0) and two soft cello-section pizzicato notes falling A3 to F#3 (VSCO 2 CE, Freesound 372723, sgossner, CC0). A gentle 'oh no', not a sting.",
+  "description": "Your token was sent home: two solid wooden chess pieces clashing: the sharp clack of a piece taking another (Freesound 546120, el_boss, CC0) layered with the first hit of pieces dropped on a wooden board (Freesound 467282, XfiXy8, CC0), full band, so it is a clash and not a knock on a door, then three soft cello-section pizzicato notes falling A3 F#3 D3, each a little later and softer, a gentle 'wah-wah-wah' that lands home on D (VSCO 2 CE, sgossner, CC0: Freesound 372723 A3 and A3 -2.92 st, 372728 D3). A losing 'oh no', never mean.",
   "caption": {
-    "text": "soft knock, falling cello",
+    "text": "pieces clash, strings fall",
     "type": "gameplay"
   },
-  "key": "D major pentatonic",
+  "key": "D major",
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/knock-soft.wav",
-      "filters": [
-        {
-          "type": "highpass",
-          "cutoff": 60
-        },
-        {
-          "type": "lowpass",
-          "cutoff": 1500
-        }
-      ],
-      "gain_db": 3
-    },
-    {
-      "wave": "sample",
-      "file": "../sources/pizz-A3.wav",
-      "at": [0.06],
+      "file": "../sources/piece-set.wav",
       "gain_db": -4,
-      "lead": true,
       "env": {
-        "attack": 0.001,
+        "attack": 0.0005,
         "hold": 0.08,
-        "release": 0.15,
+        "release": 0.08,
         "curve": 2
       },
       "filters": [
         {
+          "type": "highpass",
+          "cutoff": 120
+        },
+        {
           "type": "lowpass",
-          "cutoff": 3000
+          "cutoff": 9000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pieces-clash.wav",
+      "gain_db": -6,
+      "env": {
+        "attack": 0.0005,
+        "hold": 0.05,
+        "release": 0.05,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 9000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-A3.wav",
+      "at": [0.07],
+      "gain_db": -1,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 60
         }
       ]
     },
     {
       "wave": "sample",
       "file": "../sources/pizz-F#3.wav",
-      "at": [0.2],
-      "gain_db": -4,
+      "at": [0.19],
+      "gain_db": -2,
       "lead": true,
       "env": {
         "attack": 0.001,
-        "hold": 0.1,
-        "release": 0.28,
+        "hold": 0.07,
+        "release": 0.13,
         "curve": 2
       },
       "filters": [
         {
-          "type": "lowpass",
-          "cutoff": 3000
+          "type": "highpass",
+          "cutoff": 60
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-D3.wav",
+      "at": [0.33],
+      "gain_db": -3,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.2,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 50
         }
       ]
     }
@@ -64,10 +110,10 @@
   "master": {
     "lufs": -27,
     "peak_db": -1,
-    "highpass": 50
+    "highpass": 45
   },
   "expect": {
     "pitch": "falling",
-    "duration": [0.45, 0.6]
+    "duration": [0.5, 0.65]
   }
 }

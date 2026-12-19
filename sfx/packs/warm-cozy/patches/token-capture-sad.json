@@ -1,31 +1,40 @@
 {
   "name": "token-capture-sad",
-  "description": "Your token was sent home: a dull, soft knock of the knuckles low on the wooden table (Freesound 645927, Yoshicakes77, CC0), then two soft falling piano notes A4 to E4 on the home upright (Freesound 794432, 794459, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A gentle 'oh no', not a sting.",
-  "caption": { "text": "soft knock, falling piano", "type": "gameplay" },
-  "key": "C major",
+  "description": "Your token was sent home: two wooden chess pieces clack together (Freesound 467282, XfiXy8, CC0), then a slow 'wah-wah' on the home upright piano, G4 F#4 F4 sliding down by half steps and slowing (Freesound 794463, 794460, 794461, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A gentle 'oh no', never mean.",
+  "caption": { "text": "pieces clack, piano sighs down", "type": "gameplay" },
+  "key": "C chromatic",
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/knock-dull.wav",
-      "env": { "attack": 0.0005, "hold": 0.08, "release": 0.06, "curve": 2 }
+      "file": "../sources/piece-clack.wav",
+      "gain_db": -1,
+      "env": { "attack": 0.0005, "hold": 0.06, "release": 0.05, "curve": 2 }
     },
     {
       "wave": "sample",
-      "file": "../sources/piano-A4.wav",
+      "file": "../sources/piano-G4.wav",
       "at": [0.07],
-      "gain_db": -5,
-      "lead": true,
-      "env": { "attack": 0.001, "hold": 0.1, "release": 0.17, "curve": 2 }
-    },
-    {
-      "wave": "sample",
-      "file": "../sources/piano-E4.wav",
-      "at": [0.24],
       "gain_db": -4,
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.1, "release": 0.24, "curve": 2 }
+      "env": { "attack": 0.001, "hold": 0.08, "release": 0.07, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-F#4.wav",
+      "at": [0.2],
+      "gain_db": -5,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.09, "release": 0.08, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-F4.wav",
+      "at": [0.35],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.08, "release": 0.2, "curve": 2 }
     }
   ],
   "master": { "lufs": -27, "peak_db": -1, "limit_db": 0 },
-  "expect": { "pitch": "falling", "duration": [0.5, 0.6] }
+  "expect": { "pitch": "falling", "duration": [0.55, 0.65] }
 }

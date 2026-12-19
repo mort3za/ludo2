@@ -1,0 +1,40 @@
+{
+  "name": "token-capture-wow",
+  "description": "A capture between two other players (or I watch): two wooden chess pieces clack together (Freesound 467282, XfiXy8, CC0), then a fast rolled augmented chord C4 E4 G#4 on the home upright piano that hangs in the air, a surprised 'whoa!' (Freesound 794435, 794459, 794462, Sadiquecat, CC0). Neither happy nor sad. Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb.",
+  "caption": { "text": "pieces clack, piano whoa", "type": "gameplay" },
+  "key": "C chromatic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piece-clack.wav",
+      "gain_db": -1,
+      "env": { "attack": 0.0005, "hold": 0.06, "release": 0.05, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C4.wav",
+      "at": [0.06],
+      "gain_db": -6,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.16, "release": 0.36, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.095],
+      "gain_db": -6,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.13, "release": 0.36, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G#4.wav",
+      "at": [0.13],
+      "gain_db": -5,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.38, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -28, "peak_db": -1, "limit_db": 0 },
+  "expect": { "duration": [0.5, 0.65] }
+}

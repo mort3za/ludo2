@@ -28,17 +28,23 @@ cut 794435_Upright_Piano_Remeau_up_close_XY_C4.ogg     piano-C4 0.0000 3.0 1.0  
 cut 794459_Upright_Piano_Remeau_up_close_XY_E4.ogg     piano-E4 0.0084 3.0 1.0  # close  (-11c)
 cut 794463_Upright_Piano_Remeau_up_close_XY_G4.ogg     piano-G4 0.0006 3.0 1.0  # close  (-9c)
 cut 794432_Upright_Piano_Remeau_up_close_XY_A4.ogg     piano-A4 0.0012 3.0 1.0  # close  (-10c)
+cut 794461_Upright_Piano_Remeau_up_close_XY_F4.ogg     piano-F4 0.0067 3.0 1.0  # close  (-6c)
+cut 794460_Upright_Piano_Remeau_up_close_XY_F_4.ogg    piano-F#4 0.0036 3.0 1.0 # close  (-5c)
+cut 794462_Upright_Piano_Remeau_up_close_XY_G_4.ogg    piano-G#4 0.0003 3.0 1.0 # close  (-4c)
 cut 794436_Upright_Piano_Remeau_up_close_XY_C5.ogg     piano-C5 0.0031 3.0 1.0  # close  (-5c)
 cut 794373_Upright_Piano_Remeau_15_E5.ogg              piano-E5 0.0001 3.0 1.0  # player (-13c)
 
 # A twenty-sided die dropped and rolled on a wooden desk (CAT-FOX_ALEX).
 cut 869924_Dice_8.ogg                                  die-roll 0.0050 0.80 0.20
 
-# Knuckles on one wooden table (Yoshicakes77): four knocks of one take.
+# Knuckles on one wooden table (Yoshicakes77): three knocks of one take.
 cut 645927_knocking_wav.ogg                            knock-light  1.0092 0.07 0.03
 cut 645927_knocking_wav.ogg                            knock-firm   0.6872 0.16 0.06
-cut 645927_knocking_wav.ogg                            knock-dull   0.2034 0.15 0.06
 cut 645927_knocking_wav.ogg                            knock-double 0.5225 0.34 0.12
 
 # A felt-based chess queen set down on a wooden board (Alnotreally).
 cut 801349_Chess_piece_setting_1.ogg                   piece-set    2.5252 0.20 0.08
+
+# Two wooden chess pieces knocked together over a wooden board (XfiXy8): the
+# first clack of the take, cut before the second one lands.
+cut 467282_Chess_Pieces_hitting_wooden_board_wav.ogg   piece-clack  0.0059 0.11 0.04

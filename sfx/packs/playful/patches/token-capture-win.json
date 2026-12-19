@@ -1,20 +1,44 @@
 {
   "name": "token-capture-win",
-  "description": "Playful group. My token captures: a cheeky cork pop (CC0, Freesound 202230) and a bright handbell A6 right on top (CC0, Freesound 448499). A small triumph.",
+  "description": "Playful group. I sent a token home: two game pieces clash (CC0, Freesound 546120 'Piece Capture'), a cheeky cork pop (CC0, Freesound 202230), then a quick pizzicato run up F#4 A4 D5 (CC0 violin section, Freesound 374508, 374501, 374507 pitched down 2 semitones) with a bright handbell A6 ringing on the top note (CC0, Freesound 448499). A small, happy 'gotcha'. Three fast notes, so it is not the two-note game-start or the long win.",
   "caption": {
-    "text": "pop and bell",
+    "text": "pieces clash, happy pluck run",
     "type": "gameplay"
   },
+  "key": "D major",
   "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/clash-546120.wav",
+      "env": {
+        "attack": 0.001,
+        "hold": 0.09,
+        "release": 0.08,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ],
+      "gain_db": -3
+    },
     {
       "wave": "sample",
       "file": "../sources/pop-202230.wav",
       "start": 0.022,
-      "length": 0.22,
+      "length": 0.16,
+      "at": [0.06],
+      "gain_db": -5,
       "env": {
         "attack": 0.001,
-        "hold": 0.12,
-        "release": 0.1,
+        "hold": 0.08,
+        "release": 0.07,
         "curve": 2
       },
       "filters": [
@@ -30,13 +54,71 @@
     },
     {
       "wave": "sample",
-      "file": "../sources/handbell-a6-448499.wav",
-      "start": 0,
-      "length": 0.5,
+      "file": "../sources/pizz-fs4-374508.wav",
+      "at": [0.09],
+      "gain_db": -5,
+      "lead": true,
       "env": {
         "attack": 0.001,
-        "hold": 0.12,
-        "release": 0.38,
+        "hold": 0.06,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-a4-374501.wav",
+      "at": [0.145],
+      "gain_db": -4,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-d5-from-e5-374507.wav",
+      "at": [0.2],
+      "gain_db": -2,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.1,
+        "release": 0.3,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/handbell-a6-448499.wav",
+      "length": 0.42,
+      "at": [0.2],
+      "gain_db": -8,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.32,
         "curve": 2
       },
       "filters": [
@@ -48,9 +130,7 @@
           "type": "lowpass",
           "cutoff": 5000
         }
-      ],
-      "gain_db": -4,
-      "at": [0.05]
+      ]
     }
   ],
   "master": {
@@ -59,6 +139,8 @@
     "highpass": 120
   },
   "expect": {
-    "duration": [0.4, 0.6]
+    "duration": [0.5, 0.65],
+    "pitch": "rising",
+    "allow": ["harsh"]
   }
 }

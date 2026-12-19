@@ -1,19 +1,42 @@
 {
   "name": "token-capture-sad",
-  "description": "Garden group. Your token was captured: a soft muffled stone knock (Freesound 588317, CC0), then a round plop into the pond (Freesound 530359, CC0). A gentle 'oh no'.",
+  "description": "Garden group. Your token was captured: two stones clash, sharp and bright (pebble on pebble, Freesound 475287, CC0), then the token sinks into the pond: a small plop that falls (Freesound 853279, CC0, 3 semitones down) and a rounder, lower plop after it (Freesound 530359, CC0, 2 semitones down). A gentle 'oh no', never mean.",
   "caption": {
-    "text": "knock, plop",
+    "text": "stones clash, sinking plops",
     "type": "gameplay"
   },
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/gostone-c_588317.wav",
-      "start": 0.0433,
-      "length": 0.15,
+      "file": "../sources/stone-clack_475287.wav",
+      "length": 0.12,
+      "env": {
+        "attack": 0.0005,
+        "hold": 0.03,
+        "release": 0.08,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 10000
+        }
+      ],
+      "gain_db": 2.5
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/lure-plop-down3_853279.wav",
+      "at": [0.07],
+      "length": 0.2,
+      "gain_db": -2,
       "env": {
         "attack": 0.001,
-        "hold": 0.03,
+        "hold": 0.08,
         "release": 0.12,
         "curve": 2
       },
@@ -24,20 +47,20 @@
         },
         {
           "type": "lowpass",
-          "cutoff": 1800
+          "cutoff": 5000
         }
-      ],
-      "gain_db": -8
+      ]
     },
     {
       "wave": "sample",
-      "file": "../sources/plop_530359.wav",
-      "start": 0.0,
+      "file": "../sources/plop-down2_530359.wav",
+      "at": [0.25],
       "length": 0.32,
+      "gain_db": 0,
       "env": {
         "attack": 0.001,
-        "hold": 0.18,
-        "release": 0.14,
+        "hold": 0.16,
+        "release": 0.16,
         "curve": 2
       },
       "filters": [
@@ -47,11 +70,9 @@
         },
         {
           "type": "lowpass",
-          "cutoff": 5000
+          "cutoff": 4000
         }
-      ],
-      "gain_db": 0,
-      "at": [0.06]
+      ]
     }
   ],
   "master": {
@@ -60,6 +81,6 @@
     "highpass": 100
   },
   "expect": {
-    "duration": [0.3, 0.5]
+    "duration": [0.45, 0.65]
   }
 }

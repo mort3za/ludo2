@@ -1,43 +1,19 @@
 {
   "name": "token-capture-win",
-  "description": "Garden group. You sent a token home: one pebble clacks on stone (Freesound 734669, CC0), then a bright water drop rising (Freesound 166322, CC0). A small triumph.",
+  "description": "Garden group. You sent a token home: two stones clash, sharp and bright (pebble on pebble, Freesound 475287, CC0), then three quick water bloops that climb, each higher than the last (one drop, Freesound 683102, CC0, played at -2, 0 and +3 semitones). A bubbly small triumph.",
   "caption": {
-    "text": "pebble clack, water drop",
+    "text": "stones clash, rising bloops",
     "type": "gameplay"
   },
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/pebble-clack_734669.wav",
-      "start": 0.0347,
-      "length": 0.1,
+      "file": "../sources/stone-clack_475287.wav",
+      "length": 0.12,
       "env": {
-        "attack": 0.001,
+        "attack": 0.0005,
         "hold": 0.03,
-        "release": 0.07,
-        "curve": 2
-      },
-      "filters": [
-        {
-          "type": "highpass",
-          "cutoff": 200
-        },
-        {
-          "type": "lowpass",
-          "cutoff": 7000
-        }
-      ],
-      "gain_db": 0
-    },
-    {
-      "wave": "sample",
-      "file": "../sources/water-drop_166322.wav",
-      "start": 0.0302,
-      "length": 0.42,
-      "env": {
-        "attack": 0.001,
-        "hold": 0.25,
-        "release": 0.17,
+        "release": 0.08,
         "curve": 2
       },
       "filters": [
@@ -47,11 +23,76 @@
         },
         {
           "type": "lowpass",
-          "cutoff": 6000
+          "cutoff": 10000
         }
       ],
-      "gain_db": 17,
-      "at": [0.07]
+      "gain_db": 9
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/water-bloop-down2_683102.wav",
+      "at": [0.07],
+      "gain_db": -3,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/water-bloop_683102.wav",
+      "at": [0.15],
+      "gain_db": -1.5,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/water-bloop-up3_683102.wav",
+      "at": [0.23],
+      "gain_db": 0,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ]
     }
   ],
   "master": {
@@ -60,6 +101,6 @@
     "highpass": 100
   },
   "expect": {
-    "duration": [0.18, 0.45]
+    "duration": [0.35, 0.6]
   }
 }

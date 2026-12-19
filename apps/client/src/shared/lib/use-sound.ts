@@ -13,6 +13,7 @@ const SOUND_FILE = {
   myTurn: "my-turn",
   tokenCaptureWin: "token-capture-win",
   tokenCaptureSad: "token-capture-sad",
+  tokenCaptureWow: "token-capture-wow",
   gameStart: "game-start",
   win: "win",
   gameOver: "game-over",

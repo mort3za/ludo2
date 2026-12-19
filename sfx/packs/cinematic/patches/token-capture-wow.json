@@ -1,0 +1,118 @@
+{
+  "name": "token-capture-wow",
+  "description": "Two other players: a token was sent home. two solid wooden chess pieces clashing: the sharp clack of a piece taking another (Freesound 546120, el_boss, CC0) layered with the first hit of pieces dropped on a wooden board (Freesound 467282, XfiXy8, CC0), full band, so it is a clash and not a knock on a door, then a fast rolled harp chord D4 F#4 A#4, an augmented chord whose raised top note hangs in the air: a surprised 'whoa!' that is neither the joy of capture-win nor the fall of capture-sad (VSCO 2 CE concert harp, sgossner, CC0: Freesound 373565 D4, 373570 F4 +0.99 st, 373563 C5 -1.92 st). The quietest capture: it is someone else's moment.",
+  "caption": {
+    "text": "pieces clash, harp chord: whoa",
+    "type": "gameplay"
+  },
+  "key": "D chromatic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piece-set.wav",
+      "gain_db": -7,
+      "env": {
+        "attack": 0.0005,
+        "hold": 0.08,
+        "release": 0.08,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 120
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 9000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pieces-clash.wav",
+      "gain_db": -9,
+      "env": {
+        "attack": 0.0005,
+        "hold": 0.05,
+        "release": 0.05,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 9000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-D4.wav",
+      "at": [0.06],
+      "gain_db": -4,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.05,
+        "release": 0.3,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 100
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-F#4.wav",
+      "at": [0.1],
+      "gain_db": -4,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.05,
+        "release": 0.3,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 100
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-A#4.wav",
+      "at": [0.14],
+      "gain_db": -2,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.1,
+        "release": 0.4,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -28,
+    "peak_db": -1,
+    "highpass": 60
+  },
+  "expect": {
+    "duration": [0.5, 0.65]
+  }
+}

@@ -1,40 +1,40 @@
 {
   "name": "token-capture-win",
-  "description": "You sent a token home: a firm, pleased knuckle knock on the wooden table (Freesound 645927, Yoshicakes77, CC0), then a quick rising piano figure E4 G4 C5 on the home upright (Freesound 794459, 794463, 794436, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A small triumph.",
-  "caption": { "text": "knock, rising piano", "type": "gameplay" },
+  "description": "You sent a token home: two wooden chess pieces clack together (Freesound 467282, XfiXy8, CC0), then a quick, bright rising run on the home upright piano, G4 C5 up to a high E5 that rings (Freesound 794463, 794436, 794373, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A clear small triumph.",
+  "caption": { "text": "pieces clack, piano runs up", "type": "gameplay" },
   "key": "C major",
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/knock-firm.wav",
-      "gain_db": -2,
-      "env": { "attack": 0.0005, "hold": 0.09, "release": 0.06, "curve": 2 }
-    },
-    {
-      "wave": "sample",
-      "file": "../sources/piano-E4.wav",
-      "at": [0.07],
-      "gain_db": -5,
-      "lead": true,
-      "env": { "attack": 0.001, "hold": 0.08, "release": 0.38, "curve": 2 }
+      "file": "../sources/piece-clack.wav",
+      "gain_db": 0,
+      "env": { "attack": 0.0005, "hold": 0.06, "release": 0.05, "curve": 2 }
     },
     {
       "wave": "sample",
       "file": "../sources/piano-G4.wav",
-      "at": [0.135],
-      "gain_db": -4,
+      "at": [0.06],
+      "gain_db": -6,
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.08, "release": 0.33, "curve": 2 }
+      "env": { "attack": 0.001, "hold": 0.06, "release": 0.25, "curve": 2 }
     },
     {
       "wave": "sample",
       "file": "../sources/piano-C5.wav",
-      "at": [0.2],
+      "at": [0.12],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.06, "release": 0.25, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E5.wav",
+      "at": [0.18],
       "gain_db": -1,
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.1, "release": 0.28, "curve": 2 }
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.32, "curve": 2 }
     }
   ],
   "master": { "lufs": -26, "peak_db": -1, "limit_db": 0 },
-  "expect": { "pitch": "rising", "duration": [0.5, 0.6] }
+  "expect": { "pitch": "rising", "duration": [0.5, 0.65] }
 }

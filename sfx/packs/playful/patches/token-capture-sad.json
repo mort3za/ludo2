@@ -1,19 +1,42 @@
 {
   "name": "token-capture-sad",
-  "description": "Playful group. My token is captured: the last half second of a real slide whistle falling (CC0, Freesound 882281), about 1 kHz down to 540 Hz. A funny, soft 'oh no', never mean.",
+  "description": "Playful group. My token is captured: two game pieces clash (CC0, Freesound 546120 'Piece Capture'), then the last half second of a real slide whistle falling (CC0, Freesound 882281), about 1 kHz down to 540 Hz. A funny, soft 'oh no', never mean.",
   "caption": {
-    "text": "slide whistle falls",
+    "text": "pieces clash, slide whistle falls",
     "type": "gameplay"
   },
   "layers": [
     {
       "wave": "sample",
+      "file": "../sources/clash-546120.wav",
+      "env": {
+        "attack": 0.001,
+        "hold": 0.09,
+        "release": 0.08,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ],
+      "gain_db": -3
+    },
+    {
+      "wave": "sample",
       "file": "../sources/slide-whistle-882281.wav",
-      "start": 0.04,
-      "length": 0.56,
+      "start": 0.06,
+      "length": 0.5,
+      "at": [0.08],
+      "lead": true,
       "env": {
         "attack": 0.004,
-        "hold": 0.46,
+        "hold": 0.4,
         "release": 0.09,
         "curve": 1.5
       },
@@ -35,7 +58,7 @@
     "highpass": 150
   },
   "expect": {
-    "duration": [0.45, 0.6],
+    "duration": [0.5, 0.65],
     "pitch": "falling",
     "allow": ["flat"]
   }

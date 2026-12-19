@@ -222,10 +222,13 @@ import it and add the code to `SUPPORTED_LOCALES` in `index.ts`, add it to
 
 ## Sound
 
-[shared/lib/use-sound.ts](../apps/client/src/shared/lib/use-sound.ts) plays 9
+[shared/lib/use-sound.ts](../apps/client/src/shared/lib/use-sound.ts) plays 10
 short effects: dice roll, token select, token land (once per move, when the
 token arrives), my turn (only when the turn comes to you from another seat),
-the two captures, game start, win and game over. Turn changes of other players
+three captures, game start, win and game over. The capture sound depends on who
+you are in it ([features/match/capture-cue.ts](../apps/client/src/features/match/capture-cue.ts)):
+joyful when you captured, sad when your token was sent home, a surprised "wow"
+when two other players meet or you are a spectator. Turn changes of other players
 and rolls with no move are silent on purpose.
 
 **Sound packs.** Every sound exists in four packs, all made from real CC0

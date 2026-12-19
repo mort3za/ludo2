@@ -7,6 +7,7 @@ import { useSessionStore } from "@/stores/session";
 import { useGameResultStore } from "@/stores/game-result";
 import { createWsConnection, type WsConnection } from "@/shared/lib/ws";
 import { useGameAnimation } from "@/features/match/use-game-animation";
+import { captureCue } from "@/features/match/capture-cue";
 import { playSound } from "@/shared/lib/use-sound";
 import { legalMoves, TIMINGS, type PlayerColor } from "@ludo/shared";
 import type { ServerMessage } from "@ludo/shared";
@@ -77,13 +78,10 @@ const {
       const token = gameState.value.tokens.find((t) => t.id === msg.tokenId);
       if (token) {
         lastCapture.value = { color: token.color };
-        // The attacker is the active player; they hear a victory cue, while
-        // the captured player and everyone else hear the sad one.
-        const isAttacker = mySeat.value !== null && mySeat.value === gameState.value.activeSeat;
-        // The capture cue starts with its own knock: drop the set-down knock.
+        // The capture cue starts with its own hit: drop the set-down knock.
         if (landTimer !== null) clearTimeout(landTimer);
         landTimer = null;
-        playSound(isAttacker ? "tokenCaptureWin" : "tokenCaptureSad");
+        playSound(captureCue(gameState.value, mySeat.value, token.color));
       }
     }
 

@@ -1,7 +1,7 @@
 # Sound style: Ludo 2
 
 Read this before you make or change a sound. Every sound belongs to one of the
-**packs** below, and every pack has the same 9 sounds. The player picks a pack
+**packs** below, and every pack has the same 10 sounds. The player picks a pack
 in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
 
 - Patches: `sfx/packs/<pack>/patches/<name>.json` (game-sfx skill format), for
@@ -41,8 +41,12 @@ in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
   keep phrases in one key. `warm-cozy` stays even simpler: clean acoustic takes,
   trim/fade/level only.
 - Every sound carries the feeling of its moment: dice = anticipation, my
-  capture = small triumph, my token captured = gentle "oh no", my turn = a
-  friendly nudge, win = joy, game over = a kind ending.
+  capture = joy (a clear small triumph), my token captured = a sad, losing
+  "wah-wah", a capture between two other players = surprise ("whoa!"), my
+  turn = a friendly nudge, win = joy, game over = a kind ending.
+- The three captures start with the same hit: two game pieces (or stones)
+  clashing in the pack's material. Never a knock on a table: the user heard it
+  as a knock at the door.
 - my-turn has its own shape in every pack: the **same note twice**, quickly,
   the second 2 dB softer ("ding-ding"). Captures rise or fall, so a repeated
   note cannot be mistaken for them. Do not give my-turn a rising or falling
@@ -64,13 +68,13 @@ The files are mastered to this ladder and play at volume 1 (`VOLUME` in
 `use-sound.ts` is empty). Change a level here and in the patch, not in code.
 Short clicks measure 2-4 dB lower in LUFS than they sound.
 
-| Tier                      | LUFS     | Sounds                                                                       |
-| ------------------------- | -------- | ---------------------------------------------------------------------------- |
-| Hero (once a game)        | -18      | win                                                                          |
-| Notification / event      | -23..-27 | my-turn -23, game-over -24, game-start -25, capture-win -26, capture-sad -27 |
-| Signature (every turn)    | -29      | dice-roll                                                                    |
-| Micro feedback (user tap) | -29      | token-select                                                                 |
-| Ambient (every move)      | -31      | token-land                                                                   |
+| Tier                      | LUFS     | Sounds                                                                                        |
+| ------------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| Hero (once a game)        | -18      | win                                                                                           |
+| Notification / event      | -23..-28 | my-turn -23, game-over -24, game-start -25, capture-win -26, capture-sad -27, capture-wow -28 |
+| Signature (every turn)    | -29      | dice-roll                                                                                     |
+| Micro feedback (user tap) | -29      | token-select                                                                                  |
+| Ambient (every move)      | -31      | token-land                                                                                    |
 
 Same targets in every pack, so switching packs does not change the loudness.
 Peak ceiling -1 dBFS; sounds that play in normal turns stay at about -4.5 dBFS
@@ -110,7 +114,7 @@ Open findings (not changed here, `use-sound.ts` pool logic stays as it is):
 - One file per sound: dice-roll repeats the same take every turn. Variants
   (Kenney has `die-throw-1..4`) need a small change in `use-sound.ts`.
 
-## Sound list (same 9 names in every pack)
+## Sound list (same 10 names in every pack)
 
 | Name              | Event in code (`MatchPage.vue`)                |
 | ----------------- | ---------------------------------------------- |
@@ -119,7 +123,8 @@ Open findings (not changed here, `use-sound.ts` pool logic stays as it is):
 | token-land        | `onStep`, one hop after the last hop of a move |
 | my-turn           | `turn` to my seat from another seat            |
 | token-capture-win | `captured`, I am the active seat               |
-| token-capture-sad | `captured`, anyone else                        |
+| token-capture-sad | `captured`, the captured token is mine         |
+| token-capture-wow | `captured`, anyone else (others, spectators)   |
 | game-start        | `state` with every token in its yard           |
 | win               | `finished`, I am first                         |
 | game-over         | `finished`, I am not first                     |
@@ -150,3 +155,10 @@ Sources per sound: each pack's `CREDITS.md`.
   cinematic (harp A4-D5 in capture-win, D5 alone in my-turn) and warm-cozy
   (G4-C5 inside the capture-win run E4 G4 C5) used the capture-win notes, and
   three packs played one single note that was easy to miss.
+- 2026-12-19 captures (all packs): three cues instead of two, picked by
+  `features/match/capture-cue.ts`. Before, everyone who did not capture heard
+  the sad cue, also when two other players met. The user asked for joy for the
+  attacker, a sad, losing effect for the captured player and a "wow" for the
+  others, and found the knock "like a door": every capture now starts with two
+  pieces clashing. capture-wow sits at -28 LUFS, under the player's own
+  captures.

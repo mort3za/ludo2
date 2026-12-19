@@ -1,0 +1,69 @@
+{
+  "name": "token-capture-wow",
+  "description": "Garden group. A capture between two other players (or seen as a spectator): two stones clash, sharp and bright (pebble on pebble, Freesound 475287, CC0), and a startled wren answers with a quick alarm trill, 'whoa!' (Freesound 683401, CC0, field recording, high-passed to drop the background). Surprise, neither joy nor sorrow; not the blackbird of my-turn and win.",
+  "caption": {
+    "text": "stones clash, startled trill",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/stone-clack_475287.wav",
+      "length": 0.12,
+      "env": {
+        "attack": 0.0005,
+        "hold": 0.03,
+        "release": 0.08,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 10000
+        }
+      ],
+      "gain_db": 5
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/wren-trill_683401.wav",
+      "at": [0.06],
+      "start": 0.05,
+      "length": 0.5,
+      "gain_db": 0,
+      "env": {
+        "attack": 0.006,
+        "hold": 0.34,
+        "release": 0.15,
+        "curve": 1.5
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 2600
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5500
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -28,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.45, 0.65],
+    "allow": ["harsh"]
+  }
+}
