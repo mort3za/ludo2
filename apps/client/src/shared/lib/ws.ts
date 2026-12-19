@@ -85,17 +85,23 @@ export function createWsConnection(roomId: string, token: string): WsConnection 
   }
 
   /**
-   * After giving up, a returning network or a tab brought back to the front is
-   * the likely moment the server is reachable again: start a fresh round.
+   * A returning network or a tab brought back to the front is the likely moment
+   * the server is reachable again: start a fresh round now, both after giving up
+   * and during a backoff wait (the player is back and wants to play at once).
    */
-  function retryAfterFailure() {
-    if (intentionalClose || status.value !== "failed") return;
+  function retryNow() {
+    if (intentionalClose) return;
+    if (status.value !== "failed" && status.value !== "disconnected") return;
     if (document.visibilityState === "hidden") return;
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
     reconnectAttempt = 0;
     connect();
   }
-  window.addEventListener("online", retryAfterFailure);
-  document.addEventListener("visibilitychange", retryAfterFailure);
+  window.addEventListener("online", retryNow);
+  document.addEventListener("visibilitychange", retryNow);
 
   connect();
 
@@ -111,8 +117,8 @@ export function createWsConnection(roomId: string, token: string): WsConnection 
     },
     close() {
       intentionalClose = true;
-      window.removeEventListener("online", retryAfterFailure);
-      document.removeEventListener("visibilitychange", retryAfterFailure);
+      window.removeEventListener("online", retryNow);
+      document.removeEventListener("visibilitychange", retryNow);
       if (reconnectTimer !== null) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;

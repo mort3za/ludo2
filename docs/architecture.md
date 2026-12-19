@@ -210,8 +210,12 @@ Layered folders, feature-sliced style. Keep imports pointing down the table
 
 - [shared/lib/ws.ts](../apps/client/src/shared/lib/ws.ts) — one socket per room
   page. It reconnects with backoff (1, 2, 4, 8, then 15 s), up to 20 tries, then
-  shows "Connection lost". It tries again when the tab comes back or the network
-  returns.
+  shows "Connection lost". When the tab comes back or the network returns, it
+  tries again at once, also in the middle of a backoff wait. A message sent
+  while the socket is not open is dropped, so the match page blocks roll and
+  move until it is connected again. If a roll is lost anyway (a dead socket
+  that still looks open), the die stops shaking as soon as the server's answer
+  lets the player roll again.
 - [features/match/use-game-animation.ts](../apps/client/src/features/match/use-game-animation.ts)
   — turns server messages into board state. **Animations come only from server
   events**; there is no client-side game logic. Messages are queued while a

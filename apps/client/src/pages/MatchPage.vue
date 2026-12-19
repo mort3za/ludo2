@@ -129,7 +129,15 @@ let landTimer: ReturnType<typeof setTimeout> | null = null;
 /** Seat of the last turn we saw, so a bonus turn does not cue "myTurn" again. */
 let turnSeat: number | null = null;
 
-const canSendAction = computed(() => !pendingAction.value && !isActionLocked.value);
+/**
+ * The socket is open. `ws.send` drops a message while it is not, so an action
+ * then would be lost: the die would shake with no `rolled` to come. Kept in
+ * sync with `ws.status` from onMounted (`ws` itself is not reactive).
+ */
+const connected = ref(false);
+const canSendAction = computed(
+  () => connected.value && !pendingAction.value && !isActionLocked.value,
+);
 
 /** Find the local player's seat index, or null if spectator. */
 const mySeat = computed(() => {
@@ -406,6 +414,7 @@ onMounted(() => {
   }
   ws = createWsConnection(props.roomId, session.token);
   ws.onMessage(onServerMessage);
+  watch(ws.status, (status) => (connected.value = status === "connected"), { immediate: true });
 });
 
 onUnmounted(() => {

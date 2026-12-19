@@ -120,6 +120,21 @@ describe("createWsConnection", () => {
     connection.close();
   });
 
+  it("reconnects at once when the tab becomes visible during the backoff wait", () => {
+    const connection = createWsConnection("room-1", "token-1");
+    MockWebSocket.instances[0]!.open();
+    MockWebSocket.instances[0]!.disconnect();
+    expect(MockWebSocket.instances).toHaveLength(1);
+
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    expect(MockWebSocket.instances).toHaveLength(2);
+    // The backoff timer is gone: no second attempt on top of this one.
+    vi.advanceTimersByTime(1000);
+    expect(MockWebSocket.instances).toHaveLength(2);
+    connection.close();
+  });
+
   it("does not reconnect on network/visibility events after an intentional close", () => {
     const connection = createWsConnection("room-1", "token-1");
     exhaustReconnects();

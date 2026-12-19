@@ -86,6 +86,38 @@ describe("BoardDice throw and sound", () => {
     for (const a of started) expect(a.startTime).toBeNull();
   });
 
+  it("stops shaking when it may roll again with no throw (the roll was lost)", async () => {
+    const props = await mount();
+    props.canRoll = true;
+    await nextTick();
+    document.querySelector<HTMLButtonElement>(".dice")!.click();
+    props.canRoll = false; // the roll is pending
+    await nextTick();
+    expect(document.querySelector(".dice--shaking")).not.toBeNull();
+
+    props.canRoll = true; // the server answered without a `rolled`
+    await nextTick();
+
+    expect(document.querySelector(".dice--shaking")).toBeNull();
+    expect(document.querySelector(".dice__window")).toBeNull();
+  });
+
+  it("keeps shaking when it may roll again after `rolled` (the throw waits for its sound)", async () => {
+    const props = await mount();
+    props.canRoll = true;
+    await nextTick();
+    document.querySelector<HTMLButtonElement>(".dice")!.click();
+    props.canRoll = false;
+    await nextTick();
+
+    props.rollNonce++; // `rolled` arrived
+    await nextTick();
+    props.canRoll = true; // e.g. a six with no legal move: roll again
+    await nextTick();
+
+    expect(document.querySelector(".dice--shaking")).not.toBeNull();
+  });
+
   it("holds the value until the throw lands", async () => {
     const props = await mount();
     props.rollNonce++;

@@ -234,6 +234,21 @@ watch(
   },
 );
 
+// Free to roll again while still shaking, with no throw started: the server
+// answered without a `rolled` (the tap was lost, e.g. on a dead socket). Stop
+// at once instead of shaking until MAX_SPIN_MS.
+watch(
+  () => props.canRoll,
+  (canRoll) => {
+    if (!canRoll || phase.value !== "shaking" || throwRunning) return;
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
+    phase.value = "idle";
+  },
+);
+
 // The throw is driven solely by an explicit roll event, never by `value`.
 watch(
   () => props.rollNonce,
