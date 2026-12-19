@@ -19,10 +19,17 @@ export type SoundName = keyof typeof SOUND_SRC;
 
 /** Per-sound volume; jingles are mastered louder than the UI blips. */
 const VOLUME: Partial<Record<SoundName, number>> = {
-  diceRoll: 0.5,
-  myTurn: 0.5,
-  tokenStep: 0.5,
-  win: 0.5,
+  diceRoll: 0.8,
+  tokenStep: 0.8,
+  tokenSelect: 0.7,
+  turnChange: 0.25,
+  myTurn: 0.35,
+  noMoves: 0.3,
+  tokenCaptureWin: 0.5,
+  tokenCaptureSad: 0.4,
+  gameStart: 0.45,
+  win: 0.55,
+  gameOver: 0.4,
 };
 const DEFAULT_VOLUME = 0.6;
 
