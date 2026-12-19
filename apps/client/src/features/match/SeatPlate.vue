@@ -78,7 +78,7 @@ const size = computed(() =>
 
     <div class="plate-text">
       <div class="plate-name">
-        <span class="truncate">{{ name }}</span>
+        <span class="truncate" dir="auto">{{ name }}</span>
         <span v-if="you" class="plate-you">· {{ t("match.you") }}</span>
         <span v-if="away" class="plate-away">{{ t("match.away") }}</span>
       </div>

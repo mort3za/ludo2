@@ -64,7 +64,7 @@ const didWin = computed(() => {
           <span class="tnum text-heading font-[680]" :class="rank === 1 && 'text-accent'">
             {{ t(`postgame.ordinal.${rank}`) }}
           </span>
-          <span class="mt-1.5 max-w-full truncate px-2 text-body font-[620]">{{
+          <span class="mt-1.5 max-w-full truncate px-2 text-body font-[620]" dir="auto">{{
             seatName(seat)
           }}</span>
           <span
@@ -87,7 +87,7 @@ const didWin = computed(() => {
           :style="{ background: playerColorHex(seat.color) }"
           aria-hidden="true"
         />
-        <span class="flex-1 truncate text-body font-[620]">{{ seatName(seat) }}</span>
+        <span class="flex-1 truncate text-body font-[620]" dir="auto">{{ seatName(seat) }}</span>
       </li>
     </ol>
   </section>
