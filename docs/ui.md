@@ -147,9 +147,11 @@ scroll:
   player's plate.
 - Grid columns follow the writing direction, so the rails and the sheet flip in
   RTL. The board does not.
-- **No double-tap zoom:** `html` has `touch-action: manipulation`
+- **No double-tap zoom:** every element has `touch-action: manipulation`
   (`styles/main.css`), so fast taps on the dice and tokens do not zoom the page.
-  Pinch zoom stays on for accessibility.
+  It must be on every element, not only `html`: `touch-action` does not
+  inherit, and iOS Safari still zooms when only an ancestor has it. Pinch zoom
+  stays on for accessibility.
 
 ## Board
 
@@ -252,26 +254,30 @@ recordings (Freesound), no synthesis:
 
 The player picks one in **Settings** (`SettingsButton`); picking plays a short
 sample. Files live in `public/sounds/<pack>/<name>.ogg` (Ogg Opus, mono, 48 kHz)
-and only the chosen pack loads. Choice and mute are saved in
-`localStorage["ludo:sound-pack"]` and `["ludo:sound-muted"]`. Switching packs
-releases the pooled elements of the old pack.
+and only the chosen pack loads: all its files are fetched and decoded at app
+start, and again after a pack switch. Choice and mute are saved in
+`localStorage["ludo:sound-pack"]` and `["ludo:sound-muted"]`.
+
+**Engine.** Web Audio, one `AudioContext` on the "playback" audio session (see
+the warning below). The context starts in the first user gesture. `playSound`
+returns `audibleAt`, the `performance.now()` time when the sound reaches the
+speaker. Muting suspends the context.
 
 **Dice sound.** `BoardDice` plays it (not `MatchPage`), because the sound is the
-clock of the throw. The die loads it when it mounts (`preloadSound`, again after
-a pack switch), so the first roll does not wait for a fetch. `playSound` resolves
-when the element really plays; the throw starts then (max 150 ms wait) and takes
-the sound's current time, so each bounce falls on its impact.
+clock of the throw. The throw's Web Animations get `startTime = audibleAt`, so
+each bounce falls on its impact. If the sound is not ready within 150 ms (still
+loading), the throw starts without waiting.
 
 Each pack's sources are in `sfx/packs/<pack>/` (patches, trimmed recordings,
 credits); [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md) has the rules, the
 loudness ladder (the same in every pack) and why each event does or does not
 play a sound. The balance lives in the files, so they play at volume 1.
 
-> ⚠️ Keep sounds on a **small pool of `<audio>` elements** (max 3 per sound).
-> Do not move them to Web Audio: iOS silences Web Audio with the ringer switch.
-> Do not create a new element per play: they are never freed, and iPhones slow
-> down after a few rounds. See
-> [decisions/0004](decisions/0004-pooled-audio-elements.md).
+> ⚠️ Keep the **"playback" audio session** set before the context starts:
+> without it the iPhone silent switch mutes all game sounds. Do not go back to
+> `<audio>` elements: they never tell when their sound is heard, so motion
+> cannot match it. See
+> [decisions/0009](decisions/0009-web-audio-on-the-playback-session.md).
 
 ## Animation
 

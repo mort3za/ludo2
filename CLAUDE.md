@@ -26,7 +26,7 @@ client, shared TypeScript package. Bun workspace monorepo.
 ## Gotchas
 
 - **Turn timer is off in development** (server `NODE_ENV` gate + client `import.meta.env.DEV` gate). No countdown, skip or kick locally is expected, not a bug. Change both gates together.
-- **Sounds stay on pooled `<audio>` elements.** Never Web Audio (iOS mutes it), never one element per play (iOS slows down). See [decisions/0004](docs/decisions/0004-pooled-audio-elements.md).
+- **Sounds play on Web Audio with the "playback" audio session.** Without that session the iPhone silent switch mutes them. Motion that must match a sound starts at its `audibleAt`; `<audio>` elements cannot tell when they are heard. See [decisions/0009](docs/decisions/0009-web-audio-on-the-playback-session.md).
 - **Home column: one token per square, no goal square.** Never stack on `H/si/4`. See [decisions/0003](docs/decisions/0003-home-column-one-token-per-square.md).
 - **The board must not mirror in RTL.** Only the chrome around it flips.
 - **Match motion is cheap by rule.** UI animates only `transform`/`opacity`, no endless loops, no `backdrop-filter`; the board is one canvas that redraws only while a token moves. See [0007](docs/decisions/0007-grove-design-compositor-only-motion.md) and [0008](docs/decisions/0008-canvas-board.md).

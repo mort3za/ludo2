@@ -1,6 +1,6 @@
 # 0004 — Game sounds on a pool of `<audio>` elements
 
-- **Status:** accepted (2026-09-08)
+- **Status:** superseded by [0009](0009-web-audio-on-the-playback-session.md) (2026-12-19). Accepted 2026-09-08.
 
 ## Context
 

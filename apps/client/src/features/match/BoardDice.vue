@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, onMounted, onUnmounted } from "vue";
+import { computed, nextTick, ref, watch, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { DICE_HITS_MS, TIMINGS } from "@ludo/shared";
-import { playSound, preloadSound } from "@/shared/lib/use-sound";
+import { playSound, type SoundStart } from "@/shared/lib/use-sound";
 import { SETTLE_KEYFRAMES, SETTLE_MS, buildThrowKeyframes } from "./dice-throw";
 
 const props = withDefaults(
@@ -98,10 +98,9 @@ const STRIP_FACES = [3, 6, 1, 4, 2, 5];
 const stripFaces = ref(STRIP_FACES);
 
 /**
- * Longest wait for the dice sound to really start before the throw starts
- * without it. An `<audio>` element takes some time from `play()` to sound
- * (often 50–150 ms on phones). The landing moves later by the same time and
- * still comes before the token moves (TIMINGS.diceShow after the reveal).
+ * Longest wait for the dice sound before the throw starts without it. The
+ * sound is normally loaded and starts at once; this only covers a file that
+ * is still loading, so the die never waits on the network.
  */
 const MAX_SOUND_WAIT_MS = 150;
 
@@ -137,8 +136,8 @@ function startShake() {
   armSafetyTimer();
 }
 
-/** The dice sound once it really plays; null if muted, blocked or slower than the wait. */
-function startSound(): Promise<HTMLAudioElement | null> {
+/** When the dice sound will be heard; null if muted, blocked or slower than the wait. */
+function startSound(): Promise<SoundStart | null> {
   return Promise.race([
     playSound("diceRoll"),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_SOUND_WAIT_MS)),
@@ -159,8 +158,8 @@ function endThrow(token: number) {
  * hit is the landing; `value` arrives then and the static face takes over.
  *
  * The dice sound is the clock. Its impacts fall on DICE_HITS_MS too, so the
- * throw starts when the sound really plays (the die keeps shaking until then)
- * and takes the sound's current time: each bounce falls on its impact.
+ * throw starts on the document timeline at the moment the sound comes out of
+ * the speaker (`audibleAt`, a few ms ahead): each bounce falls on its impact.
  */
 async function startThrow() {
   cancelAnimations();
@@ -186,14 +185,13 @@ async function startThrow() {
     return;
   }
   const keyframes = buildThrowKeyframes(DICE_HITS_MS, TIMINGS.diceReveal);
-  const options = { duration: TIMINGS.diceReveal, fill: "forwards" as const };
+  // "both": until the sound is heard, the die holds its first pose.
+  const options = { duration: TIMINGS.diceReveal, fill: "both" as const };
   const facesAnimation = faces.animate(keyframes.faces, options);
   animations = [facesAnimation];
   if (!prefersReducedMotion()) animations.push(bodyEl.value!.animate(keyframes.body, options));
-  if (sound) {
-    const at = Math.min(sound.currentTime * 1000, TIMINGS.diceReveal);
-    for (const a of animations) a.currentTime = at;
-  }
+  // Both clocks count from the page's time origin, so this is exact.
+  if (sound) for (const a of animations) a.startTime = sound.audibleAt;
   facesAnimation.onfinish = () => endThrow(token);
 }
 
@@ -253,9 +251,6 @@ function onClick() {
   startShake();
   emit("roll");
 }
-
-// Loaded now, so the first throw does not wait for a fetch.
-onMounted(() => preloadSound("diceRoll"));
 
 onUnmounted(() => {
   cancelAnimations();

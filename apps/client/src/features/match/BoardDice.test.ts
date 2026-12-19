@@ -4,22 +4,20 @@ import { createI18n } from "vue-i18n";
 import en from "@/shared/i18n/locales/en.json";
 
 const sound = vi.hoisted(() => ({
-  play: null as null | ((el: HTMLAudioElement | null) => void),
-  preloaded: [] as string[],
+  play: null as null | ((start: { audibleAt: number } | null) => void),
 }));
 
 vi.mock("@/shared/lib/use-sound", () => ({
   playSound: () =>
-    new Promise<HTMLAudioElement | null>((resolve) => {
+    new Promise<{ audibleAt: number } | null>((resolve) => {
       sound.play = resolve;
     }),
-  preloadSound: (name: string) => sound.preloaded.push(name),
 }));
 
 import BoardDice from "./BoardDice.vue";
 
 interface FakeAnimation {
-  currentTime: number | null;
+  startTime: number | null;
   onfinish: (() => void) | null;
   cancel: () => void;
 }
@@ -28,11 +26,10 @@ let started: FakeAnimation[] = [];
 beforeEach(() => {
   vi.useFakeTimers();
   sound.play = null;
-  sound.preloaded = [];
   started = [];
   // jsdom has no Web Animations; record what would run instead.
   HTMLElement.prototype.animate = function () {
-    const a: FakeAnimation = { currentTime: null, onfinish: null, cancel: () => {} };
+    const a: FakeAnimation = { startTime: null, onfinish: null, cancel: () => {} };
     started.push(a);
     return a as unknown as Animation;
   };
@@ -61,22 +58,17 @@ async function flush() {
 }
 
 describe("BoardDice throw and sound", () => {
-  it("loads the dice sound when it mounts", async () => {
-    await mount();
-    expect(sound.preloaded).toEqual(["diceRoll"]);
-  });
-
-  it("starts the throw when the sound plays, at the sound's time", async () => {
+  it("starts the throw at the moment the sound comes out of the speaker", async () => {
     const props = await mount();
     props.rollNonce++;
     await flush();
     expect(started).toHaveLength(0);
 
-    sound.play!({ currentTime: 0.03 } as HTMLAudioElement);
+    sound.play!({ audibleAt: 1234.5 });
     await flush();
 
     expect(started.length).toBeGreaterThan(0);
-    for (const a of started) expect(a.currentTime).toBe(30);
+    for (const a of started) expect(a.startTime).toBe(1234.5);
   });
 
   it("starts the throw on its own clock when the sound does not start in time", async () => {
@@ -91,7 +83,7 @@ describe("BoardDice throw and sound", () => {
     await flush();
 
     expect(started.length).toBeGreaterThan(0);
-    for (const a of started) expect(a.currentTime).toBeNull();
+    for (const a of started) expect(a.startTime).toBeNull();
   });
 
   it("holds the value until the throw lands", async () => {

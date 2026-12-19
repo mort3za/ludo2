@@ -18,8 +18,8 @@ in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
   bots. With bots, a turn passes every 2-3 s.
 - **Look:** calm garden game ("Grove": white porcelain board on glass over
   drawn hills).
-- **Engine:** Vue 3 web client, sounds played on a small pool of `<audio>`
-  elements (never Web Audio, see `docs/decisions/0004-pooled-audio-elements.md`).
+- **Engine:** Vue 3 web client, sounds played on Web Audio with the "playback"
+  audio session (see `docs/decisions/0009-web-audio-on-the-playback-session.md`).
 - **Personality (ux-sound §5):** the butler. Confirm what the player did, tell
   them only what they cannot easily see (their turn, a capture, the end).
 
@@ -106,11 +106,9 @@ tick about every half second.
 
 Count: 2 deleted, 1 changed to fire about 5 times less, 0 added.
 
-Open findings (not changed here, `use-sound.ts` pool logic stays as it is):
+Open findings (not changed here):
 
 - ux-sound §6: `prefers-reduced-motion` does not mute sound by default.
-- ux-sound §7: elements are created and loaded on first play, so the first play
-  of each sound can start late.
 - One file per sound: dice-roll repeats the same take every turn. Variants
   (Kenney has `die-throw-1..4`) need a small change in `use-sound.ts`.
 

@@ -66,103 +66,114 @@ function readMuted(): boolean {
 const muted = ref(readMuted());
 
 /**
- * Playback reuses a small pool of `<audio>` elements per sound.
+ * Playback runs on Web Audio, so a sound starts at a known time on the audio
+ * clock and the page knows when it reaches the speaker. An `<audio>` element
+ * hides that: on iPhones it sounds ~150 ms after `play()` resolves, so the dice
+ * throw ran ahead of its impacts. See decisions/0009.
  *
- * Two constraints shape this. Cloning a fresh element per hit retains it
- * forever — a match accumulated hundreds of live media elements, each a
- * platform-backed media session, which is what made iPhones crawl after a few
- * rounds. But the obvious alternative, Web Audio, is routed through iOS's
- * ambient audio category and so is silenced by the ringer switch, whereas
- * media-element playback is not. So: keep media elements, bound their number.
+ * iOS puts Web Audio in the "ambient" category, which the silent switch mutes.
+ * The "playback" audio session (iOS 17+) plays with the switch on, as media
+ * elements did. Set it before the context starts.
  */
-const POOL_LIMIT = 3;
-
-interface Pool {
-  els: HTMLAudioElement[];
-  /** Round-robin cursor, used only once the pool has reached its cap. */
-  next: number;
+interface AudioSessionNavigator {
+  audioSession?: { type: string };
 }
 
-const pools = new Map<SoundName, Pool>();
+/** Files decode on their own small context, so they load before the first gesture. */
+const DECODE_RATE = 48_000;
+/** A sound starts this far ahead on the audio clock, so its start time is exact. */
+const START_AHEAD_S = 0.01;
 
-function createElement(name: SoundName): HTMLAudioElement {
-  const el = new Audio(soundSrc(name));
-  el.preload = "auto";
-  el.volume = VOLUME[name] ?? DEFAULT_VOLUME;
-  return el;
-}
+/** Decoded files of the current pack, loaded once. */
+let buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
+let decoder: OfflineAudioContext | null = null;
+/** The playback context. Made in the first user gesture: iOS starts it only there. */
+let context: AudioContext | null = null;
 
-/**
- * An element to play `name` on. The pool grows only while hits genuinely
- * overlap, so most sounds never own more than one element; rapid repeats like
- * back-to-back token moves get up to `POOL_LIMIT` so they can still layer.
- */
-function take(name: SoundName): HTMLAudioElement {
-  let pool = pools.get(name);
-  if (!pool) pools.set(name, (pool = { els: [], next: 0 }));
-
-  const idle = pool.els.find((el) => el.paused);
-  if (idle) return idle;
-
-  if (pool.els.length < POOL_LIMIT) {
-    const el = createElement(name);
-    pool.els.push(el);
-    return el;
+function load(name: SoundName): Promise<AudioBuffer | null> {
+  let buffer = buffers.get(name);
+  if (!buffer) {
+    decoder ??= new OfflineAudioContext(1, 1, DECODE_RATE);
+    const d = decoder;
+    buffer = fetch(soundSrc(name))
+      .then((r) => r.arrayBuffer())
+      .then((data) => d.decodeAudioData(data))
+      .catch(() => null);
+    buffers.set(name, buffer);
   }
+  return buffer;
+}
 
-  // All of them are still playing — restart the least recently taken.
-  const el = pool.els[pool.next]!;
-  pool.next = (pool.next + 1) % pool.els.length;
-  return el;
+/** Load every sound of the current pack, so no play waits for a fetch. */
+function loadPack(): void {
+  for (const name of Object.keys(SOUND_FILE) as SoundName[]) void load(name);
 }
 
 /**
- * Play a sound effect unless muted. Resolves with the element once it really
- * plays (an element takes some time from `play()` to sound), so a caller can
- * follow its clock. Resolves with null when muted or when playback is blocked.
+ * Start (or restart) playback. Called from user gestures, because iOS starts
+ * a context only there, and again when the tab is shown. A muted game keeps
+ * its context suspended, so it does not stop music from other apps.
  */
-export function playSound(name: SoundName): Promise<HTMLAudioElement | null> {
-  if (muted.value) return Promise.resolve(null);
-  const el = take(name);
+function wake(): void {
+  if (muted.value) return;
+  if (!context) {
+    const session = (navigator as AudioSessionNavigator).audioSession;
+    if (session) session.type = "playback";
+    context = new AudioContext({ latencyHint: "interactive" });
+  }
+  if (context.state !== "running") void context.resume().catch(() => {});
+}
+
+if (typeof window !== "undefined" && "AudioContext" in window) {
+  loadPack();
+  // Every gesture, not only the first: iOS also stops the context after a call
+  // or a lock. On touch screens only the end of a touch counts as a gesture.
+  for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
+    window.addEventListener(type, wake, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && context) wake();
+  });
+}
+
+/** When a played sound starts. */
+export interface SoundStart {
+  /** `performance.now()` time when its first sample comes out of the speaker. */
+  audibleAt: number;
+}
+
+/**
+ * Play a sound effect. Resolves with the time it will be heard, so motion can
+ * start on that exact moment, or with null when it does not play: muted, no
+ * gesture yet, or the file did not load.
+ */
+export async function playSound(name: SoundName): Promise<SoundStart | null> {
+  if (muted.value || typeof AudioContext === "undefined") return null;
+  const buffer = await load(name);
+  const ctx = context;
+  if (!buffer || !ctx || ctx.state !== "running" || muted.value) return null;
   try {
-    el.currentTime = 0;
+    return start(ctx, buffer, VOLUME[name] ?? DEFAULT_VOLUME);
   } catch {
-    /* not seekable until metadata arrives — it starts from 0 on its own */
+    return null; // a closed or broken context: stay silent, never reject
   }
-  // Autoplay may reject without a prior user gesture in this document — ignore.
-  return el.play().then(
-    () => el,
-    () => null,
-  );
 }
 
-/** Sounds loaded before their first play, again after a pack switch. */
-const preloaded = new Set<SoundName>();
-
-/**
- * Load a sound now, so its first play starts on time and not after a fetch.
- * Only for sounds whose timing matters (the dice sound follows the throw).
- */
-export function preloadSound(name: SoundName): void {
-  preloaded.add(name);
-  take(name);
-}
-
-/**
- * Drop every pooled element (they point at the old pack's files). Detaching
- * the source lets the browser free each element's media resources, so a pack
- * switch never leaves extra live media elements behind.
- */
-function releasePools(): void {
-  for (const pool of pools.values()) {
-    for (const el of pool.els) {
-      el.pause();
-      el.removeAttribute("src");
-      el.load();
-    }
+function start(ctx: AudioContext, buffer: AudioBuffer, volume: number): SoundStart {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  if (volume === 1) source.connect(ctx.destination);
+  else {
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(ctx.destination);
   }
-  pools.clear();
-  for (const name of preloaded) take(name);
+  const when = ctx.currentTime + START_AHEAD_S;
+  source.start(when);
+  // The audio clock reaches `when`, then the sample still passes the
+  // context's buffer (baseLatency) and the device (outputLatency).
+  const outputLatency = ctx.outputLatency || 0;
+  const delayS = when - ctx.currentTime + (ctx.baseLatency || 0) + outputLatency;
+  return { audibleAt: performance.now() + delayS * 1000 };
 }
 
 export function useSound() {
@@ -173,20 +184,23 @@ export function useSound() {
     } catch {
       /* ignore storage failures (private mode, etc.) */
     }
+    if (muted.value) void context?.suspend().catch(() => {});
+    else if (typeof AudioContext !== "undefined") wake();
   }
 
   /** Choose a sound pack, remember it, and play a short sample of it. */
   function setPack(next: SoundPack): void {
     if (next !== pack.value) {
       pack.value = next;
-      releasePools();
+      buffers = new Map();
+      loadPack();
       try {
         localStorage.setItem(PACK_STORAGE_KEY, next);
       } catch {
         /* ignore storage failures (private mode, etc.) */
       }
     }
-    playSound("myTurn");
+    void playSound("myTurn");
   }
 
   return { muted, toggleMuted, playSound, pack, packs: SOUND_PACKS, setPack };

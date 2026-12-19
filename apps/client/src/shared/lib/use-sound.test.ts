@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** The sources of every <audio> element the module created, in order. */
-let created: string[] = [];
+/** Every file the module fetched, in order. */
+let fetched: string[] = [];
+/** Buffers handed to a source that started, with its start time. */
+let started: { buffer: unknown; when: number }[] = [];
+let contexts: FakeContext[] = [];
+let sessionTypeAtCreate: string | undefined;
+const audioSession = { type: "auto" };
 
 /** In-memory localStorage (this test environment has none). */
 const store = new Map<string, string>();
@@ -11,94 +16,145 @@ const localStorage = {
   clear: () => store.clear(),
 };
 
+class FakeContext {
+  state = "suspended";
+  currentTime = 2;
+  baseLatency = 0.005;
+  outputLatency = 0.02;
+  destination = {};
+  constructor() {
+    sessionTypeAtCreate = audioSession.type;
+    contexts.push(this);
+  }
+  resume() {
+    this.state = "running";
+    return Promise.resolve();
+  }
+  suspend() {
+    this.state = "suspended";
+    return Promise.resolve();
+  }
+  createBufferSource() {
+    const source = {
+      buffer: null as unknown,
+      connect: (node: unknown) => node,
+      start: (when: number) => void started.push({ buffer: source.buffer, when }),
+    };
+    return source;
+  }
+  createGain() {
+    return { gain: { value: 1 }, connect: (node: unknown) => node };
+  }
+}
+
+/** Decodes a file to a fake buffer that names it. */
+class FakeOfflineContext {
+  decodeAudioData(data: { url: string }) {
+    return Promise.resolve({ url: data.url });
+  }
+}
+
 beforeEach(() => {
-  created = [];
+  fetched = [];
+  started = [];
+  contexts = [];
+  sessionTypeAtCreate = undefined;
+  audioSession.type = "auto";
   vi.resetModules();
   store.clear();
   vi.stubGlobal("localStorage", localStorage);
-  // jsdom has no media playback; record what would be played instead.
-  vi.stubGlobal(
-    "Audio",
-    class {
-      src: string;
-      paused = true;
-      volume = 1;
-      preload = "";
-      currentTime = 0;
-      constructor(src: string) {
-        this.src = src;
-        created.push(src);
-      }
-      play() {
-        return Promise.resolve();
-      }
-      pause() {}
-      load() {}
-      removeAttribute() {}
-    },
-  );
+  vi.stubGlobal("AudioContext", FakeContext);
+  vi.stubGlobal("OfflineAudioContext", FakeOfflineContext);
+  vi.stubGlobal("fetch", (url: string) => {
+    fetched.push(url);
+    return Promise.resolve({ arrayBuffer: () => Promise.resolve({ url }) });
+  });
+  Object.defineProperty(navigator, "audioSession", { value: audioSession, configurable: true });
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("sound packs", () => {
-  it("plays from the cinematic pack by default", async () => {
-    const { playSound } = await import("./use-sound");
-    playSound("diceRoll");
-    expect(created).toEqual(["/sounds/cinematic/dice-roll.ogg"]);
+/** A user gesture: iOS starts audio only in one. */
+async function tap() {
+  window.dispatchEvent(new Event("pointerdown"));
+  await Promise.resolve();
+}
+
+describe("sound engine", () => {
+  it("loads every sound of the pack before the first play", async () => {
+    await import("./use-sound");
+    expect(fetched).toHaveLength(10);
+    expect(fetched).toContain("/sounds/cinematic/dice-roll.ogg");
   });
 
-  it("switches to the chosen pack, plays a sample and remembers it", async () => {
+  it("is silent until a gesture starts the audio, then plays", async () => {
+    const { playSound } = await import("./use-sound");
+    expect(await playSound("diceRoll")).toBeNull();
+    expect(started).toHaveLength(0);
+
+    await tap();
+    expect(await playSound("diceRoll")).not.toBeNull();
+    expect(started).toEqual([{ buffer: { url: "/sounds/cinematic/dice-roll.ogg" }, when: 2.01 }]);
+  });
+
+  it("uses the playback audio session, so the iPhone silent switch does not mute it", async () => {
+    await import("./use-sound");
+    await tap();
+    expect(contexts).toHaveLength(1);
+    expect(sessionTypeAtCreate).toBe("playback");
+  });
+
+  it("tells when the sound comes out of the speaker", async () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    const { playSound } = await import("./use-sound");
+    await tap();
+    const start = await playSound("diceRoll");
+    // 10 ms ahead on the audio clock + 5 ms base + 20 ms output latency.
+    expect(start!.audibleAt).toBeCloseTo(1035);
+  });
+
+  it("stays silent when muted and suspends the audio, so other apps' music plays", async () => {
     const { useSound, playSound } = await import("./use-sound");
+    await tap();
+    useSound().toggleMuted();
+    await Promise.resolve();
+
+    expect(contexts[0]!.state).toBe("suspended");
+    expect(await playSound("diceRoll")).toBeNull();
+    expect(started).toHaveLength(0);
+
+    useSound().toggleMuted();
+    await Promise.resolve();
+    expect(await playSound("diceRoll")).not.toBeNull();
+  });
+});
+
+describe("sound packs", () => {
+  it("switches to the chosen pack, plays a sample and remembers it", async () => {
+    const { useSound } = await import("./use-sound");
+    await tap();
     const { setPack, pack } = useSound();
-    playSound("diceRoll");
 
     setPack("garden");
+    await vi.waitFor(() => expect(started).toHaveLength(1));
 
     expect(pack.value).toBe("garden");
     expect(localStorage.getItem("ludo:sound-pack")).toBe("garden");
-    playSound("diceRoll");
-    expect(created).toEqual([
-      "/sounds/cinematic/dice-roll.ogg",
-      "/sounds/garden/my-turn.ogg",
-      "/sounds/garden/dice-roll.ogg",
-    ]);
-  });
-
-  it("loads a preloaded sound again from the new pack", async () => {
-    const { useSound, preloadSound, playSound } = await import("./use-sound");
-    preloadSound("diceRoll");
-    expect(created).toEqual(["/sounds/cinematic/dice-roll.ogg"]);
-
-    useSound().setPack("garden");
-    expect(created).toContain("/sounds/garden/dice-roll.ogg");
-
-    const count = created.length;
-    playSound("diceRoll");
-    expect(created).toHaveLength(count);
-  });
-
-  it("resolves with the element once it plays, and with null when muted", async () => {
-    const { useSound, playSound } = await import("./use-sound");
-    const el = await playSound("diceRoll");
-    expect(el?.src).toBe("/sounds/cinematic/dice-roll.ogg");
-
-    useSound().toggleMuted();
-    expect(await playSound("diceRoll")).toBeNull();
+    expect(fetched).toContain("/sounds/garden/dice-roll.ogg");
+    expect(started[0]!.buffer).toEqual({ url: "/sounds/garden/my-turn.ogg" });
   });
 
   it("starts with the saved pack and ignores an unknown one", async () => {
     localStorage.setItem("ludo:sound-pack", "playful");
-    let { playSound } = await import("./use-sound");
-    playSound("win");
-    expect(created.at(-1)).toBe("/sounds/playful/win.ogg");
+    await import("./use-sound");
+    expect(fetched[0]).toMatch(/^\/sounds\/playful\//);
 
     vi.resetModules();
+    fetched = [];
     localStorage.setItem("ludo:sound-pack", "no-such-pack");
-    ({ playSound } = await import("./use-sound"));
-    playSound("win");
-    expect(created.at(-1)).toBe("/sounds/cinematic/win.ogg");
+    await import("./use-sound");
+    expect(fetched[0]).toMatch(/^\/sounds\/cinematic\//);
   });
 });
