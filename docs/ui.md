@@ -262,19 +262,19 @@ play a sound. The balance lives in the files, so they play at volume 1.
 
 Token and dice motion follow the server messages, timed by `TIMINGS`
 ([gameplay.md §10](gameplay.md#10-timing-constants)). `tokenStep` is both the
-delay between hops and the CSS transition length, so the hops join into one
-smooth, linear glide. Change them together, in `TIMINGS` only.
+delay between hops and the glide's time per cell, so the glide ends with the
+last hop and its land sound. Change it in `TIMINGS` only.
 
-| What        | Motion                                                                              |
-| ----------- | ----------------------------------------------------------------------------------- |
-| Token glide | One Web Animation over the whole path, `TIMINGS.tokenStep` per cell, linear         |
-| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes |
-| Dice shake  | After my tap, until `rolled`: face strip and ±8° rattle step together every 75 ms   |
-| Dice throw  | One Web Animation, `TIMINGS.diceReveal` long (see below), then a 180 ms settle pop  |
-| Dice ready  | Static ring in the seat color                                                       |
-| Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                |
-| Toast       | `translateY(-120%) → 0`, 400 ms ease-out, leaves the same way                       |
-| Popover     | From its trigger, `scale(.96) → 1` + opacity, 180 ms ease-out                       |
+| What        | Motion                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| Token glide | One canvas run over the whole path, `TIMINGS.tokenStep` per cell, soft start and stop, round corners |
+| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes                  |
+| Dice shake  | After my tap, until `rolled`: face strip and ±8° rattle step together every 75 ms                    |
+| Dice throw  | One Web Animation, `TIMINGS.diceReveal` long (see below), then a 180 ms settle pop                   |
+| Dice ready  | Static ring in the seat color                                                                        |
+| Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                                 |
+| Toast       | `translateY(-120%) → 0`, 400 ms ease-out, leaves the same way                                        |
+| Popover     | From its trigger, `scale(.96) → 1` + opacity, 180 ms ease-out                                        |
 
 **Dice throw** ([BoardDice.vue](../apps/client/src/features/match/BoardDice.vue),
 [dice-throw.ts](../apps/client/src/features/match/dice-throw.ts)). It starts on
@@ -317,7 +317,8 @@ The match screen must stay smooth on old phones. Rules:
   ([decisions/0008](decisions/0008-canvas-board.md#legal-token-flash)).
 - **Draw only while something moves.** The frame loop runs during a glide or
   a tween; when idle, a change draws once. The glide walks the whole path in
-  one run, so per-hop state updates draw nothing extra. A moving frame repaints
+  one run; the moving token's state changes once, at the last hop, so the
+  board does not rebuild its scene per hop. A moving frame repaints
   only the rectangle around the moved tokens.
 - **No permanent layers.** No `will-change` on tokens, dice or timer: running
   animations get a layer by themselves, and every idle layer makes each frame's

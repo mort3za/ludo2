@@ -2,11 +2,16 @@
  * The motion timeline: where each token is drawn at a given time. Pure — time
  * is always passed in, never read.
  *
- * A glide walks the move's whole path in one run, linear, timed from the first
- * `now` that sees its nonce (hold at the start cell until its delay is over).
- * Any other change of a token's resting spot is a short linear tween from where
- * it is drawn right now, so a capture or a lifted stack never jumps. A token
- * seen for the first time, or any change under reduced motion, jumps.
+ * A glide walks the move's whole path in one run, timed from the first `now`
+ * that sees its nonce (hold at the start cell until its delay is over). Any
+ * other change of a token's resting spot is a short tween from where it is
+ * drawn right now, so a capture or a lifted stack never jumps. A token seen
+ * for the first time, or any change under reduced motion, jumps.
+ *
+ * Both speed up over the first half cell, slow down over the last half cell
+ * and keep one speed between, in the same total time. At each turn of the
+ * path the token follows a curve between the two half cells around the
+ * corner, so it never changes direction at once.
  */
 import { TIMINGS } from "@ludo/shared";
 import type { Point, SceneGlide, SceneToken } from "./scene";
@@ -43,17 +48,48 @@ const rest = (target: Point, now: number): Track => ({
   duration: 0,
 });
 
+/**
+ * Share of the path walked at share `u` of the time: speeds up over the first
+ * half leg, slows down over the last half leg, one speed between.
+ */
+function eased(u: number, legs: number): number {
+  const ramp = Math.min(0.5, 0.5 / legs);
+  const top = 1 / (1 - ramp);
+  if (u < ramp) return (top * u * u) / (2 * ramp);
+  if (u > 1 - ramp) return 1 - (top * (1 - u) ** 2) / (2 * ramp);
+  return top * (u - ramp / 2);
+}
+
+const lerp = (a: Point, b: Point, t: number): Point => ({
+  cx: a.cx + (b.cx - a.cx) * t,
+  cy: a.cy + (b.cy - a.cy) * t,
+});
+
+/**
+ * The point `progress` legs along the polyline. Within half a leg of an inner
+ * point the path is a quadratic curve from the middle of the leg before to the
+ * middle of the leg after, with that point as control: round at a turn,
+ * straight on a straight run.
+ */
+function along(points: Point[], progress: number): Point {
+  const legs = points.length - 1;
+  const corner = Math.round(progress);
+  if (corner > 0 && corner < legs) {
+    const s = progress - corner + 0.5;
+    const from = lerp(points[corner - 1]!, points[corner]!, 0.5);
+    const to = lerp(points[corner]!, points[corner + 1]!, 0.5);
+    return lerp(lerp(from, points[corner]!, s), lerp(points[corner]!, to, s), s);
+  }
+  const leg = Math.min(Math.floor(progress), legs - 1);
+  return lerp(points[leg]!, points[leg + 1]!, progress - leg);
+}
+
 function at(track: Track, now: number): Point {
   const { points, start, duration } = track;
   if (now <= start) return points[0]!;
   if (now >= start + duration) return track.target;
   const legs = points.length - 1;
-  const progress = ((now - start) / duration) * legs;
-  const leg = Math.min(Math.floor(progress), legs - 1);
-  const t = progress - leg;
-  const a = points[leg]!;
-  const b = points[leg + 1]!;
-  return { cx: a.cx + (b.cx - a.cx) * t, cy: a.cy + (b.cy - a.cy) * t };
+  return along(points, eased((now - start) / duration, legs) * legs);
 }
 
 const samePoint = (a: Point, b: Point) =>

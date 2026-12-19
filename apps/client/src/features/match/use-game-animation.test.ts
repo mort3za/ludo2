@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { watch } from "vue";
 import type { GameState, Token } from "@ludo/shared";
 import { TIMINGS, DEFAULT_GAME_OPTIONS } from "@ludo/shared";
 import { useGameAnimation } from "./use-game-animation";
@@ -120,14 +121,15 @@ describe("useGameAnimation", () => {
 
     vi.advanceTimersByTime(FIRST_STEP_DELAY_MS);
 
+    // The board glides the token; the state keeps its start cell until the last hop.
     expect(isActionLocked.value).toBe(true);
-    expect(gameState.value?.tokens.find((t) => t.id === "b1")?.cell).toBe("T/6");
+    expect(gameState.value?.tokens.find((t) => t.id === "b1")?.cell).toBe("T/5");
     expect(gameState.value?.activeSeat).toBe(1);
     expect(applied.mock.calls.map(([msg]) => msg.type)).toEqual(["rolled", "moved"]);
 
     vi.advanceTimersByTime(STEP_INTERVAL_MS);
 
-    expect(gameState.value?.tokens.find((t) => t.id === "b1")?.cell).toBe("T/7");
+    expect(gameState.value?.tokens.find((t) => t.id === "b1")?.cell).toBe("T/5");
     expect(gameState.value?.activeSeat).toBe(1);
     expect(isActionLocked.value).toBe(true);
 
@@ -272,9 +274,10 @@ describe("useGameAnimation", () => {
     expect(applied.mock.calls.map(([msg]) => msg.type)).toEqual(["moved", "captured"]);
   });
 
-  it("keeps the token at its current cell until the first movement timer fires", () => {
+  it("changes the moving token's cell once, at the last hop, and calls onStep on every hop", () => {
     vi.useFakeTimers();
-    const { gameState, handleMessage } = useGameAnimation();
+    const onStep = vi.fn();
+    const { gameState, handleMessage } = useGameAnimation(undefined, onStep);
 
     handleMessage({
       type: "state",
@@ -291,15 +294,25 @@ describe("useGameAnimation", () => {
       path: ["T/6", "T/7", "T/8"],
     });
 
-    expect(gameState.value?.tokens.find((token) => token.id === "b1")?.cell).toBe("T/5");
+    const cells: string[] = [];
+    watch(
+      () => gameState.value?.tokens.find((token) => token.id === "b1")?.cell,
+      (cell) => cells.push(cell!),
+      { flush: "sync" },
+    );
+    const lastHop = FIRST_STEP_DELAY_MS + 2 * STEP_INTERVAL_MS;
 
-    vi.advanceTimersByTime(FIRST_STEP_DELAY_MS - 1);
-
+    vi.advanceTimersByTime(lastHop - 1);
     expect(gameState.value?.tokens.find((token) => token.id === "b1")?.cell).toBe("T/5");
+    expect(onStep).toHaveBeenCalledTimes(2);
 
     vi.advanceTimersByTime(1);
+    expect(gameState.value?.tokens.find((token) => token.id === "b1")?.cell).toBe("T/8");
+    expect(onStep).toHaveBeenCalledTimes(3);
 
-    expect(gameState.value?.tokens.find((token) => token.id === "b1")?.cell).toBe("T/6");
+    vi.runAllTimers();
+    // One state change per move: the board does not rebuild its scene per hop.
+    expect(cells).toEqual(["T/8"]);
   });
 
   it("stores the standings from a placed message, after the move it follows", () => {

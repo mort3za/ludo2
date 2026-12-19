@@ -45,24 +45,77 @@ describe("createMotion", () => {
     expect(motion.isActive(1050)).toBe(true);
   });
 
-  it("walks the path linearly and ends on the target", () => {
+  it("walks the path in its time and ends on the target", () => {
     const motion = createMotion();
     motion.update(gliding(), 1000);
     const start = 1100;
 
     expect(posA(motion, start + 1.5 * STEP).cx).toBeCloseTo(1.5);
-    expect(posA(motion, start + 2.25 * STEP).cx).toBeCloseTo(2.25);
     expect(posA(motion, start + 3 * STEP)).toEqual({ cx: 3, cy: 0 });
     expect(motion.isActive(start + 3 * STEP - 1)).toBe(true);
     expect(motion.isActive(start + 3 * STEP)).toBe(false);
   });
 
   it("times the glide from the first update that sees its nonce, and keeps it on later updates", () => {
+    const once = createMotion();
+    once.update(gliding(), 1000);
     const motion = createMotion();
     motion.update(gliding(), 1000);
     motion.update(gliding(), 1100 + STEP);
 
-    expect(posA(motion, 1100 + STEP).cx).toBeCloseTo(1);
+    expect(posA(motion, 1100 + STEP)).toEqual(posA(once, 1100 + STEP));
+    expect(posA(motion, 1100 + STEP).cx).toBeGreaterThan(0.5);
+  });
+
+  it("speeds up over the first half cell and slows down over the last half cell", () => {
+    const motion = createMotion();
+    motion.update(gliding(1, 0), 0);
+    const speed = (t: number) => (posA(motion, t + 1).cx - posA(motion, t).cx) * STEP;
+
+    // Behind a steady walk at the start, ahead of it near the end.
+    expect(posA(motion, STEP / 4).cx).toBeLessThan(0.25);
+    expect(posA(motion, 3 * STEP - STEP / 4).cx).toBeGreaterThan(2.75);
+    // Steady in the middle, a bit faster than one cell per step to keep the total time.
+    expect(speed(1.5 * STEP)).toBeCloseTo(speed(1.2 * STEP), 5);
+    expect(speed(1.5 * STEP)).toBeGreaterThan(1);
+    // No jump: slow at both ends.
+    expect(speed(0)).toBeLessThan(0.1);
+    expect(speed(3 * STEP - 2)).toBeLessThan(0.1);
+  });
+
+  it("rounds a corner of the path, and walks a straight run straight", () => {
+    const motion = createMotion();
+    // (0,0) -> (1,0) -> (1,1): a right-angle turn at (1,0).
+    motion.update(
+      {
+        tokens: [{ id: "a", cx: 1, cy: 1 }],
+        glide: {
+          tokenId: "a",
+          nonce: 1,
+          delay: 0,
+          duration: 2 * STEP,
+          points: [
+            { cx: 0, cy: 0 },
+            { cx: 1, cy: 0 },
+            { cx: 1, cy: 1 },
+          ],
+        },
+        reducedMotion: false,
+      },
+      0,
+    );
+
+    const corner = posA(motion, STEP);
+    // Inside the turn, not on the corner cell's center.
+    expect(corner.cx).toBeLessThan(1);
+    expect(corner.cy).toBeGreaterThan(0);
+    expect(Math.hypot(1 - corner.cx, corner.cy)).toBeLessThan(0.25);
+    // Still on the straight first half of the first cell.
+    expect(posA(motion, STEP / 4).cy).toBe(0);
+
+    const straight = createMotion();
+    straight.update(gliding(1, 0), 0);
+    for (let t = 0; t <= 3 * STEP; t += 7) expect(posA(straight, t).cy).toBe(0);
   });
 
   it("restarts the glide for a new nonce", () => {

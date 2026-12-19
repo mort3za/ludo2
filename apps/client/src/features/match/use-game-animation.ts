@@ -77,9 +77,9 @@ export function useGameAnimation(
   const TURN_PASS_MS = TIMINGS.turnPass;
 
   /**
-   * Delay between per-cell steps, and the duration of the board's per-hop
-   * canvas tween — the same number by construction (see TIMINGS.tokenStep), so
-   * each hop lands exactly as the next one starts.
+   * Delay between per-cell steps, and the board glide's time per cell — the
+   * same number by construction (see TIMINGS.tokenStep), so the last hop and
+   * the end of the glide line up.
    */
   const STEP_INTERVAL_MS = TIMINGS.tokenStep;
   const TOKEN_TRANSITION_MS = TIMINGS.tokenStep;
@@ -197,10 +197,13 @@ export function useGameAnimation(
       return 0;
     }
 
+    // The board glides the token along the whole path from `movingPath`, so
+    // the state changes once, at the last hop. A change per hop would only
+    // make the board rebuild its scene each time.
     path.forEach((cell, i) => {
       const timer = setTimeout(
         () => {
-          token.cell = cell;
+          if (i === path.length - 1) token.cell = cell;
           onStep?.();
         },
         FIRST_STEP_DELAY_MS + i * STEP_INTERVAL_MS,

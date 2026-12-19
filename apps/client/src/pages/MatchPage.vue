@@ -211,8 +211,8 @@ const ghostCells = computed(() => [...new Set(myLegalMoves.value.map((m) => m.to
 
 /**
  * Tokens in each color's home column (the n/4 on the plates). It reads every
- * token's cell, so it re-runs on each hop of a move; returning the previous map
- * when nothing changed keeps the whole match page from re-rendering per hop.
+ * token's cell, so it re-runs on every move; returning the previous map when
+ * nothing changed keeps the whole match page from re-rendering per move.
  */
 const homeCounts = computed<Map<string, number>>((previous) => {
   const counts = new Map<string, number>();

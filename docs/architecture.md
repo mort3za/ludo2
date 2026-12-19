@@ -215,8 +215,9 @@ Layered folders, feature-sliced style. Keep imports pointing down the table
 - [features/match/use-game-animation.ts](../apps/client/src/features/match/use-game-animation.ts)
   — turns server messages into board state. **Animations come only from server
   events**; there is no client-side game logic. Messages are queued while a
-  token moves: `rolled` spins the dice, `moved` walks the token cell by cell
-  along `path` at `TIMINGS.tokenStep`, `captured` sends a token home, `state`
+  token moves: `rolled` spins the dice, `moved` glides the token along
+  `path` at `TIMINGS.tokenStep` per cell (the state takes its new cell once,
+  at the last hop; `onStep` still fires on every hop for the land sound), `captured` sends a token home, `state`
   replaces everything (reconnect/resync) without animation.
 - The client sends `resync` when it suspects it missed something (for example
   after the tab was in the background).

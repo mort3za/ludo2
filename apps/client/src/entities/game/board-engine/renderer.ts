@@ -6,8 +6,8 @@
  * The loop runs only while something moves (or waits to move). When idle, a
  * scene, theme or size change schedules exactly one draw. A frame that only
  * advances motion repaints just the rectangle around the moving tokens; so
- * does a new scene that only moves tokens (each hop of a move sends one), as
- * the motion timeline carries them. Frames are timed by the frame's own
+ * does a new scene that only moves tokens (the last hop of a move sends one),
+ * as the motion timeline carries them. Frames are timed by the frame's own
  * timestamp, so a glide advances in even steps. While
  * the legal tokens flash and nothing moves, one timeout per step wakes the
  * renderer, which repaints just the legal tokens' rectangle; no timeout is set
