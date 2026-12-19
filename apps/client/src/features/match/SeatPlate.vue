@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * One player's plate on the match screen: avatar in the seat color (robot icon
- * for bots), name, connection, tokens home (n/4) and — when it is this seat's
+ * for bots), name, connection, tokens home (4 pips) and — when it is this seat's
  * turn — the turn timer ring. Display only: everything comes from game state.
  */
 import { computed } from "vue";
@@ -83,11 +83,7 @@ const size = computed(() =>
         <span class="pips" aria-hidden="true">
           <i v-for="n in TOKENS_PER_PLAYER" :key="n" :class="n <= homeCount && 'on'" />
         </span>
-        <span
-          class="tnum"
-          :class="variant === 'dense' && 'sr-only'"
-          :aria-label="t('match.tokensHome', { count: homeCount })"
-        >
+        <span class="sr-only" :aria-label="t('match.tokensHome', { count: homeCount })">
           {{ homeCount }}/{{ TOKENS_PER_PLAYER }}
         </span>
       </div>
