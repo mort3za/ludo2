@@ -222,7 +222,12 @@ html {
   /* Solid color shown before the drawn landscape paints. */
   background-color: var(--sky-2);
   min-height: 100%;
-  /* No double-tap zoom (fast taps on dice and tokens); pinch zoom stays. */
+}
+
+/* No double-tap zoom (fast taps on dice, tokens, board); pinch zoom stays.
+   On every element, not only html: touch-action does not inherit, and iOS
+   Safari still zooms on a double tap when only an ancestor has it. */
+* {
   touch-action: manipulation;
 }
 
