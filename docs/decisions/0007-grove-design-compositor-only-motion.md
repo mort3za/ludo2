@@ -34,7 +34,7 @@ where the old client spent its time:
 2. **Only `transform` and `opacity` animate, on elements with their own
    compositor layer.** Nothing that moves needs style, layout or paint work
    per frame.
-3. **The board is two layers.** `BoardArt` is a static SVG that renders once
+3. _(Superseded by [0008](0008-canvas-board.md).)_ **The board is two layers.** `BoardArt` is a static SVG that renders once
    per game. Tokens, walls, stack badges and landing ghosts are HTML elements
    above it, each a one-unit box placed with `translate(x·100%, y·100%)`.
 4. **No endless loops and no long smooth animations.** Even a compositor-only
@@ -42,7 +42,7 @@ where the old client spent its time:
    ring) are static. The turn timer ring (two rotating half-disc covers) steps
    once per second, together with its seconds chip. The dice rattle and its
    face strip step together every 75 ms. Only the token glide is smooth.
-5. **One animation per move.** The moving token is pinned to its destination
+5. _(Superseded by [0008](0008-canvas-board.md).)_ **One animation per move.** The moving token is pinned to its destination
    and glides along its whole path in one Web Animation; the per-hop state
    updates (still needed for sounds and stack badges) change nothing in the
    DOM. No permanent `will-change` layers.

@@ -107,8 +107,7 @@ seats).
 shape, the rotation of every cell's rounded square (snapped to its arm), the
 entry chevron directions, the yard nests and one rosette leaf per seat.
 
-[BoardView.vue](../apps/client/src/entities/game/BoardView.vue) draws the static
-art once as SVG and places tokens, walls, badges and landing ghosts in an HTML
-layer above it: each item is a one-unit box moved with
-`translate(x·100%, y·100%)`, using cell points already turned by
-`boardRotation` (see [ui.md](ui.md#board)).
+[BoardView.vue](../apps/client/src/entities/game/BoardView.vue) turns the game
+data into a scene (`board-engine/scene.ts`): token, wall, badge and ghost
+centers in board units, already turned by `boardRotation`. One canvas draws the
+static art once and the pieces on top (see [ui.md](ui.md#board)).

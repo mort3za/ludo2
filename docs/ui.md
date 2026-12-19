@@ -137,15 +137,26 @@ scroll:
 ## Board
 
 [entities/game/BoardView.vue](../apps/client/src/entities/game/BoardView.vue)
-has two layers:
+only composes the parts. The engine lives in
+[entities/game/board-engine/](../apps/client/src/entities/game/board-engine/)
+(why: [decisions/0008](decisions/0008-canvas-board.md)):
 
-1. **[BoardArt.vue](../apps/client/src/entities/game/BoardArt.vue)** — the
-   static SVG: panel (rounded square for 4 seats, circle for 5–8), path ribbon,
-   rounded-square cells turned to their arm, home columns that get stronger
-   toward the center, yard nests, start stars, entry chevrons and a center
-   rosette with one leaf per seat. It renders once per game.
-2. **An HTML layer** — tokens (buttons), wall frames, stack badges and dashed
-   "ghost" cells that show where each legal token would land.
+1. **One `<canvas>`** ([BoardCanvas.vue](../apps/client/src/entities/game/BoardCanvas.vue))
+   draws everything: panel (rounded square for 4 seats, circle for 5–8), path
+   ribbon, rounded-square cells turned to their arm, home columns that get
+   stronger toward the center, yard nests, start stars, entry chevrons, a
+   center rosette with one leaf per seat, and on top the tokens, wall frames,
+   stack badges and dashed "ghost" cells that show where each legal token would
+   land. The static art is drawn once into a bitmap; tokens are cached sprites.
+2. **Invisible buttons** ([BoardTokenButtons.vue](../apps/client/src/entities/game/BoardTokenButtons.vue))
+   over the legal tokens only. They take the tap and the keyboard focus and
+   carry the screen-reader label. The canvas is `aria-hidden`.
+3. **The `#center` slot** (the spectators' die) above both.
+
+The engine files, each with one job: `scene.ts` (game data to board-unit
+scene, pure), `motion.ts` (glide and tween timeline, pure), `theme.ts` (reads
+`--board-*` colors once per theme change), `paint-art.ts`, `sprites.ts`,
+`paint-pieces.ts` and `renderer.ts` (art bitmap, frame loop).
 
 Cell positions and the drawing data come from `computeBoardLayout` and
 `computeBoardFrame` ([board.md](board.md#screen-layout)).
@@ -188,9 +199,8 @@ RTL rules:
 
 - Use logical utilities: `ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start`,
   `rounded-s/e`. Use the `rtl:` variant for transforms and the rest.
-- The **board must not mirror**. Its art is an SVG with fixed coordinates and
-  its tokens are placed with transforms in board units, so `dir` does not move
-  cells — keep it that way. The timer ring does not mirror either.
+- The **board must not mirror**. Its canvas and its buttons use fixed
+  coordinates in board units, so `dir` does not move cells — keep it that way. The timer ring does not mirror either.
 - Keep IDs and dev controls `dir="ltr"`. Use Latin digits for room IDs.
 - User text (player names) gets `dir="auto"` (or `<bdi>` inside a sentence), so
   a Latin name in a Persian page, or the reverse, keeps its own direction.
@@ -264,25 +274,26 @@ The match screen must stay smooth on old phones. Rules:
 
 - **Animate only `transform` and `opacity`, on elements with their own layer.**
   Nothing that animates every frame may need style, layout or paint work.
-- **Moving parts are HTML, not SVG children.** A transform on an HTML element
-  is composited in every engine; a transform on an element inside an SVG is not
-  reliably composited (WebKit, used by every iOS browser, repaints the SVG).
-  That is why tokens live in BoardView's HTML layer.
+- **The board is one canvas.** Tokens are not DOM nodes: a frame is one
+  `drawImage` of the cached art, then the pieces. Do not add DOM or SVG
+  elements to the moving board, and do not read styles per frame (colors come
+  from `theme.ts`).
 - **No endless loops, and no long smooth animations.** A compositor-only
   animation still makes the GPU draw a frame on every vsync. Cues (halo, dice
   ring) are static; the timer ring and its seconds chip step once per second;
   the dice rattle and face strip step every 75 ms, so the GPU draws only when
   something changes.
-- **One animation per move.** The moving token is pinned to its destination
-  and glides along the whole path in one Web Animation, so the per-hop state
-  updates change nothing in the DOM.
+- **Draw only while something moves.** The frame loop runs during a glide or
+  a tween; when idle, a change draws once. The glide walks the whole path in
+  one run, so per-hop state updates draw nothing extra. A moving frame repaints
+  only the rectangle around the moved tokens.
 - **No permanent layers.** No `will-change` on tokens, dice or timer: running
   animations get a layer by themselves, and every idle layer makes each frame's
   layer-tree update slower.
 - **No `backdrop-filter`, no `filter` on anything that moves.** Depth comes
   from static shadows and drawn edges.
-- **Static art renders once.** BoardArt depends only on board size, seat
-  colors and rotation; a token hop must not re-render it.
+- **Static art is a bitmap.** It depends only on board size, seat colors,
+  rotation, canvas size and theme; a token hop must not redraw it.
 - Measure with the benchmark in
   [development.md](development.md#performance-benchmark).
 

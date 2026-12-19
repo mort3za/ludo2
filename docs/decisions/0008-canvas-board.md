@@ -1,0 +1,48 @@
+# 0008 — One Canvas 2D board
+
+- **Status:** accepted (2026-12-19)
+
+## Context
+
+[0007](0007-grove-design-compositor-only-motion.md) moved the tokens out of the
+SVG into HTML elements, so the compositor could move them. Real iPhones still
+lag badly during token animations. A board of about 100 SVG shapes, up to 16
+HTML tokens with gradients, and a Web Animation per move still costs WebKit
+too much layer and paint work.
+
+## Decision
+
+1. **The board is one `<canvas>` (Canvas 2D).** Panel, cells, home columns,
+   nests and the rosette are drawn once into an offscreen **art bitmap**. It is
+   redrawn only when the board size, rotation, seat colors, canvas size or
+   theme change.
+2. **Tokens are pre-rendered sprites.** Each (color, legal) pair is drawn once
+   into an offscreen canvas at device pixels. A frame is `clearRect`, one
+   `drawImage` of the art, then ghosts, walls, token sprites and stack badges.
+   Only one compositor layer holds the whole board.
+3. **Frames run only while something moves.** A `requestAnimationFrame` loop
+   runs during a glide or a tween. When idle, a change draws once. No endless
+   loop. A frame that only advances motion repaints just the rectangle around
+   the tokens that moved (clipped); a new scene, theme or size repaints all.
+4. **Motion is a pure timeline.** A glide walks the whole path in one run
+   (linear, `path.length * TIMINGS.tokenStep`); any other change of a token's
+   resting spot is a linear tween of `TIMINGS.tokenStep` from where it is drawn.
+   This replaces the CSS transition and the Web Animation.
+5. **Input and accessibility stay in the DOM.** Invisible buttons sit over the
+   legal tokens only. They carry the label, focus ring, tab order and tap area.
+6. **The engine is split by concern** in `entities/game/board-engine/`:
+   scene (pure), motion (pure), theme, art, sprites, pieces and renderer. Only
+   the `.vue` files use Vue; only `renderer.ts` and `theme.ts` touch the DOM.
+
+This supersedes points 3 and 5 of 0007. The rest of 0007 still holds.
+
+## Consequences
+
+- The main thread repaints a small rectangle every frame during a move, instead
+  of the compositor moving layers. It is measured with the benchmark
+  ([development.md](../development.md#performance-benchmark)).
+- Theme colors are read once per theme or language change into a plain object;
+  no frame reads a style. A new `--board-*` color needs a line in `theme.ts`.
+- Canvas text cannot use `font-variant-numeric`; stack counts are one digit.
+- Tokens and walls are no longer DOM nodes: tests check the scene and the
+  buttons, not the drawing.

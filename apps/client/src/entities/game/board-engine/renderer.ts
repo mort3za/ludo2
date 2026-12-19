@@ -1,0 +1,192 @@
+/**
+ * The board renderer: one visible canvas, no Vue. It owns the art bitmap (the
+ * static art, drawn once and rebuilt only when its inputs change), the sprite
+ * cache, the motion timeline and the frame loop.
+ *
+ * The loop runs only while something moves (or waits to move). When idle, a
+ * scene, theme or size change schedules exactly one draw. A frame that only
+ * advances motion repaints just the rectangle around the moving tokens. A browser without a
+ * 2D context (jsdom) makes every call a no-op.
+ */
+import { createMotion } from "./motion";
+import { paintArt } from "./paint-art";
+import { paintPieces } from "./paint-pieces";
+import type { Point, Scene } from "./scene";
+import { createSpriteCache } from "./sprites";
+import type { MakeCanvas } from "./sprites";
+import type { BoardTheme } from "./theme";
+
+export interface BoardRenderer {
+  setScene(scene: Scene): void;
+  setTheme(theme: BoardTheme): void;
+  /** `cssSize` is the board's side in CSS px. */
+  resize(cssSize: number, dpr: number): void;
+  destroy(): void;
+}
+
+/** More device pixels than this buys no visible sharpness, only fill cost. */
+const MAX_DPR = 3;
+
+const defaultMakeCanvas: MakeCanvas = (width, height) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+};
+
+export function createBoardRenderer(
+  canvas: HTMLCanvasElement,
+  makeCanvas: MakeCanvas = defaultMakeCanvas,
+): BoardRenderer {
+  const ctx = canvas.getContext("2d");
+  const motion = createMotion();
+  const sprites = createSpriteCache(makeCanvas);
+
+  let scene: Scene | null = null;
+  let theme: BoardTheme | null = null;
+  let backing = 0;
+  let frameId: number | null = null;
+  let destroyed = false;
+  /** Set by anything but motion; the next frame then redraws the whole canvas. */
+  let fullRedraw = true;
+  /** Where each token was drawn in the last frame. */
+  let drawn = new Map<string, Point>();
+
+  let art: { image: HTMLCanvasElement | OffscreenCanvas; key: string; theme: BoardTheme } | null =
+    null;
+
+  /** The art bitmap, redrawn only when board size, rotation, seats, canvas size or theme change. */
+  function artBitmap(s: Scene, t: BoardTheme) {
+    const key = `${backing}|${s.geometry.boardSize}|${s.geometry.rotation}|${s.seatColors
+      .map((c) => c.base + c.edge)
+      .join()}`;
+    if (art && art.key === key && art.theme === t) return art.image;
+    const image = art?.image.width === backing ? art.image : makeCanvas(backing, backing);
+    const artCtx = image.getContext("2d") as CanvasRenderingContext2D | null;
+    if (artCtx) {
+      artCtx.setTransform(1, 0, 0, 1, 0, 0);
+      artCtx.clearRect(0, 0, backing, backing);
+      const k = backing / (2 * s.half);
+      artCtx.setTransform(k, 0, 0, k, 0, 0);
+      paintArt(artCtx, s.geometry, s.seatColors, t);
+    }
+    art = { image, key, theme: t };
+    return image;
+  }
+
+  /**
+   * The device-pixel rectangle that covers every token that moved since the
+   * last frame, at its old and new spot (sprite bounds plus a 1 px margin).
+   * Null when nothing moved.
+   */
+  function dirtyRect(s: Scene, positions: Map<string, Point>, k: number) {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const token of s.tokens) {
+      const next = positions.get(token.id) ?? token;
+      const prev = drawn.get(token.id) ?? next;
+      if (next.cx === prev.cx && next.cy === prev.cy) continue;
+      const half = sprites.get(token.color, token.edge, token.legal).size / 2;
+      for (const at of [prev, next]) {
+        x0 = Math.min(x0, (at.cx - half) * k);
+        y0 = Math.min(y0, (at.cy - half) * k);
+        x1 = Math.max(x1, (at.cx + half) * k);
+        y1 = Math.max(y1, (at.cy + half) * k);
+      }
+    }
+    if (x0 === Infinity) return null;
+    const x = Math.max(0, Math.floor(x0) - 1);
+    const y = Math.max(0, Math.floor(y0) - 1);
+    return {
+      x,
+      y,
+      w: Math.min(backing, Math.ceil(x1) + 1) - x,
+      h: Math.min(backing, Math.ceil(y1) + 1) - y,
+    };
+  }
+
+  /**
+   * A frame that only advances motion redraws just the rectangle around the
+   * tokens that moved; a new scene, theme or size redraws everything.
+   */
+  function draw(now: number) {
+    if (!ctx || !scene || !theme || backing === 0) return;
+    const k = backing / (2 * scene.half);
+    sprites.configure(k, theme.tokenShadow);
+    const positions = motion.positions(now);
+    const rect = fullRedraw
+      ? { x: 0, y: 0, w: backing, h: backing }
+      : dirtyRect(scene, positions, k);
+    fullRedraw = false;
+    drawn = positions;
+    if (!rect || rect.w <= 0 || rect.h <= 0) return;
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(rect.x, rect.y, rect.w, rect.h);
+    ctx.clip();
+    ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.drawImage(
+      artBitmap(scene, theme),
+      rect.x,
+      rect.y,
+      rect.w,
+      rect.h,
+      rect.x,
+      rect.y,
+      rect.w,
+      rect.h,
+    );
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    paintPieces(ctx, scene, positions, sprites, theme);
+    ctx.restore();
+  }
+
+  function frame() {
+    frameId = null;
+    const now = performance.now();
+    draw(now);
+    if (motion.isActive(now)) schedule();
+  }
+
+  function schedule() {
+    if (!ctx || destroyed || frameId !== null) return;
+    frameId = requestAnimationFrame(frame);
+  }
+
+  return {
+    setScene(next) {
+      if (!ctx || destroyed) return;
+      scene = next;
+      fullRedraw = true;
+      motion.update(next, performance.now());
+      schedule();
+    },
+
+    setTheme(next) {
+      theme = next;
+      fullRedraw = true;
+      schedule();
+    },
+
+    resize(cssSize, dpr) {
+      const next = Math.round(cssSize * Math.min(dpr, MAX_DPR));
+      if (next === backing) return;
+      backing = next;
+      canvas.width = canvas.height = next;
+      fullRedraw = true;
+      schedule();
+    },
+
+    destroy() {
+      destroyed = true;
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+      sprites.clear();
+      art = null;
+    },
+  };
+}
