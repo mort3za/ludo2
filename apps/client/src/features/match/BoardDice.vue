@@ -359,6 +359,14 @@ onUnmounted(() => {
   height: 100%;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
+  /* iOS Safari still zoomed on a double tap here with the global
+     `manipulation`: the parts under the finger animate on their own layer and
+     the SVG swaps. Taps land on the button itself, and the die takes no
+     pan or zoom gesture at all. */
+  touch-action: none;
+}
+.dice > * {
+  pointer-events: none;
 }
 
 .dice__body {

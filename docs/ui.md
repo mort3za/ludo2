@@ -150,8 +150,10 @@ scroll:
 - **No double-tap zoom:** every element has `touch-action: manipulation`
   (`styles/main.css`), so fast taps on the dice and tokens do not zoom the page.
   It must be on every element, not only `html`: `touch-action` does not
-  inherit, and iOS Safari still zooms when only an ancestor has it. Pinch zoom
-  stays on for accessibility.
+  inherit, and iOS Safari still zooms when only an ancestor has it. The die
+  needs more (`BoardDice.vue`): its parts animate and swap under the finger, so
+  they get `pointer-events: none` and the button gets `touch-action: none`.
+  Pinch zoom stays on for accessibility.
 
 ## Board
 
@@ -259,9 +261,12 @@ start, and again after a pack switch. Choice and mute are saved in
 `localStorage["ludo:sound-pack"]` and `["ludo:sound-muted"]`.
 
 **Engine.** Web Audio, one `AudioContext` on the "playback" audio session (see
-the warning below). The context starts in the first user gesture. `playSound`
+the warning below). The context starts in a user gesture. It is closed when the
+page hides, when iOS interrupts it, or when the game is muted; the next tap makes
+a fresh one. (iOS can leave a context that lived through a lock or an app switch
+silent until the tab is closed.) `playSound`
 returns `audibleAt`, the `performance.now()` time when the sound reaches the
-speaker. Muting suspends the context.
+speaker.
 
 **Dice sound.** `BoardDice` plays it (not `MatchPage`), because the sound is the
 clock of the throw. The throw's Web Animations get `startTime = audibleAt`, so
