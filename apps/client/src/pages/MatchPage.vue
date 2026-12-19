@@ -198,13 +198,17 @@ const activeSeatColor = computed(() => {
   return seat ? playerColorHex(seat.color) : undefined;
 });
 
-/** The die on another player's plate: display only, hidden from assistive tech. */
+/**
+ * The die on another player's plate: display only, hidden from assistive tech,
+ * and its sound plays as if from across the table.
+ */
 const watchedDice = computed(() => ({
   value: diceValue.value,
   rollNonce: rollNonce.value,
   canRoll: false,
   color: activeSeatColor.value,
   interactive: false,
+  distant: true,
 }));
 
 /** My turn and I still play: the sheet border takes my color. */

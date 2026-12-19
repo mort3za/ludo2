@@ -21,8 +21,10 @@ const props = withDefaults(
     color?: string;
     /** False for a display-only die (spectators): no button, hidden from assistive tech. */
     interactive?: boolean;
+    /** Another player's die: its sound plays as if from across the table. */
+    distant?: boolean;
   }>(),
-  { interactive: true, rollNonce: 0, color: undefined },
+  { interactive: true, rollNonce: 0, color: undefined, distant: false },
 );
 
 const { t } = useI18n();
@@ -139,7 +141,7 @@ function startShake() {
 /** When the dice sound will be heard; null if muted, blocked or slower than the wait. */
 function startSound(): Promise<SoundStart | null> {
   return Promise.race([
-    playSound("diceRoll"),
+    playSound("diceRoll", { distant: props.distant }),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_SOUND_WAIT_MS)),
   ]);
 }

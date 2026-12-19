@@ -66,6 +66,9 @@ in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
 
 The files are mastered to this ladder and play at volume 1 (`VOLUME` in
 `use-sound.ts` is empty). Change a level here and in the patch, not in code.
+One exception: another player's dice-roll plays "distant" (`DISTANT` in
+`use-sound.ts`: 0.45 gain, about -7 dB, and a 1.8 kHz low-pass), so it sounds
+across the table. The ladder level is for my own roll.
 Short clicks measure 2-4 dB lower in LUFS than they sound.
 
 | Tier                      | LUFS     | Sounds                                                                                        |

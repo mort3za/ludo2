@@ -52,6 +52,18 @@ function soundSrc(name: SoundName): string {
 const VOLUME: Partial<Record<SoundName, number>> = {};
 const DEFAULT_VOLUME = 1;
 
+/**
+ * A distant sound: another player's dice, across the table. Quieter, and a
+ * low-pass takes off the bright click of the impacts, as air and distance do.
+ * No delay or reverb, so it still starts on `audibleAt`.
+ */
+const DISTANT = { gain: 0.45, lowpassHz: 1800 };
+
+export interface PlayOptions {
+  /** Play it as if it comes from across the table (another player's dice). */
+  distant?: boolean;
+}
+
 const STORAGE_KEY = "ludo:sound-muted";
 
 function readMuted(): boolean {
@@ -166,27 +178,38 @@ export interface SoundStart {
  * start on that exact moment, or with null when it does not play: muted, no
  * gesture yet, or the file did not load.
  */
-export async function playSound(name: SoundName): Promise<SoundStart | null> {
+export async function playSound(
+  name: SoundName,
+  options: PlayOptions = {},
+): Promise<SoundStart | null> {
   if (muted.value || typeof AudioContext === "undefined") return null;
   const buffer = await load(name);
   const ctx = context;
   if (!buffer || !ctx || ctx.state !== "running" || muted.value) return null;
   try {
-    return start(ctx, buffer, VOLUME[name] ?? DEFAULT_VOLUME);
+    return start(ctx, buffer, VOLUME[name] ?? DEFAULT_VOLUME, options.distant ?? false);
   } catch {
     return null; // a closed or broken context: stay silent, never reject
   }
 }
 
-function start(ctx: AudioContext, buffer: AudioBuffer, volume: number): SoundStart {
+function start(ctx: AudioContext, buffer: AudioBuffer, trim: number, distant: boolean): SoundStart {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  if (volume === 1) source.connect(ctx.destination);
-  else {
+  let out: AudioNode = source;
+  if (distant) {
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = DISTANT.lowpassHz;
+    out = out.connect(lowpass);
+  }
+  const volume = trim * (distant ? DISTANT.gain : 1);
+  if (volume !== 1) {
     const gain = ctx.createGain();
     gain.gain.value = volume;
-    source.connect(gain).connect(ctx.destination);
+    out = out.connect(gain);
   }
+  out.connect(ctx.destination);
   const when = ctx.currentTime + START_AHEAD_S;
   source.start(when);
   // The audio clock reaches `when`, then the sample still passes the

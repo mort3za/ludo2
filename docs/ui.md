@@ -271,12 +271,17 @@ speaker.
 **Dice sound.** `BoardDice` plays it (not `MatchPage`), because the sound is the
 clock of the throw. The throw's Web Animations get `startTime = audibleAt`, so
 each bounce falls on its impact. If the sound is not ready within 150 ms (still
-loading), the throw starts without waiting.
+loading), the throw starts without waiting. Another player's die (on their
+plate) plays the same file as if from across the table: `playSound(name,
+{ distant: true })` puts a 1.8 kHz low-pass and a 0.45 gain on it. My own die
+plays at full volume. No delay or reverb, so the sound still starts on
+`audibleAt`.
 
 Each pack's sources are in `sfx/packs/<pack>/` (patches, trimmed recordings,
 credits); [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md) has the rules, the
 loudness ladder (the same in every pack) and why each event does or does not
-play a sound. The balance lives in the files, so they play at volume 1.
+play a sound. The balance lives in the files, so they play at volume 1 (only
+the distant dice sound above is turned down in code).
 
 > ⚠️ Keep the **"playback" audio session** set before the context starts:
 > without it the iPhone silent switch mutes all game sounds. Do not go back to

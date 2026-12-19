@@ -5,6 +5,8 @@ let fetched: string[] = [];
 /** Buffers handed to a source that started, with its start time. */
 let started: { buffer: unknown; when: number }[] = [];
 let contexts: FakeContext[] = [];
+/** Gain and filter nodes made for played sounds. */
+let nodes: Record<string, unknown>[] = [];
 let sessionTypeAtCreate: string | undefined;
 const audioSession = { type: "auto" };
 /** Page events of this test only (each test loads a fresh module that listens). */
@@ -47,7 +49,19 @@ class FakeContext {
     return source;
   }
   createGain() {
-    return { gain: { value: 1 }, connect: (node: unknown) => node };
+    const node = { kind: "gain", gain: { value: 1 }, connect: (next: unknown) => next };
+    nodes.push(node);
+    return node;
+  }
+  createBiquadFilter() {
+    const node = {
+      kind: "filter",
+      type: "",
+      frequency: { value: 0 },
+      connect: (next: unknown) => next,
+    };
+    nodes.push(node);
+    return node;
   }
 }
 
@@ -62,6 +76,7 @@ beforeEach(() => {
   fetched = [];
   started = [];
   contexts = [];
+  nodes = [];
   sessionTypeAtCreate = undefined;
   audioSession.type = "auto";
   vi.resetModules();
@@ -110,6 +125,30 @@ describe("sound engine", () => {
     await tap();
     expect(await playSound("diceRoll")).not.toBeNull();
     expect(started).toEqual([{ buffer: { url: "/sounds/cinematic/dice-roll.ogg" }, when: 2.01 }]);
+  });
+
+  it("plays at full volume with no filter by default", async () => {
+    const { playSound } = await import("./use-sound");
+    await tap();
+    await playSound("diceRoll");
+    expect(nodes).toEqual([]);
+  });
+
+  it("plays a distant sound quieter and duller, still on time", async () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    const { playSound } = await import("./use-sound");
+    await tap();
+    const start = await playSound("diceRoll", { distant: true });
+
+    const filter = nodes.find((n) => n.kind === "filter") as {
+      type: string;
+      frequency: { value: number };
+    };
+    const gain = nodes.find((n) => n.kind === "gain") as { gain: { value: number } };
+    expect(filter.type).toBe("lowpass");
+    expect(filter.frequency.value).toBeLessThan(4000);
+    expect(gain.gain.value).toBeLessThan(1);
+    expect(start!.audibleAt).toBeCloseTo(1035);
   });
 
   it("uses the playback audio session, so the iPhone silent switch does not mute it", async () => {
