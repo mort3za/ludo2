@@ -28,8 +28,9 @@ too much layer and paint work.
    theme or a size repaints all. A scene that only moves tokens does not: when
    the state changed on every hop, a full repaint per hop made the glide
    stutter on iPhones. The state now changes once per move, at the last hop
-   (the glide does not need the cells between). Frames read the `requestAnimationFrame` timestamp, so motion
-   advances in even steps however late in the frame the code runs.
+   (the glide does not need the cells between). Frames read the
+   `requestAnimationFrame` timestamp, so motion advances in even steps however
+   late in the frame the code runs.
 4. **Motion is a pure timeline.** A glide walks the whole path in one run
    (`path.length * TIMINGS.tokenStep`); any other change of a token's resting
    spot is a tween of `TIMINGS.tokenStep` from where it is drawn. Both speed up
@@ -37,7 +38,12 @@ too much layer and paint work.
    speed between, so the total time (and the land sound) does not change. At a
    turn of the path the token follows a quadratic curve between the middles of
    the two cells' legs, so it never changes direction at once; a straight run
-   stays straight.
+   stays straight. A glide starts at an absolute time (`MovingPath.startAt`,
+   the `moved` message's arrival plus one frame), the same clock as the hop
+   timers, the land sound and the end of the move hold. Timed from when the
+   canvas first saw the scene, it ended 10–30 ms after them on a phone, so
+   the next turn's update froze its last frames and the token jumped onto its
+   cell.
    This replaces the CSS transition and the Web Animation.
 5. **Input and accessibility stay in the DOM.** Invisible buttons sit over the
    legal tokens only. They carry the label, focus ring, tab order and tap area.

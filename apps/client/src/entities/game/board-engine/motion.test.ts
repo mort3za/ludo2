@@ -11,13 +11,13 @@ const still = (cx: number, cy: number, reducedMotion = false): MotionInput => ({
   reducedMotion,
 });
 
-/** Token `a` rests at (3, 0) and glides (0,0) -> (1,0) -> (2,0) -> (3,0) after `delay`. */
-const gliding = (nonce = 1, delay = 100): MotionInput => ({
+/** Token `a` rests at (3, 0) and glides (0,0) -> (1,0) -> (2,0) -> (3,0) from `start`. */
+const gliding = (nonce = 1, start = 1100): MotionInput => ({
   tokens: [{ id: "a", cx: 3, cy: 0 }],
   glide: {
     tokenId: "a",
     nonce,
-    delay,
+    start,
     duration: 3 * STEP,
     points: [0, 1, 2, 3].map((cx) => ({ cx, cy: 0 })),
   },
@@ -36,7 +36,7 @@ describe("createMotion", () => {
     expect(motion.isActive(1000)).toBe(false);
   });
 
-  it("holds the token at the start cell until the glide delay is over", () => {
+  it("holds the token at the start cell until the glide starts", () => {
     const motion = createMotion();
     motion.update(gliding(), 1000);
 
@@ -56,15 +56,17 @@ describe("createMotion", () => {
     expect(motion.isActive(start + 3 * STEP)).toBe(false);
   });
 
-  it("times the glide from the first update that sees its nonce, and keeps it on later updates", () => {
-    const once = createMotion();
-    once.update(gliding(), 1000);
-    const motion = createMotion();
-    motion.update(gliding(), 1000);
-    motion.update(gliding(), 1100 + STEP);
+  it("times the glide from its own start, however late an update first sees it", () => {
+    const early = createMotion();
+    early.update(gliding(), 1000);
+    // A slow render: the first update comes after the glide has started.
+    const late = createMotion();
+    late.update(gliding(), 1100 + STEP);
+    late.update(gliding(), 1100 + 2 * STEP);
 
-    expect(posA(motion, 1100 + STEP)).toEqual(posA(once, 1100 + STEP));
-    expect(posA(motion, 1100 + STEP).cx).toBeGreaterThan(0.5);
+    expect(posA(late, 1100 + STEP)).toEqual(posA(early, 1100 + STEP));
+    expect(posA(late, 1100 + STEP).cx).toBeGreaterThan(0.5);
+    expect(late.isActive(1100 + 3 * STEP)).toBe(false);
   });
 
   it("speeds up over the first half cell and slows down over the last half cell", () => {
@@ -92,7 +94,7 @@ describe("createMotion", () => {
         glide: {
           tokenId: "a",
           nonce: 1,
-          delay: 0,
+          start: 0,
           duration: 2 * STEP,
           points: [
             { cx: 0, cy: 0 },
@@ -121,7 +123,7 @@ describe("createMotion", () => {
   it("restarts the glide for a new nonce", () => {
     const motion = createMotion();
     motion.update(gliding(1), 1000);
-    motion.update(gliding(2), 5000);
+    motion.update(gliding(2, 5100), 5000);
 
     expect(posA(motion, 5000)).toEqual({ cx: 0, cy: 0 });
     expect(motion.isActive(5050)).toBe(true);
@@ -141,7 +143,7 @@ describe("createMotion", () => {
 
   it("starts a tween from the position reached mid-glide", () => {
     const motion = createMotion();
-    motion.update(gliding(), 0);
+    motion.update(gliding(1, 100), 0);
     const mid = 100 + 1.5 * STEP;
     motion.update(still(3, 4), mid);
 
@@ -151,9 +153,9 @@ describe("createMotion", () => {
 
   it("does not replay a glide when the target changes during the same pinned move", () => {
     const motion = createMotion();
-    motion.update(gliding(1), 0);
+    motion.update(gliding(1, 100), 0);
     const mid = 100 + STEP;
-    const moved: MotionInput = { ...gliding(1), tokens: [{ id: "a", cx: 3, cy: 2 }] };
+    const moved: MotionInput = { ...gliding(1, 100), tokens: [{ id: "a", cx: 3, cy: 2 }] };
     motion.update(moved, mid);
     const later = mid + 5 * STEP;
     motion.update(moved, later);

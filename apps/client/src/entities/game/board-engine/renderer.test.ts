@@ -146,7 +146,7 @@ describe("createBoardRenderer", () => {
         tokenId: "a",
         from: "T/8",
         path: ["T/9", "T/10"],
-        delay: 0,
+        startAt: 0,
         nonce: 1,
       }),
     );
@@ -168,7 +168,7 @@ describe("createBoardRenderer", () => {
       tokenId: "a",
       from: "T/8",
       path: ["T/9", "T/10"],
-      delay: 0,
+      startAt: 0,
       nonce: 1,
     });
     renderer.setTheme(theme);
@@ -211,12 +211,12 @@ describe("createBoardRenderer", () => {
         tokenId: "a",
         from: "T/8",
         path: ["T/9"],
-        delay: 50,
+        startAt: 50,
         nonce: 1,
       }),
     );
     runFrame();
-    // Still in the glide delay: the token has not moved.
+    // Before the glide starts: the token has not moved.
     clock = 20;
     runFrame();
 
@@ -226,7 +226,7 @@ describe("createBoardRenderer", () => {
   it("keeps repainting only a small rectangle when each hop of a glide sends a new scene", () => {
     const { canvas, calls } = fakeCanvas();
     const renderer = createBoardRenderer(canvas, makeCanvas);
-    const move = { tokenId: "a", from: "T/8", path: ["T/9", "T/10", "T/11"], delay: 0, nonce: 1 };
+    const move = { tokenId: "a", from: "T/8", path: ["T/9", "T/10", "T/11"], startAt: 0, nonce: 1 };
     renderer.setTheme(theme);
     renderer.resize(400, 1);
     renderer.setScene(sceneOf("T/8", move));
@@ -250,7 +250,7 @@ describe("createBoardRenderer", () => {
     renderer.setTheme(theme);
     renderer.resize(400, 1);
     renderer.setScene(
-      sceneOf("T/8", { tokenId: "a", from: "T/8", path: ["T/9"], delay: 0, nonce: 1 }),
+      sceneOf("T/8", { tokenId: "a", from: "T/8", path: ["T/9"], startAt: 0, nonce: 1 }),
     );
     runFrame();
     // The frame is stamped at the glide's start; its code runs later.

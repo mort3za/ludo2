@@ -14,8 +14,14 @@ export interface MovingPath {
   /** Cell the token starts from, then every cell it visits, in order. */
   from: Cell;
   path: Cell[];
-  /** Delay before the first hop, ms (the hop timers use the same). */
-  delay: number;
+  /**
+   * When the glide starts, on the `performance.now()` clock: the moment the
+   * `moved` message was applied plus the first-hop delay, the same start the
+   * hop timers, the land sound and the end of the move hold count from. So the
+   * token lands exactly when they fire, however late the board draws its
+   * first frame.
+   */
+  startAt: number;
   /** Bumped per move, so the same token moving twice restarts the glide. */
   nonce: number;
 }
@@ -84,11 +90,9 @@ export function useGameAnimation(
   const STEP_INTERVAL_MS = TIMINGS.tokenStep;
   const TOKEN_TRANSITION_MS = TIMINGS.tokenStep;
   /**
-   * Hold the token at its current cell for one animation frame before the
-   * first cell change. Without this, the draw-order change from
-   * `stackingTokenId` coincides with the position update in the same frame,
-   * so the first hop's canvas tween has no starting position and the token
-   * appears to teleport to path[0].
+   * The first hop waits one animation frame, so the board first draws the
+   * token at its start cell with its new draw order (`stackingTokenId`), and
+   * only then starts the glide (`MovingPath.startAt`).
    */
   const FIRST_STEP_DELAY_MS = 16;
 
@@ -272,7 +276,7 @@ export function useGameAnimation(
                 tokenId: msg.tokenId,
                 from: token.cell,
                 path: msg.path,
-                delay: FIRST_STEP_DELAY_MS,
+                startAt: performance.now() + FIRST_STEP_DELAY_MS,
                 nonce: ++moveNonce,
               }
             : null;

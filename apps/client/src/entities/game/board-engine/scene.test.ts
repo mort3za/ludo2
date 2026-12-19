@@ -117,7 +117,7 @@ describe("computeBoardScene", () => {
       tokenId: "b1",
       from: "T/8",
       path: ["T/9", "T/10", "T/11"],
-      delay: 16,
+      startAt: 1016,
       nonce: 7,
     };
 
@@ -136,7 +136,7 @@ describe("computeBoardScene", () => {
       expect(glide).toMatchObject({
         tokenId: "b1",
         nonce: 7,
-        delay: 16,
+        start: 1016,
         duration: 3 * TIMINGS.tokenStep,
       });
     });

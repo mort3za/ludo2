@@ -315,6 +315,23 @@ describe("useGameAnimation", () => {
     expect(cells).toEqual(["T/8"]);
   });
 
+  it("starts the glide on the hop timers' clock: when the moved message arrives, plus the first-hop delay", () => {
+    vi.useFakeTimers();
+    const now = vi.spyOn(performance, "now").mockReturnValue(5000);
+    const { movingPath, handleMessage } = useGameAnimation();
+    handleMessage({ type: "state", state: makeState({ status: "moving", diceValue: 3 }) });
+
+    handleMessage({ type: "moved", tokenId: "b1", to: "T/8", path: ["T/6", "T/7", "T/8"] });
+
+    expect(movingPath.value).toMatchObject({
+      tokenId: "b1",
+      from: "T/5",
+      path: ["T/6", "T/7", "T/8"],
+      startAt: 5000 + FIRST_STEP_DELAY_MS,
+    });
+    now.mockRestore();
+  });
+
   it("stores the standings from a placed message, after the move it follows", () => {
     vi.useFakeTimers();
     const { gameState, handleMessage } = useGameAnimation();

@@ -57,7 +57,8 @@ export interface SceneGlide {
   nonce: number;
   /** Start cell, then every cell of the path. */
   points: Point[];
-  delay: number;
+  /** On the `performance.now()` clock. */
+  start: number;
   duration: number;
 }
 
@@ -238,7 +239,7 @@ export function computeBoardScene(input: SceneInput): Scene {
       const c = centerOf(cell);
       return { cx: c.cx, cy: c.cy };
     }),
-    delay: pinned.delay,
+    start: pinned.startAt,
     // One TIMINGS.tokenStep per hop, so it matches the hop timers and their step sounds.
     duration: pinned.path.length * TIMINGS.tokenStep,
   };

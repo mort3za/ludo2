@@ -2,11 +2,12 @@
  * The motion timeline: where each token is drawn at a given time. Pure — time
  * is always passed in, never read.
  *
- * A glide walks the move's whole path in one run, timed from the first `now`
- * that sees its nonce (hold at the start cell until its delay is over). Any
- * other change of a token's resting spot is a short tween from where it is
- * drawn right now, so a capture or a lifted stack never jumps. A token seen
- * for the first time, or any change under reduced motion, jumps.
+ * A glide walks the move's whole path in one run from its own start time (on
+ * the clock of the hop timers and sounds, not from the update that first sees
+ * it), holding at the start cell until then. Any other change of a token's
+ * resting spot is a short tween from where it is drawn right now, so a capture
+ * or a lifted stack never jumps. A token seen for the first time, or any
+ * change under reduced motion, jumps.
  *
  * Both speed up over the first half cell, slow down over the last half cell
  * and keep one speed between, in the same total time. At each turn of the
@@ -112,7 +113,7 @@ export function createMotion(): Motion {
           next.set(token.id, {
             target,
             points: glide.points,
-            start: now + glide.delay,
+            start: glide.start,
             duration: glide.duration,
             nonce: glide.nonce,
           });
