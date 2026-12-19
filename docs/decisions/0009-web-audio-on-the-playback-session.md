@@ -22,19 +22,26 @@ Play every game sound on one `AudioContext`
 ([shared/lib/use-sound.ts](../../apps/client/src/shared/lib/use-sound.ts)):
 
 - Set the audio session to "playback" before the context is made.
-- Make and resume the context in user gestures (iOS starts it only there);
-  resume again on later gestures and when the tab is shown.
+- Make and resume the context in user gestures (iOS starts it only there).
+- Close the context when the page hides (lock, app switch), when iOS marks it
+  "interrupted", or when the game is muted; the next tap makes a fresh one. On
+  iOS a context that was running through a lock or an app switch can stay
+  silent until the tab is closed, even across reloads (seen on the user's
+  iPhone, 2026-12-19; WebKit bugs 276016, 283419).
 - Decode each file of the pack once, at app start, on a small
   `OfflineAudioContext`. Each play is a one-shot `AudioBufferSourceNode`.
 - Start a sound 10 ms ahead on the audio clock and return `audibleAt`: the
   `performance.now()` time when it reaches the speaker (`baseLatency` +
   `outputLatency`). Motion that must match a sound sets its animation's
   `startTime` to `audibleAt` (the document timeline uses the same clock).
-- Muted: suspend the context, so the game does not stop other apps' music.
+- Muted: the closed context frees the audio session, so the game does not
+  stop other apps' music.
 
 ## Consequences
 
 - The dice throw starts at the moment its sound is heard, within one frame.
+- After the page comes back, sound needs one tap first. A spectator who never
+  taps hears nothing until then.
 - No media elements, so the iPhone slowdown from 0004 (one live media session
   per play) cannot come back.
 - iOS 16 and older have no audio session API: there the silent switch mutes the

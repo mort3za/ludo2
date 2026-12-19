@@ -7,6 +7,9 @@ let started: { buffer: unknown; when: number }[] = [];
 let contexts: FakeContext[] = [];
 let sessionTypeAtCreate: string | undefined;
 const audioSession = { type: "auto" };
+/** Page events of this test only (each test loads a fresh module that listens). */
+let windowEvents = new EventTarget();
+let documentEvents = new EventTarget();
 
 /** In-memory localStorage (this test environment has none). */
 const store = new Map<string, string>();
@@ -22,6 +25,7 @@ class FakeContext {
   baseLatency = 0.005;
   outputLatency = 0.02;
   destination = {};
+  onstatechange: (() => void) | null = null;
   constructor() {
     sessionTypeAtCreate = audioSession.type;
     contexts.push(this);
@@ -30,8 +34,8 @@ class FakeContext {
     this.state = "running";
     return Promise.resolve();
   }
-  suspend() {
-    this.state = "suspended";
+  close() {
+    this.state = "closed";
     return Promise.resolve();
   }
   createBufferSource() {
@@ -70,15 +74,24 @@ beforeEach(() => {
     return Promise.resolve({ arrayBuffer: () => Promise.resolve({ url }) });
   });
   Object.defineProperty(navigator, "audioSession", { value: audioSession, configurable: true });
+  windowEvents = new EventTarget();
+  documentEvents = new EventTarget();
+  vi.spyOn(window, "addEventListener").mockImplementation((type, fn, options) =>
+    windowEvents.addEventListener(type, fn, options),
+  );
+  vi.spyOn(document, "addEventListener").mockImplementation((type, fn, options) =>
+    documentEvents.addEventListener(type, fn, options),
+  );
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** A user gesture: iOS starts audio only in one. */
 async function tap() {
-  window.dispatchEvent(new Event("pointerdown"));
+  windowEvents.dispatchEvent(new Event("pointerdown"));
   await Promise.resolve();
 }
 
@@ -115,19 +128,49 @@ describe("sound engine", () => {
     expect(start!.audibleAt).toBeCloseTo(1035);
   });
 
-  it("stays silent when muted and suspends the audio, so other apps' music plays", async () => {
+  it("stays silent when muted and closes the audio, so other apps' music plays", async () => {
     const { useSound, playSound } = await import("./use-sound");
     await tap();
     useSound().toggleMuted();
-    await Promise.resolve();
 
-    expect(contexts[0]!.state).toBe("suspended");
+    expect(contexts[0]!.state).toBe("closed");
     expect(await playSound("diceRoll")).toBeNull();
+    await tap();
+    expect(contexts).toHaveLength(1);
     expect(started).toHaveLength(0);
 
     useSound().toggleMuted();
     await Promise.resolve();
     expect(await playSound("diceRoll")).not.toBeNull();
+  });
+
+  // iOS can keep a context that was running through a lock or an app switch
+  // silent for the rest of the tab's life, so it never lives through one.
+  it("closes the audio when the page hides and starts a fresh one on the next tap", async () => {
+    const { playSound } = await import("./use-sound");
+    await tap();
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    documentEvents.dispatchEvent(new Event("visibilitychange"));
+
+    expect(contexts[0]!.state).toBe("closed");
+    expect(await playSound("diceRoll")).toBeNull();
+
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    await tap();
+    expect(contexts).toHaveLength(2);
+    expect(await playSound("diceRoll")).not.toBeNull();
+  });
+
+  it("drops a context that iOS interrupted and starts a fresh one on the next tap", async () => {
+    await import("./use-sound");
+    await tap();
+    contexts[0]!.state = "interrupted";
+    contexts[0]!.onstatechange!();
+
+    expect(contexts[0]!.state).toBe("closed");
+    await tap();
+    expect(contexts).toHaveLength(2);
+    expect(contexts[1]!.state).toBe("running");
   });
 });
 

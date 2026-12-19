@@ -87,7 +87,10 @@ const START_AHEAD_S = 0.01;
 /** Decoded files of the current pack, loaded once. */
 let buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
 let decoder: OfflineAudioContext | null = null;
-/** The playback context. Made in the first user gesture: iOS starts it only there. */
+/**
+ * The playback context. Made in a user gesture (iOS starts it only there) and
+ * closed when the page hides or the game is muted. See `sleep`.
+ */
 let context: AudioContext | null = null;
 
 function load(name: SoundName): Promise<AudioBuffer | null> {
@@ -110,29 +113,46 @@ function loadPack(): void {
 }
 
 /**
- * Start (or restart) playback. Called from user gestures, because iOS starts
- * a context only there, and again when the tab is shown. A muted game keeps
- * its context suspended, so it does not stop music from other apps.
+ * Start playback: make the context if there is none, resume it if it is not
+ * running. Called from every user gesture, because iOS starts a context only
+ * there. On touch screens only the end of a touch counts as a gesture.
  */
 function wake(): void {
   if (muted.value) return;
   if (!context) {
     const session = (navigator as AudioSessionNavigator).audioSession;
     if (session) session.type = "playback";
-    context = new AudioContext({ latencyHint: "interactive" });
+    const ctx = new AudioContext({ latencyHint: "interactive" });
+    // "interrupted" is iOS only (a call, Siri): such a context may never play again.
+    ctx.onstatechange = () => {
+      if ((ctx.state as string) === "interrupted" && context === ctx) sleep();
+    };
+    context = ctx;
   }
   if (context.state !== "running") void context.resume().catch(() => {});
 }
 
+/**
+ * Close the context; the next gesture makes a fresh one. iOS can leave a
+ * context that was running during a lock or an app switch silent for the rest
+ * of the tab's life, even after a reload. A context closed before the page
+ * hides is never hit. Closing also frees the audio session, so a muted game
+ * does not stop music from other apps.
+ */
+function sleep(): void {
+  const ctx = context;
+  context = null;
+  if (ctx) void ctx.close().catch(() => {});
+}
+
 if (typeof window !== "undefined" && "AudioContext" in window) {
   loadPack();
-  // Every gesture, not only the first: iOS also stops the context after a call
-  // or a lock. On touch screens only the end of a touch counts as a gesture.
   for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
     window.addEventListener(type, wake, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && context) wake();
+    if (document.visibilityState === "hidden") sleep();
   });
+  window.addEventListener("pagehide", sleep);
 }
 
 /** When a played sound starts. */
@@ -184,7 +204,7 @@ export function useSound() {
     } catch {
       /* ignore storage failures (private mode, etc.) */
     }
-    if (muted.value) void context?.suspend().catch(() => {});
+    if (muted.value) sleep();
     else if (typeof AudioContext !== "undefined") wake();
   }
 
