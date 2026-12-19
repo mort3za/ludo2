@@ -122,11 +122,13 @@ scroll:
   the sheet height and the board do not change between turns unless a long
   title wraps in some languages. On my turn the sheet gets a 2 px
   border in my seat color (an overlay that fades in). With more than 3
-  opponents the strip uses dense plates.
+  opponents the strip uses dense plates (name and home pips, no `n/4` text).
 - **Wide** (`min-width: 640px` and `min-aspect-ratio: 5/4`): the board column is
   as large as the height allows; opponents sit in rails on both sides in turn
   order; the sheet sits at the bottom of the end rail. On short landscape
-  screens (`max-height: 560px`) all opponents go in the start rail.
+  screens (`max-height: 560px`) all opponents go in the start rail. The sheet
+  is a size container: narrower than 280 px (a thin rail), the dice moves
+  under my plate so it never covers my name.
 - **Seat plate** ([SeatPlate.vue](../apps/client/src/features/match/SeatPlate.vue)):
   avatar in the seat color (robot icon for bots), name, connection dot, "Away"
   pill, tokens home `n/4`, and the turn timer ring on the active plate.

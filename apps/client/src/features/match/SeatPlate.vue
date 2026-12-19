@@ -79,11 +79,15 @@ const size = computed(() =>
         <span v-if="you" class="plate-you">· {{ t("match.you") }}</span>
         <span v-if="away" class="plate-away">{{ t("match.away") }}</span>
       </div>
-      <div v-if="variant !== 'dense'" class="plate-home">
+      <div class="plate-home">
         <span class="pips" aria-hidden="true">
           <i v-for="n in TOKENS_PER_PLAYER" :key="n" :class="n <= homeCount && 'on'" />
         </span>
-        <span class="tnum" :aria-label="t('match.tokensHome', { count: homeCount })">
+        <span
+          class="tnum"
+          :class="variant === 'dense' && 'sr-only'"
+          :aria-label="t('match.tokensHome', { count: homeCount })"
+        >
           {{ homeCount }}/{{ TOKENS_PER_PLAYER }}
         </span>
       </div>
@@ -97,7 +101,8 @@ const size = computed(() =>
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 0 8px 0 3px;
+  padding-block: 0;
+  padding-inline: 3px 8px;
   border-radius: var(--radius-plate);
   background: var(--color-glass);
   border: 1px solid var(--color-glass-edge);
@@ -114,7 +119,8 @@ const size = computed(() =>
   padding-inline-end: 6px;
 }
 .plate--rail {
-  padding: 8px 14px 8px 6px;
+  padding-block: 8px;
+  padding-inline: 6px 14px;
   gap: 10px;
   border-radius: var(--radius-card);
 }
@@ -187,15 +193,22 @@ const size = computed(() =>
   font-size: var(--text-caption);
 }
 
-/* When space is tight, "· you" gives way before the name does. */
 .plate-name .truncate {
   min-width: 0;
 }
 
-.plate-you {
-  flex: 0 10 auto;
-  min-width: 0;
+/* "· you" shows whole or not at all: when it does not fit after the name, it
+   wraps to a second line that the one-line box clips. The name truncates. */
+.plate--self .plate-name {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  line-height: 1.4;
+  height: 1.4em;
   overflow: hidden;
+}
+
+.plate-you {
+  flex: none;
   white-space: nowrap;
   font-weight: 520;
   color: var(--color-text-muted);

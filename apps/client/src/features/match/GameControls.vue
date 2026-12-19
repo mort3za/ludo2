@@ -64,7 +64,9 @@ const statusText = computed(() => {
   switch (phase.value) {
     case "waiting":
       if (nextSeat.value === props.mySeat) return t("match.youAreNext");
-      return t("match.playerTurn", { name: activeSeat.value ? seatName(activeSeat.value, t) : "" });
+      return t("match.playerTurn", {
+        name: activeSeat.value ? seatName(activeSeat.value, t) : "",
+      });
     case "locked":
       return t("match.waitingForDice");
     case "roll":
@@ -81,6 +83,8 @@ const statusText = computed(() => {
 
 <template>
   <div class="min-w-0" aria-live="polite">
-    <p class="text-title font-[620] text-text-primary">{{ statusText }}</p>
+    <p class="text-title font-[620] text-balance text-text-primary">
+      {{ statusText }}
+    </p>
   </div>
 </template>

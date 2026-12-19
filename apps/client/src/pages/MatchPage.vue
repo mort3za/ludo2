@@ -615,8 +615,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px 18px 18px 20px;
+  padding-block: 18px;
+  padding-inline: 20px 18px;
   border-radius: var(--radius-sheet);
+  container: sheet / inline-size;
 }
 /* My color on my turn: an overlay that only fades, so nothing but opacity animates. */
 .sheet {
@@ -652,6 +654,18 @@ onUnmounted(() => {
   height: 76px;
   flex: none;
   margin-inline-end: 6px;
+}
+/* Narrow sheet (wide layout, side rail): my plate and the dice do not fit on
+   one row, so the dice goes under the plate instead of over my name. */
+@container sheet (width < 280px) {
+  .sheet-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sheet-dice {
+    align-self: center;
+    margin-inline-end: 0;
+  }
 }
 
 .match-loading {
