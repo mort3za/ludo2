@@ -66,13 +66,13 @@
     "playerCount": "{capacity}명 중 {count}명"
   },
   "match": {
-    "theirTurn": "상대 턴",
+    "playerTurn": "{name} 차례",
+    "youAreNext": "다음은 당신 차례",
     "waitingForDice": "주사위를 기다리는 중…",
     "yourTurnRoll": "당신 차례 — 주사위를 굴리세요!",
     "noLegalMoves": "둘 수 있는 수가 없음 — 넘어갑니다…",
     "onlyOneMove": "수가 하나뿐 — 자동으로 선택합니다…",
     "yourTurnMove": "당신 차례 — 말을 움직이세요!",
-    "aiThinking": "플레이어 {seat}(AI)가 생각하는 중…",
     "away": "자리 비움",
     "playerDisconnected": "플레이어 연결이 끊겼습니다",
     "roll": "굴리기",

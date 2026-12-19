@@ -9,11 +9,11 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function state(standings: number[]): GameState {
+function state(standings: number[], activeSeat = 2): GameState {
   return {
     gameId: "g1",
     status: "rolling",
-    activeSeat: 2,
+    activeSeat,
     diceValue: null,
     consecutiveSixes: 0,
     standings,
@@ -27,13 +27,13 @@ function state(standings: number[]): GameState {
   };
 }
 
-async function mount(standings: number[]) {
+async function mount(standings: number[], activeSeat = 2) {
   const host = document.createElement("div");
   document.body.appendChild(host);
   const app = createApp({
     render: () =>
       h(GameControls, {
-        state: state(standings),
+        state: state(standings, activeSeat),
         mySeat: 1,
         legalTokenIds: [],
         actionLocked: false,
@@ -51,8 +51,19 @@ describe("GameControls", () => {
     expect(host.textContent).toContain("You finished 1st");
   });
 
-  it("shows the normal turn status before the player finishes", async () => {
+  it("names the player whose turn it is, like their seat plate", async () => {
     const host = await mount([]);
-    expect(host.textContent).toContain("Their turn");
+    expect(host.textContent).toContain("Seat 2's turn");
+  });
+
+  it("tells the player they are next when the turn comes to them after this one", async () => {
+    const host = await mount([], 3);
+    expect(host.textContent).toContain("You're next");
+  });
+
+  it("skips seats that already finished when working out who is next", async () => {
+    // Seat 3 finished, so after seat 2 the turn wraps to me (seat 1).
+    const host = await mount([3], 2);
+    expect(host.textContent).toContain("You're next");
   });
 });

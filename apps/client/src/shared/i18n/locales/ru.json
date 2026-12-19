@@ -66,13 +66,13 @@
     "playerCount": "{count} из {capacity}"
   },
   "match": {
-    "theirTurn": "Их ход",
+    "playerTurn": "Ходит {name}",
+    "youAreNext": "Ваш ход следующий",
     "waitingForDice": "Ожидание кубика…",
     "yourTurnRoll": "Ваш ход — бросьте кубик!",
     "noLegalMoves": "Нет допустимых ходов — пропуск…",
     "onlyOneMove": "Только один ход — выбираем автоматически…",
     "yourTurnMove": "Ваш ход — передвиньте фишку!",
-    "aiThinking": "Игрок {seat} (ИИ) думает…",
     "away": "Отошёл",
     "playerDisconnected": "Игрок отключился",
     "roll": "Бросок",

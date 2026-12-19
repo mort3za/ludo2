@@ -66,13 +66,13 @@
     "playerCount": "{count} / {capacity}"
   },
   "match": {
-    "theirTurn": "对方的回合",
+    "playerTurn": "轮到{name}",
+    "youAreNext": "下一个轮到你",
     "waitingForDice": "等待掷骰…",
     "yourTurnRoll": "轮到你了——掷骰子！",
     "noLegalMoves": "没有合法走法——跳过…",
     "onlyOneMove": "只有一种走法——自动选择…",
     "yourTurnMove": "轮到你了——移动棋子！",
-    "aiThinking": "玩家{seat}（AI）正在思考…",
     "away": "离开",
     "playerDisconnected": "玩家已断开连接",
     "roll": "掷骰",

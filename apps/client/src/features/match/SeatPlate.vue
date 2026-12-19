@@ -7,6 +7,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { TOKENS_PER_PLAYER, type Seat } from "@ludo/shared";
+import { seatName } from "@/entities/game/seat-name";
 import { playerColorHex } from "@/entities/game/board-geometry";
 import TurnTimer from "./TurnTimer.vue";
 
@@ -28,11 +29,7 @@ const { t } = useI18n();
 
 const color = computed(() => playerColorHex(props.seat.color));
 const vacant = computed(() => props.seat.state !== "active");
-const name = computed(
-  () =>
-    props.seat.name ??
-    (props.seat.isBot ? t("match.ai") : t("postgame.seat", { index: props.seat.index })),
-);
+const name = computed(() => seatName(props.seat, t));
 const initial = computed(() => name.value.trim().charAt(0).toUpperCase() || "?");
 const away = computed(() => !props.seat.isBot && !props.connected && !vacant.value);
 const size = computed(() =>

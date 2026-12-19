@@ -66,13 +66,13 @@
     "playerCount": "{count} van {capacity}"
   },
   "match": {
-    "theirTurn": "Hun beurt",
+    "playerTurn": "{name} is aan de beurt",
+    "youAreNext": "Jij bent hierna aan de beurt",
     "waitingForDice": "Wachten op dobbelsteen…",
     "yourTurnRoll": "Jouw beurt — gooi de dobbelsteen!",
     "noLegalMoves": "Geen geldige zetten — overslaan…",
     "onlyOneMove": "Maar één zet — automatisch kiezen…",
     "yourTurnMove": "Jouw beurt — verplaats een pion!",
-    "aiThinking": "Speler {seat} (AI) is aan het nadenken…",
     "away": "Afwezig",
     "playerDisconnected": "Speler verbinding verbroken",
     "roll": "Gooien",

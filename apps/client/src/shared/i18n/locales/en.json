@@ -66,13 +66,13 @@
     "playerCount": "{count} of {capacity}"
   },
   "match": {
-    "theirTurn": "Their turn",
+    "playerTurn": "{name}'s turn",
+    "youAreNext": "You're next",
     "waitingForDice": "Waiting for dice…",
     "yourTurnRoll": "Your turn — roll the dice!",
     "noLegalMoves": "No legal moves — passing…",
     "onlyOneMove": "Only one move — auto-picking…",
     "yourTurnMove": "Your turn — move a token!",
-    "aiThinking": "Player{seat} (AI) is thinking…",
     "away": "Away",
     "playerDisconnected": "Player disconnected",
     "roll": "Roll",

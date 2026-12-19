@@ -66,13 +66,13 @@
     "playerCount": "{count} von {capacity}"
   },
   "match": {
-    "theirTurn": "Gegner ist am Zug",
+    "playerTurn": "{name} ist dran",
+    "youAreNext": "Du bist als Nächstes dran",
     "waitingForDice": "Warte auf Würfel…",
     "yourTurnRoll": "Du bist dran — würfle!",
     "noLegalMoves": "Keine gültigen Züge — wird übersprungen…",
     "onlyOneMove": "Nur ein Zug — wird automatisch gewählt…",
     "yourTurnMove": "Du bist dran — ziehe einen Stein!",
-    "aiThinking": "Spieler{seat} (KI) denkt nach…",
     "away": "Abwesend",
     "playerDisconnected": "Spieler getrennt",
     "roll": "Würfeln",

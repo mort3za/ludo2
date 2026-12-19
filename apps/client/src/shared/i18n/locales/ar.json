@@ -66,13 +66,13 @@
     "playerCount": "{count} من {capacity}"
   },
   "match": {
-    "theirTurn": "دورهم",
+    "playerTurn": "دور {name}",
+    "youAreNext": "أنت التالي",
     "waitingForDice": "في انتظار النرد…",
     "yourTurnRoll": "دورك — ارمِ النرد!",
     "noLegalMoves": "لا توجد حركات صالحة — يتم التخطي…",
     "onlyOneMove": "حركة واحدة فقط — يتم الاختيار تلقائياً…",
     "yourTurnMove": "دورك — حرّك قطعة!",
-    "aiThinking": "اللاعب {seat} (ذكاء اصطناعي) يفكّر…",
     "away": "غائب",
     "playerDisconnected": "انقطع اتصال اللاعب",
     "roll": "ارمِ",

@@ -66,13 +66,13 @@
     "playerCount": "{count} sur {capacity}"
   },
   "match": {
-    "theirTurn": "Leur tour",
+    "playerTurn": "Au tour de {name}",
+    "youAreNext": "Vous jouez ensuite",
     "waitingForDice": "En attente du dé…",
     "yourTurnRoll": "À vous — lancez le dé !",
     "noLegalMoves": "Aucun coup valide — on passe…",
     "onlyOneMove": "Un seul coup — sélection automatique…",
     "yourTurnMove": "À vous — déplacez un pion !",
-    "aiThinking": "Le joueur {seat} (IA) réfléchit…",
     "away": "Absent",
     "playerDisconnected": "Joueur déconnecté",
     "roll": "Lancer",

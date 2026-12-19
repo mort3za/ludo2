@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { playerColorEdge, playerColorHex } from "@/entities/game/board-geometry";
+import { seatName } from "@/entities/game/seat-name";
 import type { GameState, Seat } from "@ludo/shared";
 
 const props = defineProps<{
@@ -30,10 +31,6 @@ const rankedSeats = computed(() => {
 /** Top three in rank order (CSS puts 1st in the middle, so screen readers keep the real order). */
 const podium = computed(() => rankedSeats.value.slice(0, 3).filter((r) => r.rank <= 3));
 const rest = computed(() => rankedSeats.value.filter((r) => !podium.value.includes(r)));
-
-function seatName(seat: Seat): string {
-  return seat.name ?? (seat.isBot ? t("match.ai") : t("postgame.seat", { index: seat.index }));
-}
 
 /** True when the viewer's seat placed first. */
 const didWin = computed(() => {
@@ -65,7 +62,7 @@ const didWin = computed(() => {
             {{ t(`postgame.ordinal.${rank}`) }}
           </span>
           <span class="mt-1.5 max-w-full truncate px-2 text-body font-[620]" dir="auto">{{
-            seatName(seat)
+            seatName(seat, t)
           }}</span>
           <span
             v-if="seat.playerId && seat.playerId === playerId"
@@ -87,7 +84,7 @@ const didWin = computed(() => {
           :style="{ background: playerColorHex(seat.color) }"
           aria-hidden="true"
         />
-        <span class="flex-1 truncate text-body font-[620]" dir="auto">{{ seatName(seat) }}</span>
+        <span class="flex-1 truncate text-body font-[620]" dir="auto">{{ seatName(seat, t) }}</span>
       </li>
     </ol>
   </section>

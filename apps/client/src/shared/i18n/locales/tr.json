@@ -66,13 +66,13 @@
     "playerCount": "{count} / {capacity}"
   },
   "match": {
-    "theirTurn": "Onların sırası",
+    "playerTurn": "Sıra: {name}",
+    "youAreNext": "Sıradaki sensin",
     "waitingForDice": "Zar bekleniyor…",
     "yourTurnRoll": "Sıra sende — zarı at!",
     "noLegalMoves": "Geçerli hamle yok — geçiliyor…",
     "onlyOneMove": "Tek hamle var — otomatik seçiliyor…",
     "yourTurnMove": "Sıra sende — bir taş oynat!",
-    "aiThinking": "Oyuncu {seat} (YZ) düşünüyor…",
     "away": "Uzakta",
     "playerDisconnected": "Oyuncunun bağlantısı kesildi",
     "roll": "At",

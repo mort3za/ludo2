@@ -66,13 +66,13 @@
     "playerCount": "{count} de {capacity}"
   },
   "match": {
-    "theirTurn": "Su turno",
+    "playerTurn": "Turno de {name}",
+    "youAreNext": "Tú vas después",
     "waitingForDice": "Esperando el dado…",
     "yourTurnRoll": "Tu turno: ¡lanza el dado!",
     "noLegalMoves": "Sin movimientos válidos: pasando…",
     "onlyOneMove": "Solo un movimiento: eligiendo automáticamente…",
     "yourTurnMove": "Tu turno: ¡mueve una ficha!",
-    "aiThinking": "El jugador {seat} (IA) está pensando…",
     "away": "Ausente",
     "playerDisconnected": "Jugador desconectado",
     "roll": "Lanzar",

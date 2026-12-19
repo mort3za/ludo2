@@ -66,13 +66,13 @@
     "playerCount": "{capacity}人中{count}人"
   },
   "match": {
-    "theirTurn": "相手のターン",
+    "playerTurn": "{name}のターン",
+    "youAreNext": "次はあなたのターン",
     "waitingForDice": "サイコロを待っています…",
     "yourTurnRoll": "あなたのターン — サイコロを振ろう！",
     "noLegalMoves": "有効な手がありません — パスします…",
     "onlyOneMove": "手が1つだけ — 自動で選択します…",
     "yourTurnMove": "あなたのターン — 駒を動かそう！",
-    "aiThinking": "プレイヤー{seat}（AI）が考えています…",
     "away": "離席中",
     "playerDisconnected": "プレイヤーが切断しました",
     "roll": "振る",

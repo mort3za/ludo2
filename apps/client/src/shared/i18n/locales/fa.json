@@ -66,13 +66,13 @@
     "playerCount": "{count} از {capacity}"
   },
   "match": {
-    "theirTurn": "نوبت آن‌ها",
+    "playerTurn": "نوبت {name}",
+    "youAreNext": "نوبت بعدی مال شماست",
     "waitingForDice": "در انتظار تاس…",
     "yourTurnRoll": "نوبت شماست — تاس بیندازید!",
     "noLegalMoves": "حرکت مجازی نیست — رد می‌شود…",
     "onlyOneMove": "تنها یک حرکت — انتخاب خودکار…",
     "yourTurnMove": "نوبت شماست — یک مهره را حرکت دهید!",
-    "aiThinking": "بازیکن {seat} (ربات) در حال فکر کردن است…",
     "away": "غایب",
     "playerDisconnected": "ارتباط بازیکن قطع شد",
     "roll": "تاس",

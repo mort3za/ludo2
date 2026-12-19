@@ -66,13 +66,13 @@
     "playerCount": "{count} su {capacity}"
   },
   "match": {
-    "theirTurn": "Il loro turno",
+    "playerTurn": "Tocca a {name}",
+    "youAreNext": "Dopo tocca a te",
     "waitingForDice": "In attesa del dado…",
     "yourTurnRoll": "Tocca a te: tira il dado!",
     "noLegalMoves": "Nessuna mossa valida: si passa…",
     "onlyOneMove": "Una sola mossa: scelta automatica…",
     "yourTurnMove": "Tocca a te: muovi una pedina!",
-    "aiThinking": "Il giocatore {seat} (IA) sta pensando…",
     "away": "Assente",
     "playerDisconnected": "Giocatore disconnesso",
     "roll": "Tira",

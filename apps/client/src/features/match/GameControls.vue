@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { GameState } from "@ludo/shared";
+import { seatName } from "@/entities/game/seat-name";
 
 const props = defineProps<{
   state: GameState;
@@ -35,6 +36,19 @@ const phase = computed(() => {
   return "waiting" as const;
 });
 
+/**
+ * The seat that plays after the active one: the next seat index, wrapping
+ * around, among the seats still in the game. (A six gives the active seat
+ * another roll first; "next" is still right.)
+ */
+const nextSeat = computed(() => {
+  const playing = props.state.seats
+    .filter((s) => s.state === "active" && !props.state.standings.includes(s.index))
+    .map((s) => s.index)
+    .sort((a, b) => a - b);
+  return playing.find((i) => i > props.state.activeSeat) ?? playing[0];
+});
+
 /** 1-based place once this player has filled their home column, else null. */
 const myPlace = computed(() => {
   const index = props.state.standings.indexOf(props.mySeat);
@@ -49,9 +63,8 @@ const statusText = computed(() => {
   }
   switch (phase.value) {
     case "waiting":
-      if (activeSeatIsBot.value)
-        return t("match.aiThinking", { seat: activeSeat.value?.index ?? "" });
-      return t("match.theirTurn");
+      if (nextSeat.value === props.mySeat) return t("match.youAreNext");
+      return t("match.playerTurn", { name: activeSeat.value ? seatName(activeSeat.value, t) : "" });
     case "locked":
       return t("match.waitingForDice");
     case "roll":

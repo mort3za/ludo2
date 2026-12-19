@@ -66,13 +66,13 @@
     "playerCount": "{capacity} में से {count}"
   },
   "match": {
-    "theirTurn": "उनकी बारी",
+    "playerTurn": "{name} की बारी",
+    "youAreNext": "अगली बारी आपकी है",
     "waitingForDice": "पासे का इंतज़ार…",
     "yourTurnRoll": "आपकी बारी — पासा फेंकें!",
     "noLegalMoves": "कोई वैध चाल नहीं — बारी छोड़ी जा रही है…",
     "onlyOneMove": "केवल एक चाल — अपने आप चुनी जा रही है…",
     "yourTurnMove": "आपकी बारी — एक गोटी चलाएँ!",
-    "aiThinking": "खिलाड़ी {seat} (एआई) सोच रहा है…",
     "away": "अनुपस्थित",
     "playerDisconnected": "खिलाड़ी डिस्कनेक्ट हो गया",
     "roll": "फेंकें",
