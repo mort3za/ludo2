@@ -51,7 +51,7 @@ this sense. Symbols (`S`, `K`, `L`, `M`, `si`, `drv`) are in
 | --------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Player**      | A human or bot in a seat. Identity (player ID) is separate from color and seat.                                       |
 | **Guest**       | A human identity the server makes on first visit: a random player ID inside a signed JWT. No sign-up.                 |
-| **Bot**         | A server-run player with a **personality**. Always ready. Named `Bot_<n>`.                                            |
+| **Bot**         | A server-run player with a **personality**. Always ready. Named `Bot <n>`.                                            |
 | **Personality** | A bot's move-scoring style: `aggressor`, `defender` or `sprinter`. Drawn at random when the bot is added.             |
 | **Room**        | What a share link points to: members, owner, options, and the current game.                                           |
 | **Member**      | A human or bot in a room's roster (max 8).                                                                            |

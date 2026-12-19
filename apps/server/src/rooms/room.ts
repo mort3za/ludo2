@@ -175,9 +175,9 @@ export function addBotMember(
   let n = 1;
   while (members.has(`bot:${n}`)) n++;
   const botId = `bot:${n}`;
-  // Bots use their own `Bot_N` namespace (N = bot slot), independent of the
+  // Bots use their own `Bot N` namespace (N = bot slot), independent of the
   // human `PlayerN` sequence, so they read clearly as AI in the lobby.
-  const name = `Bot_${n}`;
+  const name = `Bot ${n}`;
 
   // Assign a random personality: default uses crypto.getRandomValues for uniform selection.
   const personality: BotPersonality =

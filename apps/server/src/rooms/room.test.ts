@@ -432,7 +432,7 @@ describe("addBotMember", () => {
     const bot = [...result.room.members.values()][0]!;
     expect(bot.kind).toBe("bot");
     expect(bot.ready).toBe(true);
-    expect(bot.name).toBe("Bot_1");
+    expect(bot.name).toBe("Bot 1");
   });
 
   it("bot names are independent of the human PlayerN sequence", () => {
@@ -443,7 +443,7 @@ describe("addBotMember", () => {
     if (!result.ok) return;
     const members = [...result.room.members.values()];
     const bot = members.find((m) => m.kind === "bot")!;
-    expect(bot.name).toBe("Bot_1");
+    expect(bot.name).toBe("Bot 1");
   });
 
   it("two bots get sequential names", () => {
@@ -451,8 +451,8 @@ describe("addBotMember", () => {
     room = (addBotMember(room) as { ok: true; room: Room }).room;
     room = (addBotMember(room) as { ok: true; room: Room }).room;
     const names = [...room.members.values()].map((m) => m.name);
-    expect(names).toContain("Bot_1");
-    expect(names).toContain("Bot_2");
+    expect(names).toContain("Bot 1");
+    expect(names).toContain("Bot 2");
   });
 
   it("returns error when room is full", () => {
