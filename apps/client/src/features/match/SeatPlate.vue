@@ -157,16 +157,18 @@ const size = computed(() =>
   height: 40px;
 }
 /* The phone strip has little room: while this player has the die, the pips give
-   way and the name shows whole or not at all (the status line names the player). */
+   way and the name shows whole or not at all (the status line names the player).
+   The pips keep their space, so the name does not move. */
 .plate--has-dice:is(.plate--row, .plate--dense) .plate-home {
-  display: none;
+  visibility: hidden;
 }
 .plate--has-dice:is(.plate--row, .plate--dense) .plate-name {
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 0;
-  line-height: 1.4;
-  height: 1.4em;
+  /* The page's own line height, so the name sits where it does on other plates. */
+  line-height: 1.5;
+  height: 1.5em;
   overflow: hidden;
 }
 /* An empty first item: a name too long for the line wraps after it, onto the clipped line. */
