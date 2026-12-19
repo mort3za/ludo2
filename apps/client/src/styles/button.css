@@ -60,6 +60,7 @@ html[data-theme="dark"] .d-btn--primary {
 
 /* Round 44 px icon button on glass. */
 .d-btn--icon {
+  flex: none;
   width: 44px;
   min-height: 44px;
   height: 44px;

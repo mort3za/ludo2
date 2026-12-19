@@ -1,0 +1,55 @@
+{
+  "name": "game-start",
+  "description": "The match begins: a friendly double knock on the wooden table (Freesound 645927, Yoshicakes77, CC0, the two knocks as played), then a soft rolled C major chord on the home upright piano, C3 C4 E4 G4 C5 from the bottom up (Freesound 794429, 794435, 794459, 794463, 794436, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no added reverb: the only room is the real living room of the piano. Come, sit down, let's play.",
+  "caption": { "text": "knock knock, piano chord", "type": "gameplay" },
+  "key": "C major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-double.wav",
+      "gain_db": -6,
+      "env": { "attack": 0.0005, "hold": 0.22, "release": 0.1, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C3.wav",
+      "at": [0.36],
+      "gain_db": -6,
+      "env": { "attack": 0.001, "hold": 0.4, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C4.wav",
+      "at": [0.41],
+      "gain_db": -6,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.35, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.46],
+      "gain_db": -6,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.3, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G4.wav",
+      "at": [0.51],
+      "gain_db": -6,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.25, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C5.wav",
+      "at": [0.56],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.2, "release": 0.6, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -25, "peak_db": -1, "limit_db": 0 },
+  "expect": { "duration": [1.2, 1.5] }
+}

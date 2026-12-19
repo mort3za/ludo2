@@ -1,0 +1,42 @@
+{
+  "name": "token-capture-sad",
+  "description": "Playful group. My token is captured: the last half second of a real slide whistle falling (CC0, Freesound 882281), about 1 kHz down to 540 Hz. A funny, soft 'oh no', never mean.",
+  "caption": {
+    "text": "slide whistle falls",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/slide-whistle-882281.wav",
+      "start": 0.04,
+      "length": 0.56,
+      "env": {
+        "attack": 0.004,
+        "hold": 0.46,
+        "release": 0.09,
+        "curve": 1.5
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 200
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -27,
+    "peak_db": -4.5,
+    "highpass": 150
+  },
+  "expect": {
+    "duration": [0.45, 0.6],
+    "pitch": "falling",
+    "allow": ["flat"]
+  }
+}

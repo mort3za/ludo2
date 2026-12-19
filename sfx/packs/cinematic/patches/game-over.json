@@ -1,0 +1,45 @@
+{
+  "name": "game-over",
+  "description": "The game ended and someone else won: a soft two-note phrase that resolves home, A to D. Harp A4 with a cello-section A3 under it, then harp D4 with cello D3 and a quiet violin F#4 for a warm major close (VSCO 2 CE, sgossner, CC0). Small room. Kind, not a sad sting.",
+  "caption": { "text": "soft harp and cello: game over", "type": "gameplay" },
+  "key": "D major pentatonic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/harp-A4.wav",
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.3, "release": 0.5, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/cello-A3.wav",
+      "gain_db": -4,
+      "env": { "attack": 0.08, "hold": 0.45, "release": 0.25, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-D4.wav",
+      "at": [0.6],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.5, "release": 0.8, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/cello-D3.wav",
+      "at": [0.6],
+      "gain_db": -3,
+      "env": { "attack": 0.12, "hold": 0.5, "release": 0.7, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/violins-F#4.wav",
+      "at": [0.6],
+      "gain_db": -15,
+      "env": { "attack": 0.3, "hold": 0.3, "release": 0.7, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -24, "peak_db": -1, "highpass": 60, "reverb": { "mix": 0.08, "decay": 0.5 } },
+  "expect": { "pitch": "falling", "duration": [1.4, 2.1] }
+}

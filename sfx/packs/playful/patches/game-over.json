@@ -1,0 +1,85 @@
+{
+  "name": "game-over",
+  "description": "Playful group. Game over, I did not win: a light, friendly 'good game' phrase, pizzicato A4 F#4 D4 falling home to D (CC0 violin section, Freesound 374501, 374508, 374505) with a soft handbell D6 on the last note (CC0, 448501). Warm, not sad.",
+  "caption": {
+    "text": "strings pluck a friendly ending",
+    "type": "gameplay"
+  },
+  "key": "D major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-a4-374501.wav",
+      "start": 0,
+      "length": 0.6,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.3,
+        "release": 0.3,
+        "curve": 2
+      }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-fs4-374508.wav",
+      "start": 0,
+      "length": 0.6,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.3,
+        "release": 0.3,
+        "curve": 2
+      },
+      "at": [0.24]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-d4-374505.wav",
+      "start": 0,
+      "length": 1.0,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.4,
+        "release": 0.6,
+        "curve": 2
+      },
+      "at": [0.48]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/handbell-d6-448501.wav",
+      "start": 0,
+      "length": 1.0,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.3,
+        "release": 0.7,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 300
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 6000
+        }
+      ],
+      "gain_db": -12,
+      "at": [0.52]
+    }
+  ],
+  "master": {
+    "lufs": -24,
+    "peak_db": -4.5,
+    "highpass": 100,
+    "reverb": {
+      "mix": 0.06,
+      "decay": 0.4
+    }
+  },
+  "expect": {
+    "duration": [1.2, 1.9]
+  }
+}

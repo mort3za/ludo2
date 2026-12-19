@@ -1,0 +1,18 @@
+{
+  "name": "token-land",
+  "description": "A token arrives: a solid wooden chess piece put down on a wooden board (Freesound 546120, el_boss, CC0), low-passed so the snap is soft. The quietest sound in the set; it plays on every move.",
+  "caption": { "text": "token lands", "type": "gameplay" },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piece-set.wav",
+      "env": { "attack": 0.0005, "hold": 0.1, "release": 0.1, "curve": 2 },
+      "filters": [
+        { "type": "highpass", "cutoff": 120 },
+        { "type": "lowpass", "cutoff": 4500 }
+      ]
+    }
+  ],
+  "master": { "lufs": -31, "peak_db": -1, "highpass": 100 },
+  "expect": { "duration": [0.12, 0.3] }
+}

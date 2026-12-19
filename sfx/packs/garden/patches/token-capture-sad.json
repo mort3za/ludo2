@@ -1,0 +1,65 @@
+{
+  "name": "token-capture-sad",
+  "description": "Garden group. Your token was captured: a soft muffled stone knock (Freesound 588317, CC0), then a round plop into the pond (Freesound 530359, CC0). A gentle 'oh no'.",
+  "caption": {
+    "text": "knock, plop",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-c_588317.wav",
+      "start": 0.0433,
+      "length": 0.15,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.03,
+        "release": 0.12,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 1800
+        }
+      ],
+      "gain_db": -8
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/plop_530359.wav",
+      "start": 0.0,
+      "length": 0.32,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.18,
+        "release": 0.14,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 120
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": 0,
+      "at": [0.06]
+    }
+  ],
+  "master": {
+    "lufs": -27,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.3, 0.5]
+  }
+}

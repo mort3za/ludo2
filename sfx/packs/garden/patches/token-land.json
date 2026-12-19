@@ -1,0 +1,42 @@
+{
+  "name": "token-land",
+  "description": "Garden group. A stone set down on the board when a token arrives: one Go stone placed on a wooden board (Freesound 588317, CC0), top end softened so it stays in the background.",
+  "caption": {
+    "text": "stone set down",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-a_588317.wav",
+      "start": 0.0533,
+      "length": 0.3,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.24,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 3800
+        }
+      ],
+      "gain_db": 0
+    }
+  ],
+  "master": {
+    "lufs": -31,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.2, 0.35],
+    "allow": ["harsh"]
+  }
+}

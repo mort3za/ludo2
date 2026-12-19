@@ -1,0 +1,20 @@
+{
+  "name": "my-turn",
+  "description": "Your turn: one warm concert-harp D5 (real sample, VSCO 2 CE harp E5 shifted down 2 semitones, Freesound 373568, sgossner, CC0), damped after half a second like a hand on the string. A friendly nudge, not an alarm.",
+  "caption": { "text": "harp note: your turn", "type": "gameplay" },
+  "key": "D major pentatonic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/harp-D5.wav",
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.15, "release": 0.4, "curve": 2 },
+      "filters": [
+        { "type": "highpass", "cutoff": 150 },
+        { "type": "lowpass", "cutoff": 7000 }
+      ]
+    }
+  ],
+  "master": { "lufs": -23, "peak_db": -1, "highpass": 120 },
+  "expect": { "duration": [0.4, 0.6] }
+}

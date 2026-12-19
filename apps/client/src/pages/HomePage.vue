@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { DButton, LocaleSelect, PlayerNameButton, ThemeSelect } from "@/shared/ui";
+import { DButton, LocaleSelect, PlayerNameButton, SettingsButton, ThemeSelect } from "@/shared/ui";
 import BoardView from "@/entities/game/BoardView.vue";
 import type { Seat, Token } from "@ludo/shared";
 import { guestLogin, createRoom } from "@/shared/api/client";
@@ -54,6 +54,7 @@ async function play() {
       <div class="flex items-center gap-2">
         <LocaleSelect />
         <ThemeSelect />
+        <SettingsButton />
       </div>
     </header>
 

@@ -1,0 +1,15 @@
+{
+  "name": "token-select",
+  "description": "My tap on a token: one light knuckle tap on a wooden table (Freesound 645927, Yoshicakes77, CC0), 60 ms. Lighter and shorter than the set-down. Processing: trim, fades, level. No EQ.",
+  "caption": { "text": "light wooden tap", "type": "ui" },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-light.wav",
+      "length": 0.06,
+      "env": { "attack": 0.0005, "hold": 0.03, "release": 0.03, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -29, "peak_db": -1, "limit_db": 0 },
+  "expect": { "duration": [0.03, 0.08] }
+}

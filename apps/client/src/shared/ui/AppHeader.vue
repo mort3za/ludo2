@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import LocaleSelect from "./LocaleSelect.vue";
 import PlayerNameButton from "./PlayerNameButton.vue";
+import SettingsButton from "./SettingsButton.vue";
 import ThemeSelect from "./ThemeSelect.vue";
 
 const { t } = useI18n();
@@ -40,6 +41,7 @@ const visible = computed(() => route.name !== "home" && route.name !== "match");
       <PlayerNameButton />
       <LocaleSelect />
       <ThemeSelect />
+      <SettingsButton />
     </div>
   </header>
 </template>

@@ -1,0 +1,64 @@
+{
+  "name": "token-capture-win",
+  "description": "Playful group. My token captures: a cheeky cork pop (CC0, Freesound 202230) and a bright handbell A6 right on top (CC0, Freesound 448499). A small triumph.",
+  "caption": {
+    "text": "pop and bell",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/pop-202230.wav",
+      "start": 0.022,
+      "length": 0.22,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.12,
+        "release": 0.1,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 8000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/handbell-a6-448499.wav",
+      "start": 0,
+      "length": 0.5,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.12,
+        "release": 0.38,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 400
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": -4,
+      "at": [0.05]
+    }
+  ],
+  "master": {
+    "lufs": -26,
+    "peak_db": -4.5,
+    "highpass": 120
+  },
+  "expect": {
+    "duration": [0.4, 0.6]
+  }
+}

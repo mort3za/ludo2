@@ -1,0 +1,38 @@
+{
+  "name": "dice-roll",
+  "description": "A heavy die thrown on a wooden table: one solid landing, a few bounces and a short roll that settles by 0.7 s, with the table's own small room. Real recording (Freesound 572660, PatriGrief, CC0), no added reverb. Anticipation, every roll, so it stays under the notification cues.",
+  "caption": {
+    "text": "die rolls",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/die-throw.wav",
+      "env": {
+        "attack": 0.001,
+        "hold": 0.5,
+        "release": 0.22,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 120
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 3500
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -29,
+    "peak_db": -1,
+    "highpass": 90
+  },
+  "expect": {
+    "duration": [0.5, 0.8]
+  }
+}

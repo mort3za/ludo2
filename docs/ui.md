@@ -97,16 +97,16 @@ theme.
 Shared primitives in [shared/ui/](../apps/client/src/shared/ui/), exported from
 `index.ts`:
 
-| Component                    | Notes                                                                                                                                                            |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DButton`                    | `variant="primary"` (accent, default), `"quiet"` (glass) or `"ok"` (soft success). Classes in `styles/button.css`; `d-btn--icon` is the round 44 px icon button. |
-| `DCard`                      | Glass card; `strong` for the strong glass.                                                                                                                       |
-| `DInput`                     | Text field on `fill`.                                                                                                                                            |
-| `DPill`                      | Small label chip.                                                                                                                                                |
-| `AppHeader`                  | Top bar on Room, Post-game, About, How to play. Home and Match draw their own.                                                                                   |
-| `ThemeSelect`, `SoundToggle` | Round icon buttons.                                                                                                                                              |
-| `LocaleSelect`               | Glass pill (globe + code) over an invisible native `<select>`.                                                                                                   |
-| `PlayerNameButton`           | Avatar chip; opens an anchored popover.                                                                                                                          |
+| Component                                      | Notes                                                                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DButton`                                      | `variant="primary"` (accent, default), `"quiet"` (glass) or `"ok"` (soft success). Classes in `styles/button.css`; `d-btn--icon` is the round 44 px icon button. |
+| `DCard`                                        | Glass card; `strong` for the strong glass.                                                                                                                       |
+| `DInput`                                       | Text field on `fill`.                                                                                                                                            |
+| `DPill`                                        | Small label chip.                                                                                                                                                |
+| `AppHeader`                                    | Top bar on Room, Post-game, About, How to play. Home and Match draw their own.                                                                                   |
+| `ThemeSelect`, `SoundToggle`, `SettingsButton` | Round icon buttons; `SettingsButton` opens the Settings popover (sound on/off, sound pack).                                                                      |
+| `LocaleSelect`                                 | Glass pill (globe + code) over an invisible native `<select>`.                                                                                                   |
+| `PlayerNameButton`                             | Avatar chip; opens an anchored popover.                                                                                                                          |
 
 Primitives take their text from props or slots. Translate at the call site, not
 inside the primitive.
@@ -205,18 +205,32 @@ import it and add the code to `SUPPORTED_LOCALES` in `index.ts`, add it to
 
 ## Sound
 
-[shared/lib/use-sound.ts](../apps/client/src/shared/lib/use-sound.ts) plays 11
-short effects from `public/sounds/` (dice, steps, turn change, my turn, token
-select, no moves, captures, start, win, game over). Mute is saved in
-`localStorage["ludo:sound-muted"]`.
+[shared/lib/use-sound.ts](../apps/client/src/shared/lib/use-sound.ts) plays 9
+short effects: dice roll, token select, token land (once per move, when the
+token arrives), my turn (only when the turn comes to you from another seat),
+the two captures, game start, win and game over. Turn changes of other players
+and rolls with no move are silent on purpose.
 
-The sounds match the Grove look: wooden tokens on porcelain, a wooden die in a
-cup, marimba, kalimba and a faint wind chime, all in D major pentatonic with one
-shared small room. They are synthesized by
-[scripts/sounds/generate.ts](../scripts/sounds/generate.ts) (original, CC0 —
-see `public/sounds/CREDITS.txt`) and encoded as Ogg Opus, mono, 48 kHz. The
-balance lives in the `VOLUME` map in `use-sound.ts`. Regenerate with
-`bun scripts/sounds/generate.ts` (needs ffmpeg with libopus).
+**Sound packs.** Every sound exists in four packs, all made from real CC0
+recordings (Freesound), no synthesis:
+
+| Pack                  | Feeling                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `cinematic` (default) | Heavy die on wood, chess pieces, concert harp, cellos, violins |
+| `warm-cozy`           | Wooden table and a home upright piano, no digital effects      |
+| `playful`             | Plastic dice, pizzicato strings, handbells, a small cheer      |
+| `garden`              | Go stones, water drops, bamboo chimes, one blackbird           |
+
+The player picks one in **Settings** (`SettingsButton`); picking plays a short
+sample. Files live in `public/sounds/<pack>/<name>.ogg` (Ogg Opus, mono, 48 kHz)
+and only the chosen pack loads. Choice and mute are saved in
+`localStorage["ludo:sound-pack"]` and `["ludo:sound-muted"]`. Switching packs
+releases the pooled elements of the old pack.
+
+Each pack's sources are in `sfx/packs/<pack>/` (patches, trimmed recordings,
+credits); [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md) has the rules, the
+loudness ladder (the same in every pack) and why each event does or does not
+play a sound. The balance lives in the files, so they play at volume 1.
 
 > ⚠️ Keep sounds on a **small pool of `<audio>` elements** (max 3 per sound).
 > Do not move them to Web Audio: iOS silences Web Audio with the ringer switch.

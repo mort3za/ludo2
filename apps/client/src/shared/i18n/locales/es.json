@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "sound": "Sonido",
+    "soundPack": "Estilo de sonido",
+    "packs": {
+      "cinematic": {
+        "name": "Cinematográfico",
+        "hint": "Arpa y cuerdas, un dado pesado sobre madera"
+      },
+      "warmCozy": {
+        "name": "Cálido y acogedor",
+        "hint": "Madera suave y tonos acústicos delicados"
+      },
+      "playful": {
+        "name": "Juguetón",
+        "hint": "Pizzicato, campanillas y un poco de alegría"
+      },
+      "garden": {
+        "name": "Jardín",
+        "hint": "Piedras, gotas de agua y canto de pájaros"
+      }
+    }
   }
 }

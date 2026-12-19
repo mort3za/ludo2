@@ -603,46 +603,6 @@ const canAddBot = computed(
   padding: 10px 4px;
 }
 
-/* iOS-style switch on a real checkbox (keeps keyboard and form behavior). */
-.switch {
-  appearance: none;
-  position: relative;
-  width: 51px;
-  height: 31px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-fill-2);
-  cursor: inherit;
-  transition: background-color 200ms ease;
-}
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  inset-inline-start: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.18),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  transition: transform 200ms var(--ease-out);
-}
-.switch:checked {
-  background: var(--color-accent);
-}
-.switch:checked::after {
-  transform: translateX(20px);
-}
-.switch:checked:dir(rtl)::after {
-  transform: translateX(-20px);
-}
-.switch:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 .room-bar {
   position: fixed;
   inset-inline: max(8px, calc((100vw - 560px) / 2));

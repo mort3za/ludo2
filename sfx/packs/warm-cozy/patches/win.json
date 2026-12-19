@@ -1,0 +1,63 @@
+{
+  "name": "win",
+  "description": "You won: a short, warm phrase on a home upright piano in a living room, played up the C major chord C4 E4 G4 C5 with a human, unhurried timing, landing on a high E5 over a deep C3 and G4 that ring out (Freesound 794435, 794459, 794463, 794436, 794373, 794429, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no added reverb: the ring is the piano and its real room. The one hero sound: real, simple joy.",
+  "caption": { "text": "happy piano phrase: you win", "type": "gameplay" },
+  "key": "C major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C4.wav",
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.5, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.14],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.45, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G4.wav",
+      "at": [0.28],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.4, "release": 0.6, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C5.wav",
+      "at": [0.43],
+      "gain_db": -2,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.35, "release": 0.7, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E5.wav",
+      "at": [0.68],
+      "gain_db": -1,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.85, "release": 0.8, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C3.wav",
+      "at": [0.68],
+      "gain_db": -7,
+      "env": { "attack": 0.001, "hold": 0.85, "release": 0.8, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G4.wav",
+      "at": [0.69],
+      "gain_db": -9,
+      "env": { "attack": 0.001, "hold": 0.85, "release": 0.8, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -18, "peak_db": -1.5, "limit_db": 0 },
+  "expect": { "duration": [2.0, 2.5] }
+}

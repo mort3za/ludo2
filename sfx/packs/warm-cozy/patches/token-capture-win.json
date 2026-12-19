@@ -1,0 +1,40 @@
+{
+  "name": "token-capture-win",
+  "description": "You sent a token home: a firm, pleased knuckle knock on the wooden table (Freesound 645927, Yoshicakes77, CC0), then a quick rising piano figure E4 G4 C5 on the home upright (Freesound 794459, 794463, 794436, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A small triumph.",
+  "caption": { "text": "knock, rising piano", "type": "gameplay" },
+  "key": "C major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-firm.wav",
+      "gain_db": -2,
+      "env": { "attack": 0.0005, "hold": 0.09, "release": 0.06, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.07],
+      "gain_db": -5,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.08, "release": 0.38, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G4.wav",
+      "at": [0.135],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.08, "release": 0.33, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C5.wav",
+      "at": [0.2],
+      "gain_db": -1,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.28, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -26, "peak_db": -1, "limit_db": 0 },
+  "expect": { "pitch": "rising", "duration": [0.5, 0.6] }
+}

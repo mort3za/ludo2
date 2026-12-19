@@ -1,37 +1,55 @@
 import { ref } from "vue";
 
-/** Sound files served statically from apps/client/public/sounds. */
-const SOUND_SRC = {
-  diceRoll: "/sounds/dice-roll.ogg",
-  noMoves: "/sounds/no-moves.ogg",
-  tokenSelect: "/sounds/token-select.ogg",
-  tokenStep: "/sounds/token-step.ogg",
-  turnChange: "/sounds/turn-change.ogg",
-  myTurn: "/sounds/my-turn.ogg",
-  tokenCaptureWin: "/sounds/token-capture-win.ogg",
-  tokenCaptureSad: "/sounds/token-capture-sad.ogg",
-  gameStart: "/sounds/game-start.ogg",
-  win: "/sounds/win.ogg",
-  gameOver: "/sounds/game-over.ogg",
+/**
+ * Sound file names, the same in every pack. Files are served from
+ * apps/client/public/sounds/<pack>/<file>.ogg and rendered from
+ * sfx/packs/<pack>/patches/*.json; sfx/SOUND_STYLE.md says when each one
+ * plays and why.
+ */
+const SOUND_FILE = {
+  diceRoll: "dice-roll",
+  tokenSelect: "token-select",
+  tokenLand: "token-land",
+  myTurn: "my-turn",
+  tokenCaptureWin: "token-capture-win",
+  tokenCaptureSad: "token-capture-sad",
+  gameStart: "game-start",
+  win: "win",
+  gameOver: "game-over",
 } as const;
 
-export type SoundName = keyof typeof SOUND_SRC;
+export type SoundName = keyof typeof SOUND_FILE;
 
-/** Per-sound volume; jingles are mastered louder than the UI blips. */
-const VOLUME: Partial<Record<SoundName, number>> = {
-  diceRoll: 0.8,
-  tokenStep: 0.8,
-  tokenSelect: 0.7,
-  turnChange: 0.25,
-  myTurn: 0.35,
-  noMoves: 0.3,
-  tokenCaptureWin: 0.5,
-  tokenCaptureSad: 0.4,
-  gameStart: 0.45,
-  win: 0.55,
-  gameOver: 0.4,
-};
-const DEFAULT_VOLUME = 0.6;
+/** Sound packs the player can choose in Settings. The first one is the default. */
+export const SOUND_PACKS = ["cinematic", "warm-cozy", "playful", "garden"] as const;
+export type SoundPack = (typeof SOUND_PACKS)[number];
+
+const PACK_STORAGE_KEY = "ludo:sound-pack";
+
+function readPack(): SoundPack {
+  try {
+    const stored = localStorage.getItem(PACK_STORAGE_KEY);
+    if (SOUND_PACKS.includes(stored as SoundPack)) return stored as SoundPack;
+  } catch {
+    /* storage unavailable — use the default */
+  }
+  return SOUND_PACKS[0];
+}
+
+/** Shared pack choice — every play call reads it. */
+const pack = ref<SoundPack>(readPack());
+
+function soundSrc(name: SoundName): string {
+  return `/sounds/${pack.value}/${SOUND_FILE[name]}.ogg`;
+}
+
+/**
+ * Per-sound volume trim. The files are already mastered to the loudness
+ * ladder in sfx/SOUND_STYLE.md, so every sound plays at full volume. Add an
+ * entry only to trim one sound without rendering it again.
+ */
+const VOLUME: Partial<Record<SoundName, number>> = {};
+const DEFAULT_VOLUME = 1;
 
 const STORAGE_KEY = "ludo:sound-muted";
 
@@ -67,7 +85,7 @@ interface Pool {
 const pools = new Map<SoundName, Pool>();
 
 function createElement(name: SoundName): HTMLAudioElement {
-  const el = new Audio(SOUND_SRC[name]);
+  const el = new Audio(soundSrc(name));
   el.preload = "auto";
   el.volume = VOLUME[name] ?? DEFAULT_VOLUME;
   return el;
@@ -76,7 +94,7 @@ function createElement(name: SoundName): HTMLAudioElement {
 /**
  * An element to play `name` on. The pool grows only while hits genuinely
  * overlap, so most sounds never own more than one element; rapid repeats like
- * the per-cell step blip get up to `POOL_LIMIT` so they can still layer.
+ * back-to-back token moves get up to `POOL_LIMIT` so they can still layer.
  */
 function take(name: SoundName): HTMLAudioElement {
   let pool = pools.get(name);
@@ -110,6 +128,22 @@ export function playSound(name: SoundName): void {
   void el.play().catch(() => {});
 }
 
+/**
+ * Drop every pooled element (they point at the old pack's files). Detaching
+ * the source lets the browser free each element's media resources, so a pack
+ * switch never leaves extra live media elements behind.
+ */
+function releasePools(): void {
+  for (const pool of pools.values()) {
+    for (const el of pool.els) {
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+    }
+  }
+  pools.clear();
+}
+
 export function useSound() {
   function toggleMuted(): void {
     muted.value = !muted.value;
@@ -120,5 +154,19 @@ export function useSound() {
     }
   }
 
-  return { muted, toggleMuted, playSound };
+  /** Choose a sound pack, remember it, and play a short sample of it. */
+  function setPack(next: SoundPack): void {
+    if (next !== pack.value) {
+      pack.value = next;
+      releasePools();
+      try {
+        localStorage.setItem(PACK_STORAGE_KEY, next);
+      } catch {
+        /* ignore storage failures (private mode, etc.) */
+      }
+    }
+    playSound("myTurn");
+  }
+
+  return { muted, toggleMuted, playSound, pack, packs: SOUND_PACKS, setPack };
 }

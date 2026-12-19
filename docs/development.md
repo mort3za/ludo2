@@ -129,15 +129,27 @@ Rules the numbers protect: [ui.md → Performance](ui.md#performance).
 
 ## Sounds
 
-The 11 sound effects are synthesized by
-[scripts/sounds/generate.ts](../scripts/sounds/generate.ts) (seeded, so every
-run gives the same files). It needs `ffmpeg` and `ffprobe` with libopus on the
-`PATH`.
+The sound packs are rendered from the JSON patches in
+`sfx/packs/<pack>/patches/` with the
+[game-sfx skill](https://github.com/GhazaGG/Game-Sound-Effect-for-Claude)
+(`skills/game-sfx`). Sample layers read the trimmed CC0 recordings in
+`sfx/packs/<pack>/sources/`; a pack's `prepare.sh` (if it has one) rebuilds
+those cuts from the raw Freesound downloads. It needs Python 3.8+ and `ffmpeg`
+with libopus on the `PATH`. Set `SKILL` to the skill's `skills/game-sfx`
+folder and `PACK` to the pack name:
 
 ```bash
-bun scripts/sounds/generate.ts           # writes apps/client/public/sounds/*.ogg
-bun scripts/sounds/generate.ts --docs    # also a preview + spectrograms in $TMPDIR/ludo-sounds-preview
+python3 "$SKILL/scripts/sfx.py" "sfx/packs/$PACK/patches/*.json" -o /tmp/ludo-sfx --png
+for f in /tmp/ludo-sfx/*.wav; do
+  ffmpeg -y -i "$f" -c:a libopus -b:a 64k -ac 1 -ar 48000 -map_metadata -1 \
+    "apps/client/public/sounds/$PACK/$(basename "$f" .wav).ogg"
+done
+python3 "$SKILL/scripts/doctor.py" "apps/client/public/sounds/$PACK/"*.ogg   # level, clicks, peaks
 ```
+
+Finding new recordings uses `scripts/freesound.py` with a free
+`FREESOUND_API_KEY` (CC0 only). Read [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md)
+before you change a sound.
 
 ## CI
 

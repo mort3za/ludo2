@@ -1,0 +1,31 @@
+{
+  "name": "token-capture-sad",
+  "description": "Your token was sent home: a dull, soft knock of the knuckles low on the wooden table (Freesound 645927, Yoshicakes77, CC0), then two soft falling piano notes A4 to E4 on the home upright (Freesound 794432, 794459, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no reverb. A gentle 'oh no', not a sting.",
+  "caption": { "text": "soft knock, falling piano", "type": "gameplay" },
+  "key": "C major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-dull.wav",
+      "env": { "attack": 0.0005, "hold": 0.08, "release": 0.06, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-A4.wav",
+      "at": [0.07],
+      "gain_db": -5,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.17, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.24],
+      "gain_db": -4,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.24, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -27, "peak_db": -1, "limit_db": 0 },
+  "expect": { "pitch": "falling", "duration": [0.5, 0.6] }
+}

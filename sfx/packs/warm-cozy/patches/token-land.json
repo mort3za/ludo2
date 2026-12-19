@@ -1,0 +1,15 @@
+{
+  "name": "token-land",
+  "description": "A token arrives: a felt-based wooden chess piece set down on a wooden board, a soft low 'thock' (Freesound 801349, Alnotreally, CC0). Processing: trim, fades, level, and a high-pass at 70 Hz that only removes the room rumble of the recording. The quietest sound in the set; it plays on every move.",
+  "caption": { "text": "token set down", "type": "gameplay" },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piece-set.wav",
+      "length": 0.16,
+      "env": { "attack": 0.0005, "hold": 0.08, "release": 0.08, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -31, "peak_db": -1, "limit_db": 0, "highpass": 70 },
+  "expect": { "duration": [0.1, 0.2] }
+}

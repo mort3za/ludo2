@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Configurações",
+    "sound": "Som",
+    "soundPack": "Estilo de som",
+    "packs": {
+      "cinematic": {
+        "name": "Cinematográfico",
+        "hint": "Harpa e cordas, um dado pesado sobre madeira"
+      },
+      "warmCozy": {
+        "name": "Quente e aconchegante",
+        "hint": "Madeira suave e tons acústicos delicados"
+      },
+      "playful": {
+        "name": "Divertido",
+        "hint": "Pizzicato, sinos e um pouco de alegria"
+      },
+      "garden": {
+        "name": "Jardim",
+        "hint": "Pedras, gotas de água e canto de pássaros"
+      }
+    }
   }
 }

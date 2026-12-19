@@ -1,0 +1,42 @@
+{
+  "name": "token-select",
+  "description": "Playful group. A crisp little tick of a plastic game piece: the first bounce of a dropped piece (CC0, Freesound 646781), 55 ms. Micro feedback for my own tap. Harsh allowed: a 50 ms plastic tick lives in 2-5 kHz, and it plays only on my own tap.",
+  "caption": {
+    "text": "piece ticks",
+    "type": "ui"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/bounce-646781.wav",
+      "start": 0,
+      "length": 0.055,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.03,
+        "release": 0.025,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 400
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 6000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -29,
+    "peak_db": -4.5,
+    "highpass": 250
+  },
+  "expect": {
+    "duration": [0.03, 0.08],
+    "hits": [1, 1],
+    "allow": ["harsh"]
+  }
+}

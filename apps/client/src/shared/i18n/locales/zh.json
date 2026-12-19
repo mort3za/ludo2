@@ -203,5 +203,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "设置",
+    "sound": "声音",
+    "soundPack": "音效风格",
+    "packs": {
+      "cinematic": {
+        "name": "电影感",
+        "hint": "竖琴与弦乐，沉重的骰子落在木头上"
+      },
+      "warmCozy": {
+        "name": "温暖舒适",
+        "hint": "柔和的木质声与轻柔的原声乐器"
+      },
+      "playful": {
+        "name": "俏皮",
+        "hint": "拨弦、铃铛和一点欢快"
+      },
+      "garden": {
+        "name": "花园",
+        "hint": "石头、水滴和鸟鸣"
+      }
+    }
   }
 }

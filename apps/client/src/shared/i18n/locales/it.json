@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "sound": "Audio",
+    "soundPack": "Stile sonoro",
+    "packs": {
+      "cinematic": {
+        "name": "Cinematografico",
+        "hint": "Arpa e archi, un dado pesante sul legno"
+      },
+      "warmCozy": {
+        "name": "Caldo e accogliente",
+        "hint": "Legno morbido e toni acustici delicati"
+      },
+      "playful": {
+        "name": "Giocoso",
+        "hint": "Pizzicato, campanelli e un pizzico di allegria"
+      },
+      "garden": {
+        "name": "Giardino",
+        "hint": "Pietre, gocce d'acqua e canto di uccelli"
+      }
+    }
   }
 }

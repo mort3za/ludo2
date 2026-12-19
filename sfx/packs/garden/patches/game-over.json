@@ -1,0 +1,64 @@
+{
+  "name": "game-over",
+  "description": "Garden group. The game ended and you did not win: one soft low wind chime (Freesound 398496, CC0) over a breath of breeze in the leaves (Freesound 865353, CC0) that settles. A warm, kind ending.",
+  "caption": {
+    "text": "soft chime, breeze",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/chime_398496.wav",
+      "start": 0.034,
+      "length": 2.0,
+      "env": {
+        "attack": 0.002,
+        "hold": 0.7,
+        "release": 1.3,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 3500
+        }
+      ],
+      "gain_db": 0
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/breeze_865353.wav",
+      "start": 0.0,
+      "length": 2.0,
+      "env": {
+        "attack": 0.35,
+        "hold": 0.35,
+        "release": 1.3,
+        "curve": 1.5
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 2500
+        }
+      ],
+      "gain_db": -10
+    }
+  ],
+  "master": {
+    "lufs": -24,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [1.6, 2.1]
+  }
+}

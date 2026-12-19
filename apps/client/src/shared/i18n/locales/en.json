@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "sound": "Sound",
+    "soundPack": "Sound style",
+    "packs": {
+      "cinematic": {
+        "name": "Cinematic",
+        "hint": "Harp and strings, a heavy die on wood"
+      },
+      "warmCozy": {
+        "name": "Warm and cozy",
+        "hint": "Soft wood and gentle acoustic tones"
+      },
+      "playful": {
+        "name": "Playful",
+        "hint": "Pizzicato, bells and a little cheer"
+      },
+      "garden": {
+        "name": "Garden",
+        "hint": "Stones, water drops and birdsong"
+      }
+    }
   }
 }
