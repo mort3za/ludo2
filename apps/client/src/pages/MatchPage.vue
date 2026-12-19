@@ -159,11 +159,33 @@ const canRoll = computed(() => {
   return canSendAction.value;
 });
 
+/**
+ * The one die sits in the section of the seat whose turn it is: my sheet on my
+ * turn, else that player's plate. Only one die exists, so its throw and its
+ * sound play once.
+ */
+const diceSeat = computed(() =>
+  gameState.value && gameState.value.status !== "finished" ? gameState.value.activeSeat : null,
+);
+/** The die shows only this turn's roll: a die that just moved in starts blank-faced (default). */
+const diceValue = computed(() =>
+  gameState.value?.diceValue === null ? null : lastRolledValue.value,
+);
+
 /** Active seat's color, used to tint the dice "ready" glow. */
 const activeSeatColor = computed(() => {
   const seat = gameState.value?.seats.find((s) => s.index === gameState.value?.activeSeat);
   return seat ? playerColorHex(seat.color) : undefined;
 });
+
+/** The die on another player's plate: display only, hidden from assistive tech. */
+const watchedDice = computed(() => ({
+  value: diceValue.value,
+  rollNonce: rollNonce.value,
+  canRoll: false,
+  color: activeSeatColor.value,
+  interactive: false,
+}));
 
 /** My turn and I still play: the sheet border takes my color. */
 const isMyTurnToPlay = computed(() => {
@@ -431,7 +453,11 @@ onUnmounted(() => {
             :key="seat.index"
             v-bind="plateProps(seat)"
             :variant="plateVariant"
-          />
+          >
+            <template v-if="seat.index === diceSeat" #dice>
+              <BoardDice v-bind="watchedDice" />
+            </template>
+          </SeatPlate>
         </section>
         <section class="rail rail--end">
           <SeatPlate
@@ -439,7 +465,11 @@ onUnmounted(() => {
             :key="seat.index"
             v-bind="plateProps(seat)"
             :variant="plateVariant"
-          />
+          >
+            <template v-if="seat.index === diceSeat" #dice>
+              <BoardDice v-bind="watchedDice" />
+            </template>
+          </SeatPlate>
         </section>
       </div>
 
@@ -457,17 +487,7 @@ onUnmounted(() => {
             :hidden-stack-badge-cell-id="hiddenStackBadgeCellId"
             :seats="gameState.seats"
             @move="onMove"
-          >
-            <template v-if="isSpectator" #center>
-              <BoardDice
-                :value="lastRolledValue"
-                :roll-nonce="rollNonce"
-                :can-roll="false"
-                :color="activeSeatColor"
-                :interactive="false"
-              />
-            </template>
-          </BoardView>
+          />
         </div>
       </div>
 
@@ -485,9 +505,11 @@ onUnmounted(() => {
           />
           <div class="sheet-row">
             <SeatPlate v-bind="plateProps(mySeatData)" variant="self" you />
+            <!-- The slot keeps its size when the die is elsewhere, so the board does not jump. -->
             <div class="sheet-dice">
               <BoardDice
-                :value="lastRolledValue"
+                v-if="diceSeat === mySeat"
+                :value="diceValue"
                 :roll-nonce="rollNonce"
                 :can-roll="canRoll"
                 :color="activeSeatColor"

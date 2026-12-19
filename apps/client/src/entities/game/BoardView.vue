@@ -36,18 +36,12 @@ const reducedMotion =
   !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const scene = computed(() => computeBoardScene({ ...props, reducedMotion }));
-const unitPercent = computed(() => 100 / (2 * scene.value.half));
 </script>
 
 <template>
-  <div
-    class="board"
-    :class="scene.panel === 'square' ? 'board--square' : 'board--circle'"
-    :style="{ '--unit': `${unitPercent}%` }"
-  >
+  <div class="board" :class="scene.panel === 'square' ? 'board--square' : 'board--circle'">
     <BoardCanvas :scene="scene" />
     <BoardTokenButtons :scene="scene" @move="emit('move', $event)" />
-    <div v-if="$slots.center" class="board-center"><slot name="center" /></div>
   </div>
 </template>
 
@@ -67,16 +61,5 @@ const unitPercent = computed(() => 100 / (2 * scene.value.half));
 .board--circle {
   border-radius: 50%;
   box-shadow: var(--shadow-glass-lg);
-}
-
-/* Center disc content (the spectators' die): 1.3 units wide. */
-.board-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--unit) * 1.3);
-  height: calc(var(--unit) * 1.3);
-  translate: -50% -50%;
-  z-index: 5;
 }
 </style>

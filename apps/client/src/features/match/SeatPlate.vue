@@ -40,7 +40,12 @@ const size = computed(() =>
 <template>
   <div
     class="plate"
-    :class="[`plate--${variant ?? 'row'}`, active && 'plate--active', vacant && 'plate--vacant']"
+    :class="[
+      `plate--${variant ?? 'row'}`,
+      active && 'plate--active',
+      vacant && 'plate--vacant',
+      $slots.dice && 'plate--has-dice',
+    ]"
     :style="{ '--c': color }"
   >
     <TurnTimer :deadline="active ? deadline : undefined" :color="color">
@@ -88,6 +93,9 @@ const size = computed(() =>
         </span>
       </div>
     </div>
+
+    <!-- The die, while it is this seat's turn. -->
+    <div v-if="$slots.dice" class="plate-dice"><slot name="dice" /></div>
   </div>
 </template>
 
@@ -133,6 +141,41 @@ const size = computed(() =>
   background: var(--color-glass-strong);
   outline: 1.5px solid var(--c);
   outline-offset: -1.5px;
+}
+
+.plate-dice {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.plate--dense .plate-dice {
+  width: 28px;
+  height: 28px;
+}
+.plate--rail .plate-dice {
+  width: 40px;
+  height: 40px;
+}
+/* The phone strip has little room: while this player has the die, the pips give
+   way and the name shows whole or not at all (the status line names the player). */
+.plate--has-dice:is(.plate--row, .plate--dense) .plate-home {
+  display: none;
+}
+.plate--has-dice:is(.plate--row, .plate--dense) .plate-name {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0;
+  line-height: 1.4;
+  height: 1.4em;
+  overflow: hidden;
+}
+/* An empty first item: a name too long for the line wraps after it, onto the clipped line. */
+.plate--has-dice:is(.plate--row, .plate--dense) .plate-name::before {
+  content: "";
+  height: 100%;
+}
+.plate--has-dice:is(.plate--row, .plate--dense) .plate-name .truncate {
+  flex: none;
 }
 
 .plate--vacant {

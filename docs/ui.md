@@ -117,8 +117,8 @@ inside the primitive.
 scroll:
 
 - **Phone (portrait):** top bar (leave, sound, theme) → opponents strip → board
-  → bottom sheet. The sheet holds the status text, my plate and my dice (76 px,
-  in thumb reach). The status text is only the title (there is no hint line), so
+  → bottom sheet. The sheet holds the status text, my plate and, on my turn,
+  my die (76 px, in thumb reach). The status text is only the title (there is no hint line), so
   the sheet height and the board do not change between turns unless a long
   title wraps in some languages. On my turn the sheet gets a 2 px
   border in my seat color (an overlay that fades in). With more than 3
@@ -127,8 +127,15 @@ scroll:
   as large as the height allows; opponents sit in rails on both sides in turn
   order; the sheet sits at the bottom of the end rail. On short landscape
   screens (`max-height: 560px`) all opponents go in the start rail. The sheet
-  is a size container: narrower than 280 px (a thin rail), the dice moves
+  is a size container: narrower than 280 px (a thin rail), the die moves
   under my plate so it never covers my name.
+- **One die, in the section of the seat whose turn it is:** my sheet on my
+  turn, else that player's plate (36 px, 28 px dense, 40 px in a rail). The
+  sheet keeps the die's space when the die is elsewhere, so the board does not
+  move between turns. On the phone strip the plate with the die hides its pips
+  and shows the name only if it fits whole; the status line names the player. A die that moves in shows
+  the default face until that player rolls. Only one die exists, so its throw
+  and sound play once.
 - **Seat plate** ([SeatPlate.vue](../apps/client/src/features/match/SeatPlate.vue)):
   avatar in the seat color (robot icon for bots), name, connection dot, "Away"
   pill, tokens home as 4 pips (the `n/4` count is for screen readers only),
@@ -136,8 +143,8 @@ scroll:
 - **Turn timer** ([TurnTimer.vue](../apps/client/src/features/match/TurnTimer.vue)):
   a ring around the active avatar plus a seconds chip. Off in development (see
   [development.md](development.md#development-vs-production)).
-- **Spectators** have no plate in the sheet; their dice sits in the board
-  center.
+- **Spectators** have no plate in the sheet; they see the die on the active
+  player's plate.
 - Grid columns follow the writing direction, so the rails and the sheet flip in
   RTL. The board does not.
 - **No double-tap zoom:** `html` has `touch-action: manipulation`
@@ -161,7 +168,6 @@ only composes the parts. The engine lives in
 2. **Invisible buttons** ([BoardTokenButtons.vue](../apps/client/src/entities/game/BoardTokenButtons.vue))
    over the legal tokens only. They take the tap and the keyboard focus and
    carry the screen-reader label. The canvas is `aria-hidden`.
-3. **The `#center` slot** (the spectators' die) above both.
 
 The engine files, each with one job: `scene.ts` (game data to board-unit
 scene, pure), `motion.ts` (glide and tween timeline, pure), `theme.ts` (reads
