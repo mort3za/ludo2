@@ -1,30 +1,126 @@
 Game sound effects
 ==================
 
-All files in this folder are original sounds, synthesized from scratch in code
-by scripts/sounds/generate.ts (no samples, no third-party audio). They are
-project-owned and released as CC0 (public domain).
+Four sound packs, all made from real recordings released under Creative
+Commons Zero (CC0, public domain) on Freesound (https://freesound.org).
+No attribution is required; the uploaders are listed below with thanks.
 
-Style ("Grove"): porcelain and wood ticks, marimba, kalimba and a faint wind
-chime, all in D major pentatonic, with one shared small-room reverb.
+Layout: <pack>/<sound>.ogg (Ogg Opus, mono, 48 kHz). Sources, patches and
+render commands: sfx/packs/<pack>/ and docs/development.md ("Sounds").
 
-  dice-roll.ogg          wooden die rattling in a cup, then settling on the board
-  token-step.ogg         light wooden tick on porcelain (plays once per cell)
-  token-select.ogg       porcelain "tock" with a small D6 ping
-  turn-change.ogg        one soft low marimba note (A3)
-  my-turn.ogg            two rising kalimba notes (A4 -> D5)
-  no-moves.ogg           muted marimba, falling E4 -> B3
-  token-capture-win.ogg  quick rising marimba D5 F#5 A5 D6
-  token-capture-sad.ogg  hollow wood bonk, then a soft fall A4 F#4 E4
-  game-start.ogg         kalimba arpeggio with a faint chime shimmer
-  win.ogg                short marimba + kalimba phrase that lands on D6, chimes
-  game-over.ogg          gentle descent A4 F#4 E4 D4
+--- cinematic ---
 
-Format: Ogg Opus, mono, 48 kHz, 48 kbps.
+# Cinematic group: sources
 
-To regenerate (needs ffmpeg with libopus):
+All recordings are Creative Commons 0 (public domain), from Freesound. CC0 needs
+no attribution; this list keeps each file traceable. `prepare.sh` rebuilds
+`sources/` from the raw downloads (trim, mono, fades, pitch shift noted below).
 
-  bun scripts/sounds/generate.ts           # rewrites the .ogg files here
-  bun scripts/sounds/generate.ts --docs    # also preview + spectrograms in docs/my/redesign/sounds/
+- die-throw.wav (dice-roll) ← 572660, "Dice1.wav", PatriGrief, https://freesound.org/people/PatriGrief/sounds/572660/, CC0
+- piece-place.wav (token-select) ← 546119, "Piece Placement.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546119/, CC0
+- piece-set.wav (token-land) ← 546120, "Piece Capture.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546120/, CC0
+- pieces-scatter.wav (game-start) ← 546121, "Board Start.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546121/, CC0
+- knock-low.wav (token-capture-win) ← 742356, "SingleKnock_Wood", NoisyRedFox, https://freesound.org/people/NoisyRedFox/sounds/742356/, CC0
+- knock-soft.wav (token-capture-sad) ← 63535, "knock1.wav", florian_reinke, https://freesound.org/people/florian_reinke/sounds/63535/, CC0
+- harp-A4.wav (token-capture-win, game-start, game-over; C5 shifted -2.92 st) ← 373563, "Harp - C5 (KSHarp_C5_mf.wav)", sgossner, https://freesound.org/people/sgossner/sounds/373563/, CC0
+- harp-D5.wav (my-turn, token-capture-win, game-start; E5 shifted -1.88 st) ← 373568, "Harp - E5 (KSHarp_E5_mf.wav)", sgossner, https://freesound.org/people/sgossner/sounds/373568/, CC0
+- harp-D4.wav (game-start, win, game-over; +13 cents) ← 373565, "Harp - D4 (KSHarp_D4_mf.wav)", sgossner, https://freesound.org/people/sgossner/sounds/373565/, CC0
+- harp-F#4.wav (game-start; F4 shifted +0.99 st) ← 373570, "Harp - E#4 (KSHarp_F4_mf.wav)", sgossner, https://freesound.org/people/sgossner/sounds/373570/, CC0
+- harp-gliss-D.wav (win; C major gliss shifted +1.95 st to D major) ← 610703, "Good answer harp glissando.wav", oggraphics, https://freesound.org/people/oggraphics/sounds/610703/, CC0
+- cello-D3.wav (game-start, win, game-over; -5 cents) ← 372819, "Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav)", sgossner, https://freesound.org/people/sgossner/sounds/372819/, CC0
+- cello-A3.wav (game-over; +8 cents) ← 372814, "Cello Section - vibrato sustain - A3 (susvib_A2_v1_1.wav)", sgossner, https://freesound.org/people/sgossner/sounds/372814/, CC0
+- violins-A4.wav (win) ← 374578, "Violin Section - vibrato sustain - A4 (VlnEns_susVib_A3_v1.wav)", sgossner, https://freesound.org/people/sgossner/sounds/374578/, CC0
+- violins-F#4.wav (win, game-over) ← 374585, "Violin Section - vibrato sustain - F4 (VlnEns_susVib_F#3_v1.wav)", sgossner, https://freesound.org/people/sgossner/sounds/374585/, CC0
+- pizz-A3.wav, pizz-F#3.wav (token-capture-sad; F#3 = A3 shifted -2.92 st) ← 372723, "Cello Section - tight pizzicato - A3 (pizzT_A2_v2_RR1.wav)", sgossner, https://freesound.org/people/sgossner/sounds/372723/, CC0
 
-Keep the file names: apps/client/src/shared/lib/use-sound.ts loads them by name.
+The sgossner files are one-shots from Versilian Studios Chamber Orchestra 2:
+Community Edition (real players; several Freesound titles name the wrong note,
+so every note was measured before tuning).
+
+--- warm-cozy ---
+
+# warm-cozy: sources (v2)
+
+All recordings are Creative Commons 0 (public domain), from Freesound, downloaded
+as HQ previews. CC0 needs no attribution; this list keeps each file traceable.
+`prepare.sh` rebuilds `sources/` from the raw downloads: mono, 44.1 kHz, -6 dB
+plain gain, trim to the onset, short fades. No pitch change, no EQ, no reverb.
+
+- piano-C3.wav (game-start, win, game-over) ← 794429, "Upright Piano Remeau 8 C3", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794429/, CC0
+- piano-C4.wav (game-start, win, game-over) ← 794435, "Upright Piano Remeau up close XY - C4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794435/, CC0
+- piano-E4.wav (token-capture-win, token-capture-sad, game-start, win, game-over) ← 794459, "Upright Piano Remeau up close XY - E4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794459/, CC0
+- piano-G4.wav (my-turn, token-capture-win, game-start, win, game-over) ← 794463, "Upright Piano Remeau up close XY - G4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794463/, CC0
+- piano-A4.wav (token-capture-sad, game-over) ← 794432, "Upright Piano Remeau up close XY - A4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794432/, CC0
+- piano-C5.wav (my-turn, token-capture-win, game-start, win) ← 794436, "Upright Piano Remeau up close XY - C5", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794436/, CC0
+- piano-E5.wav (win) ← 794373, "Upright Piano Remeau 15 E5", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794373/, CC0
+- die-roll.wav (dice-roll) ← 869924, "Dice 8", CAT-FOX_ALEX, https://freesound.org/people/CAT-FOX_ALEX/sounds/869924/, CC0
+- knock-light.wav (token-select), knock-firm.wav (token-capture-win), knock-dull.wav (token-capture-sad), knock-double.wav (game-start) ← 645927, "knocking.wav", Yoshicakes77, https://freesound.org/people/Yoshicakes77/sounds/645927/, CC0
+- piece-set.wav (token-land) ← 801349, "Chess piece setting 1", Alnotreally, https://freesound.org/people/Alnotreally/sounds/801349/, CC0
+
+The piano notes are one Remeau upright in a living room (Thuir, France), one
+night, one pair of XY mics: "up close" = above the keys, the others = player
+position. The whole piano is 3-13 cents flat of A440, so the notes are in tune
+with each other as recorded. Some Freesound titles name the wrong note
+("C#4" is C#5, "C2" is C3, "E3" is E4); every used note was measured.
+
+--- playful ---
+
+# Playful group: sources
+
+All recordings are from Freesound, license CC0 1.0 (public domain,
+https://creativecommons.org/publicdomain/zero/1.0/). Files in `sources/` are
+trimmed mono 44.1 kHz WAV copies of the Freesound HQ previews. Only
+`pizz-d5-from-e5-374507.wav` is processed more: pitched down 2 semitones
+(E5 to D5) by resampling.
+
+| File | Used in | Freesound id | Title | Author | URL | License |
+| --- | --- | --- | --- | --- | --- | --- |
+| dice-629982.wav | dice-roll | 629982 | Dice Rolling on Table | Flem0527 | https://freesound.org/people/Flem0527/sounds/629982/ | CC0 |
+| bounce-646781.wav | token-select | 646781 | chess-piece-bounce.ogg | pbimal | https://freesound.org/people/pbimal/sounds/646781/ | CC0 |
+| click-351518.wav | token-land | 351518 | chess_move_on_alabaster.wav | mh2o | https://freesound.org/people/mh2o/sounds/351518/ | CC0 |
+| handbell-d6-448501.wav | my-turn, win, game-over | 448501 | handbell_d.flac | Faranta | https://freesound.org/people/Faranta/sounds/448501/ | CC0 |
+| handbell-a6-448499.wav | token-capture-win, win | 448499 | handbell_a.flac | Faranta | https://freesound.org/people/Faranta/sounds/448499/ | CC0 |
+| pop-202230.wav | token-capture-win | 202230 | Pop sound | deraj | https://freesound.org/people/deraj/sounds/202230/ | CC0 |
+| slide-whistle-882281.wav | token-capture-sad | 882281 | Slide Whistle Down | Qvantor | https://freesound.org/people/Qvantor/sounds/882281/ | CC0 |
+| board-start-546121.wav | game-start | 546121 | Board Start.mp3 | el_boss | https://freesound.org/people/el_boss/sounds/546121/ | CC0 |
+| pizz-d4-374505.wav | win, game-over | 374505 | Violin Section - pizzicato - D4 (VlnEns_Pizz_D3_v2_rr1.wav) | sgossner | https://freesound.org/people/sgossner/sounds/374505/ | CC0 |
+| pizz-fs4-374508.wav | win, game-over | 374508 | Violin Section - pizzicato - F4 (VlnEns_Pizz_F#3_v2_rr1.wav), sounds F#4 | sgossner | https://freesound.org/people/sgossner/sounds/374508/ | CC0 |
+| pizz-a4-374501.wav | game-start, win, game-over | 374501 | Violin Section - pizzicato - A4 (VlnEns_Pizz_A3_v2_rr1.wav) | sgossner | https://freesound.org/people/sgossner/sounds/374501/ | CC0 |
+| pizz-d5-from-e5-374507.wav | game-start, win | 374507 | Violin Section - pizzicato - E5 (VlnEns_Pizz_E4_v2_rr1.wav), pitched -2 st | sgossner | https://freesound.org/people/sgossner/sounds/374507/ | CC0 |
+| cheer-752709.wav | win | 752709 | Voice_Crowd_Small_Expression_Applause_Cheer_Stereo | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/752709/ | CC0 |
+
+Per sound:
+
+- dice-roll ← 629982, "Dice Rolling on Table", Flem0527, https://freesound.org/people/Flem0527/sounds/629982/, CC0
+- token-select ← 646781, "chess-piece-bounce.ogg", pbimal, https://freesound.org/people/pbimal/sounds/646781/, CC0
+- token-land ← 351518, "chess_move_on_alabaster.wav", mh2o, https://freesound.org/people/mh2o/sounds/351518/, CC0
+- my-turn ← 448501, "handbell_d.flac", Faranta, https://freesound.org/people/Faranta/sounds/448501/, CC0
+- token-capture-win ← 202230, "Pop sound", deraj, https://freesound.org/people/deraj/sounds/202230/, CC0 + 448499, "handbell_a.flac", Faranta, https://freesound.org/people/Faranta/sounds/448499/, CC0
+- token-capture-sad ← 882281, "Slide Whistle Down", Qvantor, https://freesound.org/people/Qvantor/sounds/882281/, CC0
+- game-start ← 546121, "Board Start.mp3", el_boss, https://freesound.org/people/el_boss/sounds/546121/, CC0 + 374501, 374507 (sgossner, CC0)
+- win ← 374505, 374508, 374501, 374507 (sgossner, CC0) + 448501, 448499 (Faranta, CC0) + 752709, "Voice_Crowd_Small_Expression_Applause_Cheer_Stereo", Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/752709/, CC0
+- game-over ← 374501, 374508, 374505 (sgossner, CC0) + 448501 (Faranta, CC0)
+
+--- garden ---
+
+# Garden group: sources
+
+All recordings are Freesound, Creative Commons 0 (public domain). Each file in
+`sources/` is a mono 44.1 kHz cut of the Freesound HQ preview
+(`ffmpeg -i <preview> -ss <cut start> -t <cut length> -ac 1 -ar 44100 -c:a pcm_s24le`).
+No synth layers. The patches crop further with `start` / `length`.
+
+- dice-roll ← `dice-roll_558204.wav` (cut 0.26 s +0.80 s): Freesound 558204, "GAMEMisc_Dice Roll On Wood_Jaku5.wav" by jakubp.jp, https://freesound.org/people/jakubp.jp/sounds/558204/, CC0
+- token-land ← `gostone-a_588317.wav` (cut 6.15 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0
+- game-start ← `gostone-b_588317.wav` (cut 0.09 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0
+- game-start, token-capture-sad ← `gostone-c_588317.wav` (cut 2.71 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0
+- token-select, game-start ← `gostone-d_588317.wav` (cut 1.36 s +0.45 s): Freesound 588317, "GoStoneSounds.ogg" by billhails2, https://freesound.org/people/billhails2/sounds/588317/, CC0
+- token-capture-win ← `pebble-clack_734669.wav` (cut 5.44 s +0.40 s): Freesound 734669, "Stone - Throwing pebbles" by Vrymaa, https://freesound.org/people/Vrymaa/sounds/734669/, CC0
+- token-capture-win ← `water-drop_166322.wav` (cut 0.22 s +0.55 s): Freesound 166322, "Water_drop_8.wav" by deleted_user_2104797, https://freesound.org/people/deleted_user_2104797/sounds/166322/, CC0
+- token-capture-sad ← `plop_530359.wav` (cut 0 s +0.33 s): Freesound 530359, "Water.wav" by danielpodlovics, https://freesound.org/people/danielpodlovics/sounds/530359/, CC0
+- my-turn ← `blackbird-note_189536.wav` (cut 0.69 s +0.45 s): Freesound 189536, "Turdus_merula_21.wav" by tinga, https://freesound.org/people/tinga/sounds/189536/, CC0
+- win ← `blackbird-song_189532.wav` (cut 0 s +1.74 s): Freesound 189532, "Turdus_merula_29.wav" by tinga, https://freesound.org/people/tinga/sounds/189532/, CC0
+- win ← `bamboo-chimes_587294.wav` (cut 1.96 s +1.55 s): Freesound 587294, "bamboo wind chimes.wav" by laffik, https://freesound.org/people/laffik/sounds/587294/, CC0
+- game-start ← `bamboo-knock_66220.wav` (cut 0 s +0.31 s): Freesound 66220, "bamboo1.wav" by PercussionFiend, https://freesound.org/people/PercussionFiend/sounds/66220/, CC0
+- game-over ← `chime_398496.wav` (cut 0 s +2.55 s): Freesound 398496, "wind chimes - single 04.wav" by Anthousai, https://freesound.org/people/Anthousai/sounds/398496/, CC0
+- game-over ← `breeze_865353.wav` (cut 3.0 s +2.5 s): Freesound 865353, "26.07.17- Wind in Tree Leaves" by Valerie-Vivegnis, https://freesound.org/people/Valerie-Vivegnis/sounds/865353/, CC0

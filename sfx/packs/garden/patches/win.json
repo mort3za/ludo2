@@ -1,0 +1,66 @@
+{
+  "name": "win",
+  "description": "Garden group. You won: bamboo wind chimes knock in the breeze (Freesound 587294, CC0) and a blackbird sings its fluted phrase over them (Freesound 189532, CC0, field recording). Real joy, about 1.9 s.",
+  "caption": {
+    "text": "bamboo chimes, blackbird song",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/bamboo-chimes_587294.wav",
+      "start": 0.018,
+      "length": 1.5,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.9,
+        "release": 0.6,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ],
+      "gain_db": -2
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/blackbird-song_189532.wav",
+      "start": 0.0,
+      "length": 1.72,
+      "env": {
+        "attack": 0.004,
+        "hold": 1.55,
+        "release": 0.17,
+        "curve": 1.5
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 900
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 8000
+        }
+      ],
+      "gain_db": 0,
+      "at": [0.12]
+    }
+  ],
+  "master": {
+    "lufs": -18,
+    "peak_db": -1.5,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [1.6, 2.1],
+    "allow": ["harsh"]
+  }
+}

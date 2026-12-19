@@ -1,0 +1,113 @@
+{
+  "name": "game-start",
+  "description": "Garden group. The match begins: three stones set on the board one after another (Go stones, Freesound 588317, CC0), then one hollow bamboo wind-chime knock (Freesound 66220, CC0).",
+  "caption": {
+    "text": "stones set, bamboo knock",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-b_588317.wav",
+      "start": 0.0426,
+      "length": 0.28,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.22,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": 0
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-c_588317.wav",
+      "start": 0.0433,
+      "length": 0.28,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.22,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": -2,
+      "at": [0.19]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-d_588317.wav",
+      "start": 0.0533,
+      "length": 0.28,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.06,
+        "release": 0.22,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": -4,
+      "at": [0.36]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/bamboo-knock_66220.wav",
+      "start": 0.0,
+      "length": 0.3,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.22,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 200
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 6000
+        }
+      ],
+      "gain_db": -5,
+      "at": [0.6]
+    }
+  ],
+  "master": {
+    "lufs": -25,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.7, 1.1]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "token-capture-win",
+  "description": "Garden group. You sent a token home: one pebble clacks on stone (Freesound 734669, CC0), then a bright water drop rising (Freesound 166322, CC0). A small triumph.",
+  "caption": {
+    "text": "pebble clack, water drop",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/pebble-clack_734669.wav",
+      "start": 0.0347,
+      "length": 0.1,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.03,
+        "release": 0.07,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 200
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 7000
+        }
+      ],
+      "gain_db": 0
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/water-drop_166322.wav",
+      "start": 0.0302,
+      "length": 0.42,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.25,
+        "release": 0.17,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 250
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 6000
+        }
+      ],
+      "gain_db": 17,
+      "at": [0.07]
+    }
+  ],
+  "master": {
+    "lufs": -26,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.18, 0.45]
+  }
+}

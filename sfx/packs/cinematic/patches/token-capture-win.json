@@ -1,0 +1,73 @@
+{
+  "name": "token-capture-win",
+  "description": "You sent a token home: a confident low knock on wood (Freesound 742356, NoisyRedFox, CC0), then a short real harp rise A4 to D5 (VSCO 2 CE harp, Freesound 373563 and 373568, sgossner, CC0). A small triumph, short and pleased.",
+  "caption": {
+    "text": "knock, rising harp",
+    "type": "gameplay"
+  },
+  "key": "D major pentatonic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-low.wav",
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 60
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ],
+      "gain_db": -6
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-A4.wav",
+      "at": [0.07],
+      "gain_db": -5,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.3,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-D5.wav",
+      "at": [0.15],
+      "gain_db": -3,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.1,
+        "release": 0.32,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -26,
+    "peak_db": -1,
+    "highpass": 50
+  },
+  "expect": {
+    "pitch": "rising",
+    "duration": [0.45, 0.6]
+  }
+}

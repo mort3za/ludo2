@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sound": "Ton",
+    "soundPack": "Klangstil",
+    "packs": {
+      "cinematic": {
+        "name": "Filmisch",
+        "hint": "Harfe und Streicher, ein schwerer Würfel auf Holz"
+      },
+      "warmCozy": {
+        "name": "Warm und gemütlich",
+        "hint": "Weiches Holz und sanfte akustische Töne"
+      },
+      "playful": {
+        "name": "Verspielt",
+        "hint": "Pizzicato, Glöckchen und ein wenig Frohsinn"
+      },
+      "garden": {
+        "name": "Garten",
+        "hint": "Steine, Wassertropfen und Vogelgesang"
+      }
+    }
   }
 }

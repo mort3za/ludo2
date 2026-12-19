@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "sound": "Son",
+    "soundPack": "Style sonore",
+    "packs": {
+      "cinematic": {
+        "name": "Cinématique",
+        "hint": "Harpe et cordes, un dé lourd sur du bois"
+      },
+      "warmCozy": {
+        "name": "Chaleureux et douillet",
+        "hint": "Bois doux et tons acoustiques tendres"
+      },
+      "playful": {
+        "name": "Enjoué",
+        "hint": "Pizzicato, clochettes et un peu de gaieté"
+      },
+      "garden": {
+        "name": "Jardin",
+        "hint": "Pierres, gouttes d'eau et chants d'oiseaux"
+      }
+    }
   }
 }

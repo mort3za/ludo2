@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "sound": "Geluid",
+    "soundPack": "Geluidsstijl",
+    "packs": {
+      "cinematic": {
+        "name": "Filmisch",
+        "hint": "Harp en strijkers, een zware dobbelsteen op hout"
+      },
+      "warmCozy": {
+        "name": "Warm en gezellig",
+        "hint": "Zacht hout en milde akoestische tonen"
+      },
+      "playful": {
+        "name": "Speels",
+        "hint": "Pizzicato, belletjes en een vleugje vrolijkheid"
+      },
+      "garden": {
+        "name": "Tuin",
+        "hint": "Stenen, waterdruppels en vogelzang"
+      }
+    }
   }
 }

@@ -1,0 +1,73 @@
+{
+  "name": "token-capture-sad",
+  "description": "Your token was sent home: a muted knock of a fist on a wooden table (Freesound 63535, florian_reinke, CC0) and two soft cello-section pizzicato notes falling A3 to F#3 (VSCO 2 CE, Freesound 372723, sgossner, CC0). A gentle 'oh no', not a sting.",
+  "caption": {
+    "text": "soft knock, falling cello",
+    "type": "gameplay"
+  },
+  "key": "D major pentatonic",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/knock-soft.wav",
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 60
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 1500
+        }
+      ],
+      "gain_db": 3
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-A3.wav",
+      "at": [0.06],
+      "gain_db": -4,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.08,
+        "release": 0.15,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "lowpass",
+          "cutoff": 3000
+        }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-F#3.wav",
+      "at": [0.2],
+      "gain_db": -4,
+      "lead": true,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.1,
+        "release": 0.28,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "lowpass",
+          "cutoff": 3000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -27,
+    "peak_db": -1,
+    "highpass": 50
+  },
+  "expect": {
+    "pitch": "falling",
+    "duration": [0.45, 0.6]
+  }
+}

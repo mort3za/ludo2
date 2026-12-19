@@ -18,7 +18,7 @@ import SeatPlate from "@/features/match/SeatPlate.vue";
 import ReconnectBanner from "@/features/match/ReconnectBanner.vue";
 import SpectatorBadge from "@/features/match/SpectatorBadge.vue";
 import CaptureToast from "@/features/match/CaptureToast.vue";
-import { SoundToggle, ThemeSelect } from "@/shared/ui";
+import { SettingsButton, SoundToggle, ThemeSelect } from "@/shared/ui";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 const props = defineProps<{ roomId: string }>();
@@ -41,15 +41,6 @@ const {
   (msg) => {
     if (msg.type === "rolled") {
       playSound("diceRoll");
-      // The roller has nothing to do with this dice — cue it once the dice
-      // has settled so it reads as a follow-up to the roll, not a clash.
-      if (activeSeatHasNoMoves(msg.value)) {
-        if (noMovesTimer !== null) clearTimeout(noMovesTimer);
-        noMovesTimer = setTimeout(() => {
-          noMovesTimer = null;
-          playSound("noMoves");
-        }, TIMINGS.diceReveal);
-      }
     }
 
     // A reconnect/resync mid-move gets no "turn", only the state's deadline.
@@ -57,11 +48,15 @@ const {
       deadline.value = msg.deadline;
     }
 
+    if (msg.type === "state") turnSeat = msg.state.activeSeat;
+
     if (msg.type === "turn") {
       deadline.value = msg.deadline;
-      // A distinct soft cue when it becomes our turn, so it's recognizable
-      // without watching the board; everyone else hears the generic change.
-      playSound(msg.seat === mySeat.value ? "myTurn" : "turnChange");
+      // Cue only when the turn comes to us from another seat. A bonus turn
+      // (we are already playing) and the turn replayed after a reconnect stay
+      // silent, and other players' turns make no sound at all.
+      if (msg.seat === mySeat.value && msg.seat !== turnSeat) playSound("myTurn");
+      turnSeat = msg.seat;
     }
 
     // Fresh game (every token still in its yard) — announce the start.
@@ -85,6 +80,9 @@ const {
         // The attacker is the active player; they hear a victory cue, while
         // the captured player and everyone else hear the sad one.
         const isAttacker = mySeat.value !== null && mySeat.value === gameState.value.activeSeat;
+        // The capture cue starts with its own knock: drop the set-down knock.
+        if (landTimer !== null) clearTimeout(landTimer);
+        landTimer = null;
         playSound(isAttacker ? "tokenCaptureWin" : "tokenCaptureSad");
       }
     }
@@ -97,7 +95,15 @@ const {
       }
     }
   },
-  () => playSound("tokenStep"),
+  // One knock per move, not per square: each hop pushes the cue back, so it
+  // plays one hop after the last, when the token's glide reaches its cell.
+  () => {
+    if (landTimer !== null) clearTimeout(landTimer);
+    landTimer = setTimeout(() => {
+      landTimer = null;
+      playSound("tokenLand");
+    }, TIMINGS.tokenStep);
+  },
 );
 
 /**
@@ -122,29 +128,10 @@ const hiddenStackBadgeCellId = computed<string | undefined>(() => {
 const deadline = ref<number>(0);
 const pendingAction = ref(false);
 let ws: WsConnection | null = null;
-let noMovesTimer: ReturnType<typeof setTimeout> | null = null;
-
-/**
- * Whether the seat that just rolled has zero legal moves for `diceValue`. The
- * server auto-passes such turns, so this is the cue to play the "no moves"
- * sound for whoever is watching, regardless of which seat rolled.
- */
-function activeSeatHasNoMoves(diceValue: number): boolean {
-  const state = gameState.value;
-  if (!state) return false;
-  const activeColor = state.seats.find((s) => s.index === state.activeSeat)?.color;
-  const seatTokens = state.tokens.filter((t) => t.color === activeColor);
-  const moves = legalMoves(
-    seatTokens,
-    diceValue,
-    state.activeSeat,
-    state.seats.length,
-    state.tokens,
-    state.options.wallEnabled,
-    state.options.startGuardEnabled,
-  );
-  return moves.length === 0;
-}
+/** Pending set-down knock for the move in progress (see the onStep callback). */
+let landTimer: ReturnType<typeof setTimeout> | null = null;
+/** Seat of the last turn we saw, so a bonus turn does not cue "myTurn" again. */
+let turnSeat: number | null = null;
 
 const canSendAction = computed(() => !pendingAction.value && !isActionLocked.value);
 
@@ -373,7 +360,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (resyncTimer !== null) clearTimeout(resyncTimer);
-  if (noMovesTimer !== null) clearTimeout(noMovesTimer);
+  if (landTimer !== null) clearTimeout(landTimer);
   ws?.close();
 });
 </script>
@@ -416,6 +403,7 @@ onUnmounted(() => {
       <div class="flex items-center gap-2">
         <SoundToggle />
         <ThemeSelect />
+        <SettingsButton />
       </div>
     </header>
 

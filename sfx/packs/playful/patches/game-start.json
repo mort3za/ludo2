@@ -1,0 +1,69 @@
+{
+  "name": "game-start",
+  "description": "Playful group. The game begins: pieces set on the board in a quick clatter (CC0, Freesound 546121), then two pizzicato strings A4 to D5, 'here we go' (CC0 violin section, Freesound 374501, 374507 pitched down 2 semitones).",
+  "caption": {
+    "text": "pieces set up, strings pluck",
+    "type": "gameplay"
+  },
+  "key": "D major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/board-start-546121.wav",
+      "start": 0.02,
+      "length": 0.56,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.4,
+        "release": 0.17,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 9000
+        }
+      ],
+      "gain_db": -2
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-a4-374501.wav",
+      "start": 0,
+      "length": 0.55,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.25,
+        "release": 0.3,
+        "curve": 2
+      },
+      "at": [0.36]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/pizz-d5-from-e5-374507.wav",
+      "start": 0,
+      "length": 0.62,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.3,
+        "release": 0.32,
+        "curve": 2
+      },
+      "at": [0.56],
+      "lead": true
+    }
+  ],
+  "master": {
+    "lufs": -25,
+    "peak_db": -3,
+    "highpass": 120
+  },
+  "expect": {
+    "duration": [0.9, 1.3]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "game-over",
+  "description": "The game ended and someone else won: a slow, kind falling line on a home upright piano, A4 G4 E4, that comes home to a low C (C4 over C3) and rings out (Freesound 794432, 794463, 794459, 794435, 794429, Sadiquecat, CC0). Notes as recorded, no pitch change. Processing: trim, fades, level. No EQ, no added reverb. Warm and resolved, not a sad sting.",
+  "caption": { "text": "soft piano ending", "type": "gameplay" },
+  "key": "C major",
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/piano-A4.wav",
+      "gain_db": -3,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.3, "release": 0.4, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-G4.wav",
+      "at": [0.3],
+      "gain_db": -3,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.3, "release": 0.4, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-E4.wav",
+      "at": [0.62],
+      "gain_db": -3,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.3, "release": 0.45, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C4.wav",
+      "at": [0.98],
+      "gain_db": -2,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.4, "release": 0.55, "curve": 2 }
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/piano-C3.wav",
+      "at": [0.98],
+      "gain_db": -8,
+      "env": { "attack": 0.001, "hold": 0.4, "release": 0.55, "curve": 2 }
+    }
+  ],
+  "master": { "lufs": -24, "peak_db": -1, "limit_db": 0 },
+  "expect": { "pitch": "falling", "duration": [1.8, 2.1] }
+}

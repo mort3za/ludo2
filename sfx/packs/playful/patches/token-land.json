@@ -1,0 +1,41 @@
+{
+  "name": "token-land",
+  "description": "Playful group. A wooden game piece set down on a stone board: one round 'tok' (CC0 chess-move recording, Freesound 351518), top cut at 5 kHz. Once per move, the quietest sound.",
+  "caption": {
+    "text": "piece set down",
+    "type": "gameplay"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/click-351518.wav",
+      "start": 0,
+      "length": 0.085,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.05,
+        "release": 0.035,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 150
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 5000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "lufs": -31,
+    "peak_db": -6,
+    "highpass": 120
+  },
+  "expect": {
+    "duration": [0.06, 0.12],
+    "hits": [1, 1]
+  }
+}

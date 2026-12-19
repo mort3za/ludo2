@@ -205,5 +205,28 @@
         ]
       }
     }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "sound": "Ses",
+    "soundPack": "Ses stili",
+    "packs": {
+      "cinematic": {
+        "name": "Sinematik",
+        "hint": "Arp ve yaylılar, ahşap üzerinde ağır bir zar"
+      },
+      "warmCozy": {
+        "name": "Sıcak ve rahat",
+        "hint": "Yumuşak ahşap ve nazik akustik tonlar"
+      },
+      "playful": {
+        "name": "Neşeli",
+        "hint": "Pizzicato, çıngıraklar ve biraz neşe"
+      },
+      "garden": {
+        "name": "Bahçe",
+        "hint": "Taşlar, su damlaları ve kuş sesleri"
+      }
+    }
   }
 }

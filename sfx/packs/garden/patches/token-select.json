@@ -1,0 +1,41 @@
+{
+  "name": "token-select",
+  "description": "Garden group. The tiny tick of a slate stone touched on the board: the first 60 ms of a Go stone placed on a wooden board (Freesound 588317, CC0), softened.",
+  "caption": {
+    "text": "stone tick",
+    "type": "ui"
+  },
+  "layers": [
+    {
+      "wave": "sample",
+      "file": "../sources/gostone-d_588317.wav",
+      "start": 0.0533,
+      "length": 0.06,
+      "env": {
+        "attack": 0.001,
+        "hold": 0.012,
+        "release": 0.047,
+        "curve": 2
+      },
+      "filters": [
+        {
+          "type": "highpass",
+          "cutoff": 300
+        },
+        {
+          "type": "lowpass",
+          "cutoff": 6500
+        }
+      ],
+      "gain_db": 0
+    }
+  ],
+  "master": {
+    "lufs": -29,
+    "peak_db": -1,
+    "highpass": 100
+  },
+  "expect": {
+    "duration": [0.04, 0.08]
+  }
+}
