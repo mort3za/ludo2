@@ -67,6 +67,28 @@ describe("sound packs", () => {
     ]);
   });
 
+  it("loads a preloaded sound again from the new pack", async () => {
+    const { useSound, preloadSound, playSound } = await import("./use-sound");
+    preloadSound("diceRoll");
+    expect(created).toEqual(["/sounds/cinematic/dice-roll.ogg"]);
+
+    useSound().setPack("garden");
+    expect(created).toContain("/sounds/garden/dice-roll.ogg");
+
+    const count = created.length;
+    playSound("diceRoll");
+    expect(created).toHaveLength(count);
+  });
+
+  it("resolves with the element once it plays, and with null when muted", async () => {
+    const { useSound, playSound } = await import("./use-sound");
+    const el = await playSound("diceRoll");
+    expect(el?.src).toBe("/sounds/cinematic/dice-roll.ogg");
+
+    useSound().toggleMuted();
+    expect(await playSound("diceRoll")).toBeNull();
+  });
+
   it("starts with the saved pack and ignores an unknown one", async () => {
     localStorage.setItem("ludo:sound-pack", "playful");
     let { playSound } = await import("./use-sound");

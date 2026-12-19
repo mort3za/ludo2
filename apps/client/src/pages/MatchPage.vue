@@ -40,9 +40,7 @@ const {
   handleMessage,
 } = useGameAnimation(
   (msg) => {
-    if (msg.type === "rolled") {
-      playSound("diceRoll");
-    }
+    // The dice sound is played by BoardDice, which starts the throw on its clock.
 
     // A reconnect/resync mid-move gets no "turn", only the state's deadline.
     if (msg.type === "state" && msg.deadline !== undefined) {

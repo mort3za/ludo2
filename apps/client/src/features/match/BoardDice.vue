@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, onUnmounted } from "vue";
+import { computed, nextTick, ref, watch, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { DICE_HITS_MS, TIMINGS } from "@ludo/shared";
+import { playSound, preloadSound } from "@/shared/lib/use-sound";
 import { SETTLE_KEYFRAMES, SETTLE_MS, buildThrowKeyframes } from "./dice-throw";
 
 const props = withDefaults(
@@ -96,10 +97,21 @@ const MAX_SPIN_MS = 4000;
 const STRIP_FACES = [3, 6, 1, 4, 2, 5];
 const stripFaces = ref(STRIP_FACES);
 
+/**
+ * Longest wait for the dice sound to really start before the throw starts
+ * without it. An `<audio>` element takes some time from `play()` to sound
+ * (often 50–150 ms on phones). The landing moves later by the same time and
+ * still comes before the token moves (TIMINGS.diceShow after the reveal).
+ */
+const MAX_SOUND_WAIT_MS = 150;
+
 /** Running Web Animations (the throw's body and faces, then the settle pop). */
 let animations: Animation[] = [];
-/** The throw reached its last hit. `value` waits for it (it can arrive a frame early). */
-let throwEnded = false;
+/**
+ * A throw is under way: waiting for its sound, or animating up to the last
+ * hit. `value` waits for it to end, so the landing is never cut short.
+ */
+let throwRunning = false;
 let pendingValue: number | null = null;
 let throwToken = 0;
 
@@ -125,16 +137,39 @@ function startShake() {
   armSafetyTimer();
 }
 
+/** The dice sound once it really plays; null if muted, blocked or slower than the wait. */
+function startSound(): Promise<HTMLAudioElement | null> {
+  return Promise.race([
+    playSound("diceRoll"),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_SOUND_WAIT_MS)),
+  ]);
+}
+
+/** The throw reached its last hit: show the value if it is already here. */
+function endThrow(token: number) {
+  if (token !== throwToken) return;
+  throwRunning = false;
+  if (pendingValue !== null) settle(pendingValue);
+}
+
 /**
  * `rolled` arrived (every seat, including the spectator's die): throw the die.
  * Two Web Animations over TIMINGS.diceReveal, both built from DICE_HITS_MS: the
  * body bounces, and the face strip jumps to a new face at each hit. The last
  * hit is the landing; `value` arrives then and the static face takes over.
+ *
+ * The dice sound is the clock. Its impacts fall on DICE_HITS_MS too, so the
+ * throw starts when the sound really plays (the die keeps shaking until then)
+ * and takes the sound's current time: each bounce falls on its impact.
  */
 async function startThrow() {
   cancelAnimations();
-  throwEnded = false;
+  throwRunning = true;
   pendingValue = null;
+  armSafetyTimer();
+  const token = throwToken;
+  const sound = await startSound();
+  if (token !== throwToken) return;
   // Hits 1..n-1 each tip the die onto another face; the real one comes last.
   const others = [1, 2, 3, 4, 5, 6]
     .filter((f) => f !== face.value)
@@ -142,13 +177,12 @@ async function startThrow() {
     .slice(0, DICE_HITS_MS.length - 1);
   stripFaces.value = [face.value, ...others];
   phase.value = "throwing";
-  armSafetyTimer();
-  const token = throwToken;
   await nextTick();
   const faces = stripEl.value;
-  if (token !== throwToken || phase.value !== "throwing" || !faces?.animate) {
+  if (token !== throwToken) return;
+  if (phase.value !== "throwing" || !faces?.animate) {
     // Nothing to animate (no Web Animations): the value settles it.
-    throwEnded = true;
+    endThrow(token);
     return;
   }
   const keyframes = buildThrowKeyframes(DICE_HITS_MS, TIMINGS.diceReveal);
@@ -156,11 +190,11 @@ async function startThrow() {
   const facesAnimation = faces.animate(keyframes.faces, options);
   animations = [facesAnimation];
   if (!prefersReducedMotion()) animations.push(bodyEl.value!.animate(keyframes.body, options));
-  facesAnimation.onfinish = () => {
-    if (token !== throwToken) return;
-    throwEnded = true;
-    if (pendingValue !== null) settle(pendingValue);
-  };
+  if (sound) {
+    const at = Math.min(sound.currentTime * 1000, TIMINGS.diceReveal);
+    for (const a of animations) a.currentTime = at;
+  }
+  facesAnimation.onfinish = () => endThrow(token);
 }
 
 function prefersReducedMotion() {
@@ -175,6 +209,7 @@ function settle(final: number) {
   }
   const wasRolling = rolling.value;
   cancelAnimations();
+  throwRunning = false;
   phase.value = "idle";
   face.value = final;
   pendingValue = null;
@@ -196,7 +231,7 @@ watch(
   () => props.value,
   (val) => {
     if (val === null) return;
-    if (phase.value === "throwing" && !throwEnded) pendingValue = val;
+    if (throwRunning) pendingValue = val;
     else settle(val);
   },
 );
@@ -218,6 +253,9 @@ function onClick() {
   startShake();
   emit("roll");
 }
+
+// Loaded now, so the first throw does not wait for a fetch.
+onMounted(() => preloadSound("diceRoll"));
 
 onUnmounted(() => {
   cancelAnimations();

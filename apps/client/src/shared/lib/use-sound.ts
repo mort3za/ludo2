@@ -116,9 +116,13 @@ function take(name: SoundName): HTMLAudioElement {
   return el;
 }
 
-/** Play a sound effect unless muted. No-op (and silent) if playback is blocked. */
-export function playSound(name: SoundName): void {
-  if (muted.value) return;
+/**
+ * Play a sound effect unless muted. Resolves with the element once it really
+ * plays (an element takes some time from `play()` to sound), so a caller can
+ * follow its clock. Resolves with null when muted or when playback is blocked.
+ */
+export function playSound(name: SoundName): Promise<HTMLAudioElement | null> {
+  if (muted.value) return Promise.resolve(null);
   const el = take(name);
   try {
     el.currentTime = 0;
@@ -126,7 +130,22 @@ export function playSound(name: SoundName): void {
     /* not seekable until metadata arrives — it starts from 0 on its own */
   }
   // Autoplay may reject without a prior user gesture in this document — ignore.
-  void el.play().catch(() => {});
+  return el.play().then(
+    () => el,
+    () => null,
+  );
+}
+
+/** Sounds loaded before their first play, again after a pack switch. */
+const preloaded = new Set<SoundName>();
+
+/**
+ * Load a sound now, so its first play starts on time and not after a fetch.
+ * Only for sounds whose timing matters (the dice sound follows the throw).
+ */
+export function preloadSound(name: SoundName): void {
+  preloaded.add(name);
+  take(name);
 }
 
 /**
@@ -143,6 +162,7 @@ function releasePools(): void {
     }
   }
   pools.clear();
+  for (const name of preloaded) take(name);
 }
 
 export function useSound() {

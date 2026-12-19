@@ -256,6 +256,12 @@ and only the chosen pack loads. Choice and mute are saved in
 `localStorage["ludo:sound-pack"]` and `["ludo:sound-muted"]`. Switching packs
 releases the pooled elements of the old pack.
 
+**Dice sound.** `BoardDice` plays it (not `MatchPage`), because the sound is the
+clock of the throw. The die loads it when it mounts (`preloadSound`, again after
+a pack switch), so the first roll does not wait for a fetch. `playSound` resolves
+when the element really plays; the throw starts then (max 150 ms wait) and takes
+the sound's current time, so each bounce falls on its impact.
+
 Each pack's sources are in `sfx/packs/<pack>/` (patches, trimmed recordings,
 credits); [sfx/SOUND_STYLE.md](../sfx/SOUND_STYLE.md) has the rules, the
 loudness ladder (the same in every pack) and why each event does or does not
@@ -287,8 +293,8 @@ last hop and its land sound. Change it in `TIMINGS` only.
 
 **Dice throw** ([BoardDice.vue](../apps/client/src/features/match/BoardDice.vue),
 [dice-throw.ts](../apps/client/src/features/match/dice-throw.ts)). It starts on
-every `rolled` message, for every seat (also the spectators' die), at the same
-moment as the dice sound. The die is thrown up (about 22% of its size, one
+every `rolled` message, for every seat (also the spectators' die), when the
+dice sound really starts to play (see Sound). The die is thrown up (about 22% of its size, one
 turn, a little bigger), then bounces on the hit times `DICE_HITS_MS`: at each
 hit it touches down and squashes, and each hop is about 0.55 times as high as
 the one before. The face changes only at a hit, as if the die tipped over. A
