@@ -118,9 +118,9 @@ scroll:
 
 - **Phone (portrait):** top bar (leave, sound, theme) → opponents strip → board
   → bottom sheet. The sheet holds the status text, my plate and my dice (76 px,
-  in thumb reach). The status text keeps a fixed room of two title lines (there
-  is no hint line), so the sheet has one height in every state and language and
-  the board does not move between turns. On my turn the sheet gets a 2 px
+  in thumb reach). The status text is only the title (there is no hint line), so
+  the sheet height and the board do not change between turns unless a long
+  title wraps in some languages. On my turn the sheet gets a 2 px
   border in my seat color (an overlay that fades in). With more than 3
   opponents the strip uses dense plates.
 - **Wide** (`min-width: 640px` and `min-aspect-ratio: 5/4`): the board column is

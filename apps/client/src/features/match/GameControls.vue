@@ -67,17 +67,7 @@ const statusText = computed(() => {
 </script>
 
 <template>
-  <div class="game-status min-w-0" aria-live="polite">
+  <div class="min-w-0" aria-live="polite">
     <p class="text-title font-[620] text-text-primary">{{ statusText }}</p>
   </div>
 </template>
-
-<style scoped>
-/*
- * Room for exactly two title lines, so the sheet keeps one height in every
- * state and locale (a long title may wrap). The board above never moves.
- */
-.game-status {
-  min-height: calc(2 * var(--text-title) * var(--text-title--line-height));
-}
-</style>
