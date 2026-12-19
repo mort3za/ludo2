@@ -29,6 +29,7 @@ client, shared TypeScript package. Bun workspace monorepo.
 - **Sounds stay on pooled `<audio>` elements.** Never Web Audio (iOS mutes it), never one element per play (iOS slows down). See [decisions/0004](docs/decisions/0004-pooled-audio-elements.md).
 - **Home column: one token per square, no goal square.** Never stack on `H/si/4`. See [decisions/0003](docs/decisions/0003-home-column-one-token-per-square.md).
 - **The board must not mirror in RTL.** Only the chrome around it flips.
+- **Match motion is compositor-only.** Animate only `transform`/`opacity`; tokens are HTML above a static SVG, no endless loops, no `backdrop-filter`. See [decisions/0007](docs/decisions/0007-grove-design-compositor-only-motion.md).
 - **Timings live in `TIMINGS`** (`packages/shared/src/constants/rules.ts`). The server deadline and client animations both read them; do not copy the numbers.
 - **Translate at the call site.** Every user-facing string goes through vue-i18n; `en.json` is the reference key set for all 15 locales.
 

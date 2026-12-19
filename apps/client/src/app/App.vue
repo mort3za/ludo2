@@ -5,7 +5,7 @@ import AppBackground from "./AppBackground.vue";
 
 <template>
   <AppBackground />
-  <div class="min-h-screen flex flex-col">
+  <div class="min-h-dvh flex flex-col">
     <AppHeader />
     <router-view />
   </div>

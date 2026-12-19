@@ -51,8 +51,8 @@ choices. See [decisions/0001](decisions/0001-server-authoritative-engine.md).
   `red, blue, green, yellow, purple, orange, cyan, pink` and shuffles them over
   the seats. A 4-seat board always uses the classic four colors. Players cannot
   pick a color.
-- Each client turns the board so that the viewer's own seat is at the
-  bottom-left. This is display only.
+- Each client turns the board so that the viewer's own arm points down and
+  their yard is at the bottom-left. This is display only.
 
 ### First turn
 

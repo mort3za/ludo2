@@ -220,7 +220,10 @@ export function computeBoardLayout(S: number): BoardLayout {
     const ydy = Math.sin(yardAngle);
     const ypx = -Math.sin(yardAngle);
     const ypy = Math.cos(yardAngle);
-    const yardR = R + 2.5;
+    // Far enough out along the bisector that the 2x2 yard clears both
+    // neighbouring arms. With many seats the arms are close together near the
+    // center, so the yard moves outward (S = 7, 8); for S <= 6 this is R + 2.5.
+    const yardR = Math.max(R + 2.5, 2.75 / Math.sin(Math.PI / S));
     const yardCells: CellPos[] = [];
     for (let j = 0; j < TOKENS_PER_PLAYER; j++) {
       const col = ((j % 2) - 0.5) * 1.2;
@@ -268,34 +271,165 @@ export function computeBoardLayout(S: number): BoardLayout {
   };
 }
 
-/** Map seat index (1-based) to a CSS color. */
-const SEAT_COLORS = [
-  "#3b82f6", // blue
-  "#ef4444", // red
-  "#22c55e", // green
-  "#eab308", // yellow
-  "#a855f7", // purple
-  "#f97316", // orange
-  "#06b6d4", // cyan
-  "#ec4899", // pink
-] as const;
-
-export function seatColor(seatIndex: number): string {
-  return SEAT_COLORS[(seatIndex - 1) % SEAT_COLORS.length] ?? "#888";
-}
-
-/** Map PlayerColor name to a CSS hex color. */
-const PLAYER_COLORS: Record<string, string> = {
-  blue: "#3b82f6",
-  red: "#ef4444",
-  green: "#22c55e",
-  yellow: "#eab308",
-  purple: "#a855f7",
-  orange: "#f97316",
-  cyan: "#06b6d4",
-  pink: "#ec4899",
+/**
+ * Player colors: `base` fills tokens, start squares and home columns; `edge` is
+ * the darker rim. Fixed across themes (players must look the same to everyone).
+ */
+const PLAYER_COLORS: Record<string, { base: string; edge: string }> = {
+  red: { base: "#e5484d", edge: "#a8262b" },
+  blue: { base: "#3b78f2", edge: "#1e4fb3" },
+  green: { base: "#2e9f5b", edge: "#18703a" },
+  yellow: { base: "#f2b200", edge: "#a87700" },
+  purple: { base: "#8e4ec6", edge: "#5e2c8e" },
+  orange: { base: "#f46a1f", edge: "#b0430a" },
+  cyan: { base: "#0aa2bd", edge: "#056f82" },
+  pink: { base: "#e13d84", edge: "#a21e59" },
 };
 
+const FALLBACK_COLOR = { base: "#8a9180", edge: "#5d6457" };
+
+/** Map a PlayerColor name to its base hex color. */
 export function playerColorHex(color: string): string {
-  return PLAYER_COLORS[color] ?? "#888";
+  return (PLAYER_COLORS[color] ?? FALLBACK_COLOR).base;
+}
+
+/** Map a PlayerColor name to its darker rim hex color. */
+export function playerColorEdge(color: string): string {
+  return (PLAYER_COLORS[color] ?? FALLBACK_COLOR).edge;
+}
+
+/** Rotate a point around the board center (0, 0) by `deg` degrees (SVG, y down). */
+export function rotatePoint(x: number, y: number, deg: number): { x: number; y: number } {
+  const t = (deg * Math.PI) / 180;
+  const c = Math.cos(t);
+  const s = Math.sin(t);
+  return { x: x * c - y * s, y: x * s + y * c };
+}
+
+/** Rotation (degrees) that turns the viewer's own arm to the bottom of the screen. */
+export function boardRotation(boardSize: number, localSeat?: number): number {
+  if (!localSeat) return 0;
+  return 180 - (localSeat - 1) * (360 / boardSize);
+}
+
+/** Drawing-only data for the board art. Cell centers still come from `BoardLayout`. */
+export interface BoardFrame {
+  /** Half the side of the square viewBox, centered on (0, 0). */
+  half: number;
+  viewBox: string;
+  /** Rounded square for the 4-seat cross, circle for the star boards. */
+  panel: "square" | "circle";
+  /** Rotation (deg) of each track cell's rounded square, by track index. */
+  trackAngles: number[];
+  /** Rotation (deg) of each seat's home-column squares, by seat - 1. */
+  homeAngles: number[];
+  /** Direction (deg) from each seat's entry square into its home column. */
+  entryAngles: number[];
+  /** Rounded "nest" behind each yard, by seat - 1. */
+  nests: { cx: number; cy: number; side: number; angle: number }[];
+  /** Radius of a yard socket. */
+  socketRadius: number;
+  /** One rosette leaf per seat, pointing to that seat's home column. */
+  leaves: { angle: number; length: number; width: number }[];
+  /** Radius of the plain disc behind the rosette. */
+  centerRadius: number;
+}
+
+const deg = (rad: number) => (rad * 180) / Math.PI;
+
+/**
+ * Drawing data for the Grove board: cell orientation per arm, yard nests and
+ * the center rosette. Pure and cheap; computed once per board size.
+ */
+export function computeBoardFrame(
+  S: number,
+  layout: BoardLayout = computeBoardLayout(S),
+): BoardFrame {
+  const { track, homes, yards } = layout;
+  const maxD = Math.max(...track.map((c) => Math.hypot(c.x, c.y)));
+  const yardD = Math.max(...yards.flat().map((c) => Math.hypot(c.x, c.y)));
+  const half = S === 4 ? 7.25 : Math.max(maxD, yardD + 0.2) + 0.95;
+
+  // A cell's square is turned to its arm's axis, snapped to the few angles the
+  // arms use, so neighbouring squares line up exactly.
+  const allowed = Array.from({ length: S }, (_, k) => ((k * 360) / S) % 90);
+  const snap = (a: number) => {
+    const m = ((a % 90) + 90) % 90;
+    let best = 0;
+    let bestD = Infinity;
+    for (const b of allowed) {
+      const d = Math.min(Math.abs(m - b), 90 - Math.abs(m - b));
+      if (d < bestD) {
+        bestD = d;
+        best = b;
+      }
+    }
+    return best;
+  };
+  const axes = homes.map((h) =>
+    Math.atan2(h[HOME_COLUMN_LENGTH - 1]!.y, h[HOME_COLUMN_LENGTH - 1]!.x),
+  );
+  const trackAngles = track.map((c) => {
+    const a = Math.atan2(c.y, c.x);
+    let best = axes[0]!;
+    let bestD = Infinity;
+    for (const ax of axes) {
+      const d = Math.abs(Math.atan2(Math.sin(a - ax), Math.cos(a - ax)));
+      if (d < bestD) {
+        bestD = d;
+        best = ax;
+      }
+    }
+    return snap(deg(best));
+  });
+
+  const homeAngles = homes.map((h) => {
+    const outer = h[0]!;
+    const inner = h[HOME_COLUMN_LENGTH - 1]!;
+    return deg(Math.atan2(outer.y - inner.y, outer.x - inner.x));
+  });
+
+  const byId = new Map(track.map((c) => [c.id, c]));
+  const entryAngles = homes.map((h, i) => {
+    const seat = i + 1;
+    const entryIndex = ((seat - 1) * CELLS_PER_ARM + S * CELLS_PER_ARM - 1) % (S * CELLS_PER_ARM);
+    const entry = byId.get(`T/${entryIndex + 1}`)!;
+    return deg(Math.atan2(h[0]!.y - entry.y, h[0]!.x - entry.x));
+  });
+
+  const nests = yards.map((y) => {
+    const cx = y.reduce((a, p) => a + p.x, 0) / y.length;
+    const cy = y.reduce((a, p) => a + p.y, 0) / y.length;
+    const d = Math.hypot(y[1]!.x - y[0]!.x, y[1]!.y - y[0]!.y);
+    return {
+      cx,
+      cy,
+      side: d + (S === 4 ? 1.3 : 0.84),
+      angle: deg(Math.atan2(y[1]!.y - y[0]!.y, y[1]!.x - y[0]!.x)),
+    };
+  });
+
+  const leaves = homes.map((h) => {
+    const inner = h[HOME_COLUMN_LENGTH - 1]!;
+    const length = Math.hypot(inner.x, inner.y) - 0.66;
+    return {
+      angle: deg(Math.atan2(inner.y, inner.x)) + 90,
+      length,
+      width: Math.min(0.5, length * Math.tan(Math.PI / S) * 0.62),
+    };
+  });
+  const inner0 = homes[0]![HOME_COLUMN_LENGTH - 1]!;
+
+  return {
+    half,
+    viewBox: `${-half} ${-half} ${2 * half} ${2 * half}`,
+    panel: S === 4 ? "square" : "circle",
+    trackAngles,
+    homeAngles,
+    entryAngles,
+    nests,
+    socketRadius: S === 4 ? 0.4 : 0.36,
+    leaves,
+    centerRadius: Math.hypot(inner0.x, inner0.y) - 0.48,
+  };
 }

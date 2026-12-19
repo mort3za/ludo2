@@ -1,114 +1,173 @@
 # UI
 
-The look and feel of the client: design tokens, theming, components, languages,
-sound and backgrounds. All paths are under `apps/client/src/`.
+The look and feel of the client: the "Grove" design, design tokens, theming,
+components, the match layout, languages, sound and the performance rules. All
+paths are under `apps/client/src/`. Why the design and the performance rules
+are what they are: [decisions/0007](decisions/0007-grove-design-compositor-only-motion.md).
 
-## Design language
+## Design language — "Grove"
 
-Calm and natural: a nearly monochrome, slightly green palette, one dark-green
-accent for interactive states, flat surfaces, thin borders, no heavy shadows.
-The base came from the "Adaline" style on
-[refero.design](https://styles.refero.design/style/312423bf-72ea-42fb-b8f5-ab0104e778f3)
-and was adapted for a game: light and dark themes, a board, and bright player
-colors.
+A calm garden game. The board is a porcelain tray on glass over a drawn
+landscape of soft hills and round trees. Light theme is "morning haze", dark
+theme is "night grove". Polish comes from material, depth, exact type and
+restraint, not from effects.
 
 Rules:
 
-- Components use **semantic tokens only** (`text-text-primary`, `bg-surface`,
+- Components use **semantic tokens only** (`text-text-primary`, `bg-glass`,
   `border-border`, `bg-accent`…). Never a hex value, never a primitive.
 - No `dark:` variants in markup and no color logic in JS. The theme flip
   happens in CSS.
-- Boxed surfaces (cards, inputs, popovers, dialogs) use `rounded-card` (8 px).
-  Buttons and pills use `rounded-pill`.
-- Bright colors are for **players** (tokens, seats) and status (danger, warning,
-  success) only.
+- **Materials show hierarchy.** `glass` (light) for plates, rows and quiet
+  buttons; `glass-strong` for sheets, bars and popovers. A light glass never
+  sits on another light glass.
+- **No `backdrop-filter`.** Glass is a translucent fill. See
+  [Performance](#performance).
+- **Concentric radii:** sheet 30 → card 24 → plate 18 → field 14 px. Buttons
+  and pills are fully round.
+- **One accent** (deep green; light green in dark). Bright colors are for
+  **players** (tokens, seats) and status (danger, warning, success) only.
+- Press feedback is `scale(.97)` on pointer-down. Hover effects only under
+  `(hover: hover) and (pointer: fine)`.
 
 ## Tokens
 
 Defined in [styles/main.css](../apps/client/src/styles/main.css) with Tailwind
 v4 `@theme` (no `tailwind.config.js`). Two layers:
 
-1. **Primitives** in `:root` — raw, appearance-named colors such as
-   `--color-canvas-ice` or `--color-night-card`. Only the semantic layer uses
-   them.
+1. **Primitives** in `:root` — `--color-grove-*`. Only the semantic layer reads
+   them. `html[data-theme="dark"]` remaps the primitives.
 2. **Semantic tokens** in `@theme` — role-named; these make the utilities.
 
-| Semantic token            | Light                 | Dark                  | Use                            |
-| ------------------------- | --------------------- | --------------------- | ------------------------------ |
-| `text-primary`            | `#16230f`             | `#e7ece0`             | Main text                      |
-| `text-muted`              | `#5f6b54`             | `#99a48d`             | Secondary text                 |
-| `text-inverse`            | `#fbfdf6`             | `#16230f`             | Text on inverse surfaces       |
-| `surface`, `surface-card` | `#ffffff`             | `#1c2117`             | Cards, panels                  |
-| `surface-muted`           | `#e8eedd`             | `#242a1e`             | Quiet fills                    |
-| `surface-inverse`         | `#49513f`             | `#e7ece0`             | Inverse chips                  |
-| `border`                  | `#c5ccb6`             | `#353d2d`             | Borders, dividers              |
-| `accent`, `focus`         | `#203b14`             | `#5b8a45`             | Primary buttons, focus, active |
-| `on-accent`               | `#fbfdf6`             | `#e7ece0`             | Text on accent                 |
-| `danger` / `success`      | `#d64545` / `#2f9e44` | `#f06565` / `#51cf66` | Status                         |
-| `warning`                 | `#f5c518`             | same                  | Status                         |
+| Semantic token                   | Light                             | Dark                              | Use                         |
+| -------------------------------- | --------------------------------- | --------------------------------- | --------------------------- |
+| `text-primary`                   | `#14210e`                         | `#e8ede1`                         | Main text                   |
+| `text-muted` / `text-faint`      | `#4d5a43` / `#6a7660`             | `#a9b39e` / `#8b967f`             | Secondary text              |
+| `glass`                          | `rgba(250,252,246,.8)`            | `rgba(24,32,22,.84)`              | Plates, rows, quiet buttons |
+| `glass-strong`                   | `rgba(252,253,249,.92)`           | `rgba(30,39,27,.94)`              | Sheets, bars, popovers      |
+| `surface`                        | `#fbfcf7`                         | `#1e271b`                         | Solid panel (rings, cuts)   |
+| `fill` / `fill-2`                | ink at 5 % / 9 %                  | ink at 6 % / 11 %                 | Fields, tracks, pips        |
+| `border`                         | ink at 12 %                       | ink at 12 %                       | Hairlines                   |
+| `accent` / `on-accent`           | `#1f3a14` / `#f6faee`             | `#a8d48c` / `#0f1e09`             | Primary button, focus, on   |
+| `success` / `warning` / `danger` | `#2c7a3a` / `#8a5a00` / `#b42d2d` | `#86d394` / `#f1c96a` / `#ff8a80` | Status (with `-soft` fills) |
 
-Board and dice surfaces have their own variables (`--color-board-cell`,
-`--color-dice-face-top`, …) that the SVG reads with `var()`; they flip with the
-theme too.
+Board, dice and landscape colors have their own variables (`--board-*`,
+`--dice-*`, `--sky-*`, `--hill-*`); the SVGs read them with `var()`, so they
+flip with the theme.
+
+Utilities: `glass`, `glass-strong`, `tnum` (tabular numbers), `label-caps`
+(small caps label), `press` (press feedback).
 
 Other scales:
 
-- **Type:** `caption` 12, `body-sm` 14, `body` 18, `body-lg` 47, `heading-sm` 53 (px).
-- **Spacing:** 8 px base — `2`=8, `4`=16, `6`=24, `8`=32, `10`=40, `12`=48,
-  `16`=64, `32`=128, `40`=160.
-- **Radius:** `sm`/`card` 8 px, `pill` 999 px.
-- **Layout:** `--header-height` 36 px; `--board-width` fits the square board to
-  both viewport width and height.
+- **Type** (size / tracking): `caption` 12 / +0.008em, `body-sm` 14,
+  `body` 16 / −0.008em, `title` 20 / −0.014em, `heading` 28 / −0.022em,
+  `display` 40 / −0.032em, `hero` 56 / −0.045em (Home title only). Weight
+  carries the hierarchy (520 / 620 / 660). Every number uses `tnum`.
+- **Motion:** `--ease-out: cubic-bezier(.23,1,.32,1)`,
+  `--ease-in-out: cubic-bezier(.77,0,.175,1)`.
 
 ## Player colors
 
-Token and seat colors are fixed hex values in
+Fixed hex values in
 [entities/game/board-geometry.ts](../apps/client/src/entities/game/board-geometry.ts)
-(`playerColorHex`): blue `#3b82f6`, red `#ef4444`, green `#22c55e`, yellow
-`#eab308`, purple `#a855f7`, orange `#f97316`, cyan `#06b6d4`, pink `#ec4899`.
-They do not change with the theme.
+(`playerColorHex` base, `playerColorEdge` rim). They do not change with the
+theme.
+
+| Color  | Base      | Edge      |
+| ------ | --------- | --------- |
+| red    | `#e5484d` | `#a8262b` |
+| blue   | `#3b78f2` | `#1e4fb3` |
+| green  | `#2e9f5b` | `#18703a` |
+| yellow | `#f2b200` | `#a87700` |
+| purple | `#8e4ec6` | `#5e2c8e` |
+| orange | `#f46a1f` | `#b0430a` |
+| cyan   | `#0aa2bd` | `#056f82` |
+| pink   | `#e13d84` | `#a21e59` |
 
 ## Typography
 
-- **DM Sans Variable** for all text, self-hosted through `@fontsource` (no
-  request to Google Fonts).
+- **DM Sans Variable** with the optical-size axis
+  (`font-optical-sizing: auto`), self-hosted through `@fontsource` (no request
+  to Google Fonts).
 - **Vazirmatn Variable** for Persian (`[lang="fa"]` swaps `--font-sans`).
-- `akkurat` and `fragmentMono` are listed first in the font stacks but are not
-  bundled, so they only apply if the visitor has them installed.
 
 ## Components
 
 Shared primitives in [shared/ui/](../apps/client/src/shared/ui/), exported from
 `index.ts`:
 
-| Component                                         | Notes                                                                                                                                               |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DButton`                                         | `variant="primary"` (filled accent pill, default) or `"ghost"` (outlined). Classes in `styles/button.css`; also `d-btn--tertiary`, `d-btn--circle`. |
-| `DCard`                                           | Card surface.                                                                                                                                       |
-| `DInput`                                          | Text input.                                                                                                                                         |
-| `DPill`                                           | Small label chip.                                                                                                                                   |
-| `AppHeader`                                       | Top bar on inner pages.                                                                                                                             |
-| `ThemeSelect`, `LocaleSelect`, `PlayerNameButton` | Header controls.                                                                                                                                    |
+| Component                    | Notes                                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DButton`                    | `variant="primary"` (accent, default), `"quiet"` (glass) or `"ok"` (soft success). Classes in `styles/button.css`; `d-btn--icon` is the round 44 px icon button. |
+| `DCard`                      | Glass card; `strong` for the strong glass.                                                                                                                       |
+| `DInput`                     | Text field on `fill`.                                                                                                                                            |
+| `DPill`                      | Small label chip.                                                                                                                                                |
+| `AppHeader`                  | Top bar on Room, Post-game, About, How to play. Home and Match draw their own.                                                                                   |
+| `ThemeSelect`, `SoundToggle` | Round icon buttons.                                                                                                                                              |
+| `LocaleSelect`               | Glass pill (globe + code) over an invisible native `<select>`.                                                                                                   |
+| `PlayerNameButton`           | Avatar chip; opens an anchored popover.                                                                                                                          |
 
 Primitives take their text from props or slots. Translate at the call site, not
 inside the primitive.
+
+## Match layout
+
+[pages/MatchPage.vue](../apps/client/src/pages/MatchPage.vue), one screen, no
+scroll:
+
+- **Phone (portrait):** top bar (leave, sound, theme) → opponents strip → board
+  → bottom sheet. The sheet holds the status text, my plate and my dice (76 px,
+  in thumb reach). With more than 3 opponents the strip uses dense plates.
+- **Wide** (`min-width: 640px` and `min-aspect-ratio: 5/4`): the board column is
+  as large as the height allows; opponents sit in rails on both sides in turn
+  order; the sheet sits at the bottom of the end rail. On short landscape
+  screens (`max-height: 560px`) all opponents go in the start rail.
+- **Seat plate** ([SeatPlate.vue](../apps/client/src/features/match/SeatPlate.vue)):
+  avatar in the seat color (robot icon for bots), name, connection dot, "Away"
+  pill, tokens home `n/4`, and the turn timer ring on the active plate.
+- **Turn timer** ([TurnTimer.vue](../apps/client/src/features/match/TurnTimer.vue)):
+  a ring around the active avatar plus a seconds chip. Off in development (see
+  [development.md](development.md#development-vs-production)).
+- **Spectators** have no plate in the sheet; their dice sits in the board
+  center.
+- Grid columns follow the writing direction, so the rails and the sheet flip in
+  RTL. The board does not.
+
+## Board
+
+[entities/game/BoardView.vue](../apps/client/src/entities/game/BoardView.vue)
+has two layers:
+
+1. **[BoardArt.vue](../apps/client/src/entities/game/BoardArt.vue)** — the
+   static SVG: panel (rounded square for 4 seats, circle for 5–8), path ribbon,
+   rounded-square cells turned to their arm, home columns that get stronger
+   toward the center, yard nests, start stars, entry chevrons and a center
+   rosette with one leaf per seat. It renders once per game.
+2. **An HTML layer** — tokens (buttons), wall frames, stack badges and dashed
+   "ghost" cells that show where each legal token would land.
+
+Cell positions and the drawing data come from `computeBoardLayout` and
+`computeBoardFrame` ([board.md](board.md#screen-layout)).
 
 ## Theme
 
 [shared/lib/use-theme.ts](../apps/client/src/shared/lib/use-theme.ts):
 the choice is `system` | `light` | `dark`, saved in `localStorage["ludo:theme"]`.
 The resolved theme goes on `<html data-theme>`, and `main.css` remaps the
-semantic tokens under `html[data-theme="dark"]`. It is applied before mount, so
-there is no flash.
+primitives under `html[data-theme="dark"]`. It is applied before mount, so
+there is no flash. `prefers-reduced-transparency` makes the glass solid.
 
-## Backgrounds
+## Background
 
-[app/AppBackground.vue](../apps/client/src/app/AppBackground.vue) draws a
-full-screen picture: **sunset** for light, **night** for dark, each in landscape
-and mobile crops, in AVIF / WebP / JPEG at several widths
-(`assets/bg/`). It follows the app theme, not only the OS setting. The service
-worker [public/sw.js](../apps/client/public/sw.js) caches these images
-cache-first (production only). It caches nothing else.
+[app/AppBackground.vue](../apps/client/src/app/AppBackground.vue) draws the
+landscape in SVG: sky gradient, sun (moon in dark), four hill layers and rows
+of round trees. No image downloads. It sits on its own compositor layer, so
+nothing above it repaints it.
+
+The app registers no service worker. `public/sw.js` is a retired worker that
+deletes the old background-image cache and unregisters itself on browsers that
+still have it (see [roadmap.md](roadmap.md)).
 
 ## Languages (i18n)
 
@@ -129,8 +188,9 @@ RTL rules:
 
 - Use logical utilities: `ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start`,
   `rounded-s/e`. Use the `rtl:` variant for transforms and the rest.
-- The **board must not mirror**. It is an SVG with fixed coordinates, so `dir`
-  does not move cells — keep it that way.
+- The **board must not mirror**. Its art is an SVG with fixed coordinates and
+  its tokens are placed with transforms in board units, so `dir` does not move
+  cells — keep it that way. The timer ring does not mirror either.
 - Keep IDs and dev controls `dir="ltr"`. Use Latin digits for room IDs.
 
 **Add a language:** add `locales/<code>.json` with every key from `en.json`,
@@ -141,10 +201,17 @@ import it and add the code to `SUPPORTED_LOCALES` in `index.ts`, add it to
 ## Sound
 
 [shared/lib/use-sound.ts](../apps/client/src/shared/lib/use-sound.ts) plays 11
-short `.ogg` effects from `public/sounds/` (dice, steps, turn change, my turn,
-captures, start, win, game over). Mute is saved in
-`localStorage["ludo:sound-muted"]`. Sounds are CC0 from Kenney (see
-`public/sounds/CREDITS.txt`).
+short effects from `public/sounds/` (dice, steps, turn change, my turn, token
+select, no moves, captures, start, win, game over). Mute is saved in
+`localStorage["ludo:sound-muted"]`.
+
+The sounds match the Grove look: wooden tokens on porcelain, a wooden die in a
+cup, marimba, kalimba and a faint wind chime, all in D major pentatonic with one
+shared small room. They are synthesized by
+[scripts/sounds/generate.ts](../scripts/sounds/generate.ts) (original, CC0 —
+see `public/sounds/CREDITS.txt`) and encoded as Ogg Opus, mono, 48 kHz. The
+balance lives in the `VOLUME` map in `use-sound.ts`. Regenerate with
+`bun scripts/sounds/generate.ts` (needs ffmpeg with libopus).
 
 > ⚠️ Keep sounds on a **small pool of `<audio>` elements** (max 3 per sound).
 > Do not move them to Web Audio: iOS silences Web Audio with the ringer switch.
@@ -157,7 +224,48 @@ captures, start, win, game over). Mute is saved in
 Token and dice motion follow the server messages, timed by `TIMINGS`
 ([gameplay.md §10](gameplay.md#10-timing-constants)). `tokenStep` is both the
 delay between hops and the CSS transition length, so the hops join into one
-smooth glide. Change them together, in `TIMINGS` only.
+smooth, linear glide. Change them together, in `TIMINGS` only.
+
+| What        | Motion                                                                               |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Token glide | One Web Animation over the whole path, `TIMINGS.tokenStep` per cell, linear          |
+| Legal token | Static lift, halo and rings (no loop)                                                |
+| Dice roll   | Face strip and ±8° rattle step together every 75 ms; settle `scale(1.08 → 1)` 220 ms |
+| Dice ready  | Static ring in the seat color                                                        |
+| Turn timer  | Two half-disc covers turn in one-second steps, with the seconds chip                 |
+| Toast       | `translateY(-120%) → 0`, 400 ms ease-out, leaves the same way                        |
+| Popover     | From its trigger, `scale(.96) → 1` + opacity, 180 ms ease-out                        |
+
+`prefers-reduced-motion`: tokens jump without a glide, the die does not rattle,
+and its faces change in slow steps.
+
+## Performance
+
+The match screen must stay smooth on old phones. Rules:
+
+- **Animate only `transform` and `opacity`, on elements with their own layer.**
+  Nothing that animates every frame may need style, layout or paint work.
+- **Moving parts are HTML, not SVG children.** A transform on an HTML element
+  is composited in every engine; a transform on an element inside an SVG is not
+  reliably composited (WebKit, used by every iOS browser, repaints the SVG).
+  That is why tokens live in BoardView's HTML layer.
+- **No endless loops, and no long smooth animations.** A compositor-only
+  animation still makes the GPU draw a frame on every vsync. Cues (halo, dice
+  ring) are static; the timer ring and its seconds chip step once per second;
+  the dice rattle and face strip step every 75 ms, so the GPU draws only when
+  something changes.
+- **One animation per move.** The moving token is pinned to its destination
+  and glides along the whole path in one Web Animation, so the per-hop state
+  updates change nothing in the DOM.
+- **No permanent layers.** No `will-change` on tokens, dice or timer: running
+  animations get a layer by themselves, and every idle layer makes each frame's
+  layer-tree update slower.
+- **No `backdrop-filter`, no `filter` on anything that moves.** Depth comes
+  from static shadows and drawn edges.
+- **Static art renders once.** BoardArt depends only on board size, seat
+  colors and rotation; a token hop must not re-render it.
+- Measure with the benchmark in
+  [development.md](development.md#performance-benchmark).
 
 ## Local storage keys
 

@@ -1,18 +1,12 @@
 /**
- * Service worker — background-image cache (and nothing else, for now).
+ * Retired service worker.
  *
- * The full-screen backgrounds (see AppBackground.vue) are large, immutable,
- * content-hashed assets. We cache them with a cache-first strategy: once an
- * image is fetched it is served from the cache on every later visit, and
- * because the filename hash changes whenever the image content changes, a
- * cached entry can never go stale.
- *
- * Matching is by filename, so it works in dev (`/src/assets/bg/...`) and in
- * the hashed production build (`/assets/sunset_..-<hash>.avif`) alike.
+ * It used to cache the photo backgrounds. The Grove design draws its landscape
+ * in SVG, so there is nothing left to cache. Browsers that still have the old
+ * worker installed fetch this file on their next update check: it deletes the
+ * old cache and unregisters itself. The app no longer registers a worker.
+ * This file can be deleted once old installs have had time to update.
  */
-
-const CACHE = "bg-images-v1";
-const BG_IMAGE = /\/(sunset|night)_[^/]*\.(avif|webp|jpe?g)$/i;
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -20,25 +14,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-      await self.clients.claim();
-    })(),
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET" || !BG_IMAGE.test(new URL(request.url).pathname)) return;
-
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(request);
-      if (cached) return cached;
-
-      const response = await fetch(request);
-      if (response.ok) cache.put(request, response.clone());
-      return response;
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      await self.registration.unregister();
     })(),
   );
 });

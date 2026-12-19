@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Creando…",
-    "error": "Algo salió mal"
+    "error": "Algo salió mal",
+    "tagline": "Una carrera tranquila a casa para 2 a 8 jugadores. Comparte un enlace, sin registro."
   },
   "playerName": {
     "edit": "Editar tu nombre",
@@ -50,7 +51,9 @@
     "settings": "Ajustes del juego",
     "imReady": "Estoy listo",
     "youreReady": "Estás listo",
-    "startGame": "Iniciar partida"
+    "startGame": "Iniciar partida",
+    "players": "Jugadores",
+    "playerCount": "{count} de {capacity}"
   },
   "match": {
     "theirTurn": "Su turno",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Solo un movimiento: eligiendo automáticamente…",
     "yourTurnMove": "Tu turno: ¡mueve una ficha!",
     "aiThinking": "El jugador {seat} (IA) está pensando…",
-    "away": "(ausente)",
+    "away": "Ausente",
     "playerDisconnected": "Jugador desconectado",
     "roll": "Lanzar",
     "loadingGame": "Cargando partida…",
     "captureSentHome": "La ficha de {color} fue enviada a casa",
     "secondsSuffix": "s",
-    "youFinished": "Terminaste en {place} lugar — mirando al resto"
+    "youFinished": "Terminaste en {place} lugar — mirando al resto",
+    "moveToken": "Mover la ficha de {color}",
+    "rollDice": "Lanzar el dado",
+    "dice": "Dado",
+    "ai": "IA",
+    "you": "tú",
+    "tokensHome": "{count} de 4 fichas en casa",
+    "youRolled": "Sacaste {value}. Toca una ficha con aro."
   },
   "spectator": {
     "badge": "Como espectador",

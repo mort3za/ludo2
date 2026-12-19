@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "创建中…",
-    "error": "出错了"
+    "error": "出错了",
+    "tagline": "适合 2 到 8 人的轻松回家竞赛。分享一个链接即可，无需注册。"
   },
   "playerName": {
     "edit": "编辑你的名字",
@@ -50,7 +51,9 @@
     "settings": "游戏设置",
     "imReady": "我准备好了",
     "youreReady": "你已准备",
-    "startGame": "开始游戏"
+    "startGame": "开始游戏",
+    "players": "玩家",
+    "playerCount": "{count} / {capacity}"
   },
   "match": {
     "theirTurn": "对方的回合",
@@ -60,13 +63,20 @@
     "onlyOneMove": "只有一种走法——自动选择…",
     "yourTurnMove": "轮到你了——移动棋子！",
     "aiThinking": "玩家{seat}（AI）正在思考…",
-    "away": "（离开）",
+    "away": "离开",
     "playerDisconnected": "玩家已断开连接",
     "roll": "掷骰",
     "loadingGame": "正在加载游戏…",
     "captureSentHome": "{color}的棋子被送回基地",
     "secondsSuffix": "秒",
-    "youFinished": "你获得{place}名 — 正在观看其他玩家"
+    "youFinished": "你获得{place}名 — 正在观看其他玩家",
+    "moveToken": "移动{color}棋子",
+    "rollDice": "掷骰子",
+    "dice": "骰子",
+    "ai": "AI",
+    "you": "你",
+    "tokensHome": "4 枚棋子中有 {count} 枚到家",
+    "youRolled": "你掷出了 {value}。点按带圆环的棋子。"
   },
   "spectator": {
     "badge": "观战中",

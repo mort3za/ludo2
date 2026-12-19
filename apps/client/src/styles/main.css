@@ -5,180 +5,279 @@
 @import "@fontsource-variable/dm-sans/opsz-italic.css";
 @import "@fontsource-variable/vazirmatn/wght.css";
 @import "./button.css";
-@import "./background.css";
 
+/*
+ * "Grove" design tokens. Two layers:
+ *   1. Primitives in :root — raw, appearance-named values. Only the semantic
+ *      layer (and the board/dice variables) read them.
+ *   2. Semantic tokens in @theme — role-named; these make the utilities.
+ * The dark flip at the bottom remaps the semantic layer only. Components never
+ * use a hex value, a primitive, or a `dark:` variant.
+ */
 @theme {
-  /* — Semantic color tokens (Layer 2) —
-     Role-named; the ONLY colors components reference. Default to light
-     primitives (defined in :root below); the dark flip remaps them. */
-  --color-text-primary: var(--color-midnight-ink);
-  --color-text-muted: var(--color-subtle-gray);
-  --color-text-inverse: var(--color-canvas-ice);
-  --color-surface: var(--color-canvas-white);
-  --color-surface-card: var(--color-canvas-white);
-  --color-surface-muted: var(--color-card-wash);
-  --color-surface-inverse: var(--color-muted-slate);
-  --color-surface-secondary: transparent;
-  --color-border: var(--color-mist-gray);
-  --color-accent: var(--color-valley-green);
-  --color-on-accent: var(--color-canvas-ice);
-  --color-danger: #d64545;
+  /* — Text — */
+  --color-text-primary: var(--color-grove-ink);
+  --color-text-muted: var(--color-grove-ink-2);
+  --color-text-faint: var(--color-grove-ink-3);
+  --color-text-inverse: var(--color-grove-paper);
+
+  /* — Surfaces —
+     Glass is a translucent fill over the drawn landscape. There is no
+     backdrop-filter anywhere: a blur re-samples everything behind it on every
+     composited frame, which is the most expensive thing a phone GPU can be
+     asked to do while tokens move. Over the soft, low-contrast landscape a
+     translucent fill reads almost the same. */
+  --color-glass: var(--color-grove-glass);
+  --color-glass-strong: var(--color-grove-glass-strong);
+  --color-glass-edge: var(--color-grove-glass-edge);
+  --color-surface: var(--color-grove-panel);
+  --color-surface-card: var(--color-grove-panel);
+  --color-surface-muted: var(--color-grove-fill);
+  --color-fill: var(--color-grove-fill);
+  --color-fill-2: var(--color-grove-fill-2);
+  --color-border: var(--color-grove-hair);
+
+  /* — Accent and status — */
+  --color-accent: var(--color-grove-accent);
+  --color-on-accent: var(--color-grove-on-accent);
+  --color-accent-soft: var(--color-grove-accent-soft);
+  --color-focus: var(--color-grove-accent);
+  --color-success: var(--color-grove-ok);
+  --color-success-soft: var(--color-grove-ok-soft);
+  --color-warning: var(--color-grove-warn);
+  --color-warning-soft: var(--color-grove-warn-soft);
+  --color-on-warning: var(--color-grove-ink);
+  --color-danger: var(--color-grove-danger);
   --color-on-danger: #ffffff;
-  --color-warning: #f5c518;
-  --color-on-warning: #16230f;
-  --color-success: #2f9e44;
-  --color-focus: var(--color-valley-green);
+  --color-presence-on: #34b356;
+  --color-presence-off: #a3ab98;
 
-  /* — Type Scale — */
+  /* — Type scale — tracking tightens as size grows (optical sizing does the rest). */
   --text-caption: 12px;
-  --text-caption--line-height: 1.43;
+  --text-caption--line-height: 1.35;
+  --text-caption--letter-spacing: 0.008em;
   --text-body-sm: 14px;
-  --text-body-sm--line-height: 1.43;
-  --text-body: 18px;
-  --text-body--line-height: 1.43;
-  --text-body-lg: 47px;
-  --text-body-lg--line-height: 1.3;
-  --text-heading-sm: 53px;
-  --text-heading-sm--line-height: 1.3;
-  --text-heading-sm--letter-spacing: -0.04em;
+  --text-body-sm--line-height: 1.42;
+  --text-body-sm--letter-spacing: -0.002em;
+  --text-body: 16px;
+  --text-body--line-height: 1.4;
+  --text-body--letter-spacing: -0.008em;
+  --text-title: 20px;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.014em;
+  --text-heading: 28px;
+  --text-heading--line-height: 1.12;
+  --text-heading--letter-spacing: -0.022em;
+  --text-display: 40px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.032em;
+  --text-hero: 56px;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.045em;
 
-  /* — Font Family — */
+  /* — Font family — */
   --font-sans:
-    "akkurat", "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, sans-serif;
-  --font-mono: "fragmentMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* — Spacing — */
-  --spacing-2: 8px;
-  --spacing-4: 16px;
-  --spacing-6: 24px;
-  --spacing-8: 32px;
-  --spacing-10: 40px;
-  --spacing-12: 48px;
-  --spacing-16: 64px;
-  --spacing-32: 128px;
-  --spacing-40: 160px;
-
-  /* — Border Radius — */
-  --radius-sm: 8px;
-  /* Default radius for cards, popovers, inputs and any rectangular surface.
-     Applied via the `rounded-card` utility — the standard for boxed UI. */
-  --radius-card: 8px;
+  /* — Radius — concentric: sheet 30 → card 24 → plate 18 → field 14. */
+  --radius-field: 14px;
+  --radius-plate: 18px;
+  --radius-card: 24px;
+  --radius-sheet: 30px;
   --radius-pill: 999px;
 
-  /* — Shadows — */
-  --shadow-subtle: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px inset;
+  /* — Shadows (static; never animated) — */
+  --shadow-glass: var(--grove-shadow);
+  --shadow-glass-lg: var(--grove-shadow-lg);
 
-  /* — Layout — */
-  --header-height: 36px;
-  /* Vertical chrome around the square board in the match column: the status
-     line above, the timer below, the inter-row gaps, and page padding. Used to
-     cap the board by height so it never overflows a short viewport. */
-  --board-vchrome: 6rem;
-  /* Board/match column width. Driven by viewport width (full-width on mobile
-     minus the 8px page padding each side, clamped 360px–50rem), but also capped
-     by available height — the board is square, so on a short viewport (e.g. a
-     16:9 tablet in landscape) the height budget wins and keeps the full board
-     visible. Only the header section may then need a slight scroll. */
-  --board-width: min(
-    clamp(22.5rem, calc(100vw - 16px), 50rem),
-    calc(100dvh - var(--board-vchrome))
-  );
+  /* — Motion — */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* — Primitives (Layer 1) —
-   Raw, appearance-named colors; theme-agnostic. Referenced only by the
-   semantic layer (and the board/dice vars), never by components directly.
-   Kept in :root (not @theme) so they emit reliably without generating
-   appearance-named utilities. */
 :root {
-  /* light raws */
-  --color-canvas-ice: #fbfdf6;
-  --color-adaline-ink: #0a1d08;
-  --color-mist-gray: #c5ccb6;
-  --color-deep-earth: #31200b;
-  --color-valley-green: #203b14;
-  --color-stone-moss: #e0e5d5;
-  --color-amber-seed: #4a3212;
-  --color-forest-dew: #d7e8b5;
-  --color-blackest-night: #000000;
-  --color-midnight-ink: #16230f;
-  --color-subtle-gray: #5f6b54;
-  --color-canvas-white: #ffffff;
-  --color-near-white: #f3f6ec;
-  --color-card-wash: #e8eedd;
-  --color-input-fill: #ffffff;
-  --color-medium-gray: #7c8473;
-  --color-deep-charcoal: #2c3327;
-  --color-muted-slate: #49513f;
+  /* light primitives — "morning haze" */
+  --color-grove-ink: #14210e;
+  --color-grove-ink-2: #4d5a43;
+  --color-grove-ink-3: #6a7660;
+  --color-grove-paper: #f6faee;
+  --color-grove-accent: #1f3a14;
+  --color-grove-on-accent: #f6faee;
+  --color-grove-accent-soft: rgba(31, 58, 20, 0.08);
+  --color-grove-glass: rgba(250, 252, 246, 0.8);
+  --color-grove-glass-strong: rgba(252, 253, 249, 0.92);
+  --color-grove-glass-edge: rgba(255, 255, 255, 0.7);
+  --color-grove-panel: #fbfcf7;
+  --color-grove-hair: rgba(20, 33, 14, 0.12);
+  --color-grove-fill: rgba(20, 33, 14, 0.05);
+  --color-grove-fill-2: rgba(20, 33, 14, 0.09);
+  --color-grove-ok: #2c7a3a;
+  --color-grove-ok-soft: rgba(44, 122, 58, 0.11);
+  --color-grove-warn: #8a5a00;
+  --color-grove-warn-soft: rgba(200, 140, 0, 0.14);
+  --color-grove-danger: #b42d2d;
+  --grove-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 0 0 0.5px rgba(20, 33, 14, 0.1),
+    0 10px 30px -14px rgba(28, 46, 18, 0.35);
+  --grove-shadow-lg:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 0 0 0.5px rgba(20, 33, 14, 0.1),
+    0 24px 60px -24px rgba(28, 46, 18, 0.45);
 
-  /* dark raws (referenced by the dark flip) */
-  --color-night-fg: #e7ece0;
-  --color-night-muted: #99a48d;
-  --color-night-card: #1c2117;
-  --color-night-muted-surface: #242a1e;
-  --color-night-inverse-surface: #e7ece0;
-  --color-night-inverse-fg: #16230f;
-  --color-night-border: #353d2d;
-  --color-night-accent: #5b8a45;
-  --color-night-charcoal: #222820; /* ~#222, green-tinted to match the palette */
+  /* board (the SVG and the token layer read these with var()) */
+  --board-panel: rgba(252, 253, 248, 0.86);
+  --board-panel-solid: #fbfcf7;
+  --board-rim: rgba(255, 255, 255, 0.9);
+  --board-ribbon: #e4eadb;
+  --board-cell: #ffffff;
+  --board-cell-edge: #d2dac5;
+  --board-socket: #ffffff;
+  --board-center: #eef2e6;
+  --board-nest-opacity: 0.11;
+  --board-badge: #14210e;
+  --board-badge-ink: #ffffff;
+  --board-token-shadow: rgba(13, 26, 8, 0.2);
 
-  /* board / dice surface colors (consumed by SVG via var(); flip with theme) */
-  --color-frost: rgba(255, 255, 255, 0.3);
-  --color-board-cell: #edece7;
-  --color-board-cell-edge: #b2afae;
-  --color-board-ink: #1a1816;
-  --color-board-star: rgba(255, 255, 255, 0.8);
-  --color-dice-face-top: #ffffff;
-  --color-dice-face-bottom: #e7e4dd;
-  --color-dice-edge: #cfccc4;
-  --color-dice-pip: #1a1816;
+  /* dice */
+  --dice-top: #ffffff;
+  --dice-bottom: #f1f3ec;
+  --dice-side: #cfd6c4;
+  --dice-pip: #17220f;
+
+  /* landscape */
+  --sky-1: #f3efe2;
+  --sky-2: #e2eadb;
+  --hill-1: #d3dfc8;
+  --hill-2: #bfd1b2;
+  --hill-3: #a8c29b;
+  --hill-4: #93b386;
+  --sun: #fff7df;
+  --sun-glow: 0.9;
+  --sun-disc: 0.6;
+
+  color-scheme: light;
+}
+
+/* — The flip — "night grove". Only the primitives the semantic layer reads change. */
+html[data-theme="dark"] {
+  --color-grove-ink: #e8ede1;
+  --color-grove-ink-2: #a9b39e;
+  --color-grove-ink-3: #8b967f;
+  --color-grove-paper: #14210e;
+  --color-grove-accent: #a8d48c;
+  --color-grove-on-accent: #0f1e09;
+  --color-grove-accent-soft: rgba(168, 212, 140, 0.12);
+  --color-grove-glass: rgba(24, 32, 22, 0.84);
+  --color-grove-glass-strong: rgba(30, 39, 27, 0.94);
+  --color-grove-glass-edge: rgba(255, 255, 255, 0.09);
+  --color-grove-panel: #1e271b;
+  --color-grove-hair: rgba(232, 237, 225, 0.12);
+  --color-grove-fill: rgba(232, 237, 225, 0.06);
+  --color-grove-fill-2: rgba(232, 237, 225, 0.11);
+  --color-grove-ok: #86d394;
+  --color-grove-ok-soft: rgba(134, 211, 148, 0.13);
+  --color-grove-warn: #f1c96a;
+  --color-grove-warn-soft: rgba(241, 201, 106, 0.13);
+  --color-grove-danger: #ff8a80;
+  --grove-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 0 0 0.5px rgba(0, 0, 0, 0.5),
+    0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  --grove-shadow-lg:
+    0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 0.5px rgba(0, 0, 0, 0.5),
+    0 24px 60px -24px rgba(0, 0, 0, 0.8);
+
+  --board-panel: rgba(20, 27, 18, 0.88);
+  --board-panel-solid: #161d14;
+  --board-rim: rgba(255, 255, 255, 0.06);
+  --board-ribbon: #222c1f;
+  --board-cell: #2f3a2a;
+  --board-cell-edge: #41503a;
+  --board-socket: #1c2419;
+  --board-center: #1d2619;
+  --board-nest-opacity: 0.2;
+  --board-badge: #e8ede1;
+  --board-badge-ink: #14210e;
+  --board-token-shadow: rgba(0, 0, 0, 0.45);
+
+  --dice-top: #fbfcf8;
+  --dice-bottom: #e6eadf;
+  --dice-side: #9aa58e;
+
+  --sky-1: #0a0f0b;
+  --sky-2: #111a13;
+  --hill-1: #141e15;
+  --hill-2: #172317;
+  --hill-3: #1a2819;
+  --hill-4: #1d2d1b;
+  --sun: #dfe7d0;
+  --sun-glow: 0.08;
+  --sun-disc: 0.07;
+
+  color-scheme: dark;
 }
 
 html {
-  /* Solid anti-flash color shown until <AppBackground> picture loads. */
-  background-color: #e7e2da;
+  /* Solid color shown before the drawn landscape paints. */
+  background-color: var(--sky-2);
   min-height: 100%;
 }
 
-/* — The flip — remap only the semantic layer (and board/dice surfaces) to
-   dark primitives. No `dark:` variants in markup, no JS color logic. */
-html[data-theme="dark"] {
-  background-color: #10140c;
-
-  --color-text-primary: var(--color-night-fg);
-  --color-text-muted: var(--color-night-muted);
-  --color-text-inverse: var(--color-night-inverse-fg);
-  --color-surface: var(--color-night-card);
-  --color-surface-card: var(--color-night-card);
-  --color-surface-muted: var(--color-night-muted-surface);
-  --color-surface-inverse: var(--color-night-inverse-surface);
-  --color-surface-secondary: var(--color-night-charcoal);
-  --color-border: var(--color-night-border);
-  --color-accent: var(--color-night-accent);
-  --color-on-accent: var(--color-night-fg);
-  --color-danger: #f06565;
-  --color-success: #51cf66;
-  --color-focus: var(--color-night-accent);
-
-  --color-frost: rgba(16, 20, 12, 0.5);
-  --color-board-cell: #242a1d;
-  --color-board-cell-edge: #3a4230;
+body {
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.006em;
 }
 
-/* The homepage title sits over the white moon, so it must read dark in dark
-   mode — overriding the light semantic text color the flip otherwise applies. */
-html[data-theme="dark"] .home-title {
-  color: var(--color-midnight-ink);
-}
-
-main {
-  margin-top: var(--header-height);
-}
-
-/* Persian locale: prefer Vazirmatn. `font-sans` utilities resolve `var(--font-sans)`
-   at use-site, so overriding the variable here re-fonts the whole RTL subtree. */
+/* Persian locale: prefer Vazirmatn. `font-sans` resolves `var(--font-sans)` at
+   use-site, so overriding the variable here re-fonts the whole RTL subtree. */
 [lang="fa"] {
-  --font-sans:
-    "Vazirmatn Variable", "akkurat", "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Vazirmatn Variable", "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* — Materials — the light glass is for plates and rows, the strong glass for
+   sheets, bars and menus. A light glass never sits on another light glass. */
+@utility glass {
+  background-color: var(--color-glass);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+}
+
+@utility glass-strong {
+  background-color: var(--color-glass-strong);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass-lg);
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small caps label above a group. */
+@utility label-caps {
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 640;
+  color: var(--color-text-muted);
+}
+
+/* Press feedback: a quick scale on pointer-down (transform only). */
+@utility press {
+  transition: transform 160ms var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  html[data-theme="dark"] {
+    --color-grove-glass: var(--color-grove-panel);
+    --color-grove-glass-strong: var(--color-grove-panel);
+  }
 }

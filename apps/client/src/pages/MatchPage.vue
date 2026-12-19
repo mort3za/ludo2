@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import type { Seat } from "@ludo/shared";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useSessionStore } from "@/stores/session";
@@ -13,10 +14,12 @@ import { playerColorHex } from "@/entities/game/board-geometry";
 import BoardView from "@/entities/game/BoardView.vue";
 import BoardDice from "@/features/match/BoardDice.vue";
 import GameControls from "@/features/match/GameControls.vue";
-import TurnTimer from "@/features/match/TurnTimer.vue";
+import SeatPlate from "@/features/match/SeatPlate.vue";
 import ReconnectBanner from "@/features/match/ReconnectBanner.vue";
 import SpectatorBadge from "@/features/match/SpectatorBadge.vue";
 import CaptureToast from "@/features/match/CaptureToast.vue";
+import { SoundToggle, ThemeSelect } from "@/shared/ui";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 const props = defineProps<{ roomId: string }>();
 const { t } = useI18n();
@@ -29,6 +32,7 @@ const {
   gameState,
   animating,
   stackingTokenId,
+  movingPath,
   lastRolledValue,
   rollNonce,
   isActionLocked,
@@ -176,8 +180,8 @@ const activeSeatColor = computed(() => {
   return seat ? playerColorHex(seat.color) : undefined;
 });
 
-/** Compute legal token IDs for the current player. */
-const legalTokenIds = computed(() => {
+/** The local player's legal moves right now (empty when it is not their pick). */
+const myLegalMoves = computed(() => {
   const state = gameState.value;
   if (!state || mySeat.value === null) return [];
   if (isActionLocked.value) return [];
@@ -199,8 +203,62 @@ const legalTokenIds = computed(() => {
     state.options.wallEnabled,
     state.options.startGuardEnabled,
   );
-  return moves.map((m) => m.tokenId);
+  return moves;
 });
+
+const legalTokenIds = computed(() => myLegalMoves.value.map((m) => m.tokenId));
+/** Where each legal token would land — drawn as dashed ghosts on the board. */
+const ghostCells = computed(() => [...new Set(myLegalMoves.value.map((m) => m.to))]);
+
+/**
+ * Tokens in each color's home column (the n/4 on the plates). It reads every
+ * token's cell, so it re-runs on each hop of a move; returning the previous map
+ * when nothing changed keeps the whole match page from re-rendering per hop.
+ */
+const homeCounts = computed<Map<string, number>>((previous) => {
+  const counts = new Map<string, number>();
+  for (const token of gameState.value?.tokens ?? []) {
+    if (token.cell.startsWith("H/")) counts.set(token.color, (counts.get(token.color) ?? 0) + 1);
+  }
+  const same =
+    previous !== undefined &&
+    previous.size === counts.size &&
+    [...counts].every(([color, n]) => previous.get(color) === n);
+  return same ? previous : counts;
+});
+
+/** Seats with a player, in turn order starting after mine (from seat 1 for spectators). */
+const seatsInTurnOrder = computed<Seat[]>(() => {
+  const seats = (gameState.value?.seats ?? []).filter((s) => s.state !== "empty");
+  const start = mySeat.value ?? 0;
+  return [...seats].sort((a, b) => ((a.index - start + 64) % 64) - ((b.index - start + 64) % 64));
+});
+const mySeatData = computed(() => gameState.value?.seats.find((s) => s.index === mySeat.value));
+const opponents = computed(() => seatsInTurnOrder.value.filter((s) => s.index !== mySeat.value));
+/** Side rails next to the board (landscape tablets and desktops). */
+const isWide = useMediaQuery("(min-width: 640px) and (min-aspect-ratio: 5/4)");
+/** Short landscape (phones on their side): the end rail only has room for the sheet. */
+const isShort = useMediaQuery("(max-height: 560px)");
+
+/** Desktop rails: first half of the turn order on the start side, the rest on the end side. */
+const railSplit = computed(() =>
+  isWide.value && isShort.value ? opponents.value.length : Math.ceil(opponents.value.length / 2),
+);
+const railStart = computed(() => opponents.value.slice(0, railSplit.value));
+const railEnd = computed(() => opponents.value.slice(railSplit.value));
+const plateVariant = computed(() =>
+  isWide.value ? "rail" : opponents.value.length > 3 ? "dense" : "row",
+);
+
+function plateProps(seat: Seat) {
+  return {
+    seat,
+    homeCount: homeCounts.value.get(seat.color) ?? 0,
+    connected: seatConnectionState.value.get(seat.index) ?? true,
+    active: gameState.value?.activeSeat === seat.index && gameState.value.status !== "finished",
+    deadline: deadline.value,
+  };
+}
 
 /**
  * Provably-impossible state: it's our turn to move, the dice is rolled, we're
@@ -321,60 +379,125 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="flex-1 flex flex-col items-center p-2 sm:p-4">
+  <main
+    class="match"
+    :class="{ 'match--wide': isWide }"
+    :style="{
+      '--plate-cols': Math.min(Math.max(opponents.length, 1), opponents.length > 3 ? 4 : 3),
+    }"
+  >
     <CaptureToast :capture="lastCapture" />
-
     <ReconnectBanner v-if="ws" :status="ws.status.value" />
 
-    <SpectatorBadge v-if="isSpectator && gameState" />
-
-    <div
-      v-if="gameState"
-      class="w-full max-w-(--board-width) flex flex-col items-center gap-3 sm:gap-4"
-    >
-      <GameControls
-        v-if="mySeat !== null"
-        :state="gameState"
-        :my-seat="mySeat"
-        :legal-token-ids="legalTokenIds"
-        :action-locked="isActionLocked"
-        :seat-connected="seatConnectionState.get(gameState?.activeSeat ?? -1) ?? true"
-      />
-
-      <div class="relative w-full aspect-square max-w-(--board-width)">
-        <BoardView
-          class="w-full h-full"
-          :board-size="gameState.seats.length"
-          :local-seat="mySeat ?? undefined"
-          :tokens="gameState.tokens"
-          :legal-token-ids="legalTokenIds"
-          :animating-token-id="stackingTokenId ?? animating?.tokenId"
-          :hidden-stack-badge-cell-id="hiddenStackBadgeCellId"
-          :seats="gameState.seats"
-          @move="onMove"
-        />
-        <div
-          class="absolute left-1/2 top-1/2 w-[7%] aspect-square -translate-x-1/2 -translate-y-1/2"
+    <header class="match-top">
+      <router-link
+        to="/"
+        class="d-btn d-btn--icon"
+        :aria-label="t('nav.home')"
+        :title="t('nav.home')"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="rtl:-scale-x-100"
         >
-          <BoardDice
-            :value="lastRolledValue"
-            :roll-nonce="rollNonce"
-            :can-roll="canRoll"
-            :color="activeSeatColor"
-            @roll="onRoll"
+          <path d="M14 4.5h3.5a2 2 0 012 2v11a2 2 0 01-2 2H14" />
+          <path d="M10 8l-4 4 4 4" />
+          <path d="M6.5 12H15" />
+        </svg>
+      </router-link>
+      <div class="flex items-center gap-2">
+        <SoundToggle />
+        <ThemeSelect />
+      </div>
+    </header>
+
+    <template v-if="gameState">
+      <div class="opponents">
+        <section class="rail rail--start">
+          <SeatPlate
+            v-for="seat in railStart"
+            :key="seat.index"
+            v-bind="plateProps(seat)"
+            :variant="plateVariant"
           />
+        </section>
+        <section class="rail rail--end">
+          <SeatPlate
+            v-for="seat in railEnd"
+            :key="seat.index"
+            v-bind="plateProps(seat)"
+            :variant="plateVariant"
+          />
+        </section>
+      </div>
+
+      <div class="stage">
+        <div class="board-box">
+          <BoardView
+            :board-size="gameState.seats.length"
+            :local-seat="mySeat ?? undefined"
+            :tokens="gameState.tokens"
+            :legal-token-ids="legalTokenIds"
+            :ghost-cells="ghostCells"
+            :ghost-color="activeSeatColor"
+            :animating-token-id="stackingTokenId ?? animating?.tokenId"
+            :moving-path="movingPath"
+            :hidden-stack-badge-cell-id="hiddenStackBadgeCellId"
+            :seats="gameState.seats"
+            @move="onMove"
+          >
+            <template v-if="isSpectator" #center>
+              <BoardDice
+                :value="lastRolledValue"
+                :roll-nonce="rollNonce"
+                :can-roll="false"
+                :color="activeSeatColor"
+                :interactive="false"
+              />
+            </template>
+          </BoardView>
         </div>
       </div>
 
-      <TurnTimer :deadline="deadline" />
-    </div>
+      <section class="sheet glass-strong">
+        <template v-if="mySeat !== null && !isSpectator && mySeatData">
+          <GameControls
+            :state="gameState"
+            :my-seat="mySeat"
+            :legal-token-ids="legalTokenIds"
+            :action-locked="isActionLocked"
+          />
+          <div class="sheet-row">
+            <SeatPlate v-bind="plateProps(mySeatData)" variant="self" you />
+            <div class="sheet-dice">
+              <BoardDice
+                :value="lastRolledValue"
+                :roll-nonce="rollNonce"
+                :can-roll="canRoll"
+                :color="activeSeatColor"
+                @roll="onRoll"
+              />
+            </div>
+          </div>
+        </template>
+        <SpectatorBadge v-else />
+      </section>
+    </template>
 
-    <p v-else class="text-body-sm text-text-muted font-sans">{{ t("match.loadingGame") }}</p>
+    <p v-else class="match-loading text-body-sm text-text-muted">{{ t("match.loadingGame") }}</p>
 
     <details
       v-if="isDev && mySeat !== null"
       dir="ltr"
-      class="fixed bottom-4 left-4 z-50 font-sans text-body-sm"
+      class="fixed top-16 left-3 z-50 font-sans text-body-sm"
     >
       <summary
         class="cursor-pointer list-none rounded border border-border bg-surface-card px-3 py-1.5 text-text-muted shadow-sm select-none hover:bg-surface-muted"
@@ -382,7 +505,7 @@ onUnmounted(() => {
         🐛 Debug
       </summary>
       <div
-        class="absolute bottom-full left-0 mb-1 flex w-max flex-col gap-1 rounded border border-border bg-surface-card p-1 shadow-sm"
+        class="absolute top-full left-0 mt-1 flex w-max flex-col gap-1 rounded border border-border bg-surface-card p-1 shadow-sm"
       >
         <button
           v-for="scenario in debugScenarios"
@@ -427,3 +550,118 @@ onUnmounted(() => {
     </details>
   </main>
 </template>
+
+<style scoped>
+/*
+ * Phone: top bar, opponents strip, board, bottom sheet — one screen, no scroll.
+ * Wide (landscape tablet, desktop): rails on both sides of the board, the sheet
+ * at the bottom of the end rail. Grid columns follow the writing direction, so
+ * the chrome flips in RTL while the board itself never mirrors.
+ */
+.match {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "top" "plates" "stage" "sheet";
+  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+.match-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.opponents {
+  grid-area: plates;
+  display: grid;
+  grid-template-columns: repeat(var(--plate-cols), minmax(0, 1fr));
+  gap: 8px;
+}
+.rail {
+  display: contents;
+}
+
+.stage {
+  grid-area: stage;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.board-box {
+  width: min(100cqw, 100cqh);
+}
+
+.sheet {
+  grid-area: sheet;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 18px 20px;
+  border-radius: var(--radius-sheet);
+}
+.sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sheet-dice {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  margin-inline-end: 6px;
+}
+
+.match-loading {
+  grid-area: stage;
+  place-self: center;
+}
+
+.match--wide {
+  /* The board column is as large as the height allows, leaving the rails at
+     least 170 px each; the rails share what is left. */
+  --board-size: min(calc(100dvh - 104px), calc(100vw - 2 * 170px - 96px));
+  grid-template-columns: minmax(0, 1fr) var(--board-size) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top top top"
+    "start stage end"
+    "start stage sheet";
+  gap: 16px 24px;
+  padding: 18px 24px;
+}
+.match--wide .opponents {
+  display: contents;
+}
+.match--wide .rail {
+  width: 100%;
+  max-width: 320px;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.match--wide .rail--start {
+  grid-area: start;
+}
+.match--wide .rail--end {
+  grid-area: end;
+}
+.match--wide .sheet {
+  align-self: end;
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+}
+</style>

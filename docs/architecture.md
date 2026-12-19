@@ -187,13 +187,13 @@ Layered folders, feature-sliced style. Keep imports pointing down the table
 
 | Folder            | Contents                                                                                                                    |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `app/`            | `App.vue`, full-screen `AppBackground.vue`.                                                                                 |
+| `app/`            | `App.vue`, `AppBackground.vue` (drawn SVG landscape).                                                                       |
 | `pages/`          | Routes: Home, Room (lobby), Match, PostGame, HowToPlay, About.                                                              |
-| `features/match/` | Dice, controls, turn timer, capture toast, reconnect banner, standings, `use-game-animation.ts`.                            |
-| `entities/game/`  | `BoardView.vue` (SVG board) and `board-geometry.ts`.                                                                        |
+| `features/match/` | Dice, status text, seat plates, turn timer ring, capture toast, reconnect banner, standings, `use-game-animation.ts`.       |
+| `entities/game/`  | `BoardView.vue` (board + HTML token layer), `BoardArt.vue` (static SVG) and `board-geometry.ts`.                            |
 | `shared/`         | `api/` (HTTP client), `lib/` (ws, sound, theme, player name), `ui/` (D* primitives, header, selectors), `i18n/`, `config/`. |
 | `stores/`         | Pinia: `session` (token, playerId), `game-result`.                                                                          |
-| `styles/`         | `main.css` (tokens, theme), `button.css`, `background.css`.                                                                 |
+| `styles/`         | `main.css` (Grove tokens, theme, utilities), `button.css`.                                                                  |
 
 ### Routes
 
@@ -223,7 +223,8 @@ Layered folders, feature-sliced style. Keep imports pointing down the table
 
 ### Other client systems
 
-Theme, design tokens, i18n/RTL, sound and backgrounds: see [ui.md](ui.md).
+Design, tokens, match layout, i18n/RTL, sound and performance rules: see
+[ui.md](ui.md).
 
 `@tanstack/vue-query` is installed and registered but no query uses it yet.
 

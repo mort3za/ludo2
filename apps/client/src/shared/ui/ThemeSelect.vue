@@ -18,65 +18,36 @@ const label = computed(() => `${t("nav.theme")}: ${t(`nav.themes.${theme.value}`
 <template>
   <button
     type="button"
-    class="d-btn d-btn--tertiary"
+    class="d-btn d-btn--icon"
     :aria-label="label"
     :title="label"
     @click="cycleTheme"
   >
-    <!-- System: monitor -->
     <svg
-      v-if="theme === 'system'"
       width="20"
       height="20"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="1.75"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <rect x="2" y="3" width="20" height="14" rx="2" />
-      <line x1="8" y1="21" x2="16" y2="21" />
-      <line x1="12" y1="17" x2="12" y2="21" />
-    </svg>
-    <!-- Light: sun -->
-    <svg
-      v-else-if="theme === 'light'"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-    </svg>
-    <!-- Dark: moon -->
-    <svg
-      v-else
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      <!-- System: half-filled circle -->
+      <template v-if="theme === 'system'">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 4a8 8 0 010 16z" fill="currentColor" stroke="none" />
+      </template>
+      <!-- Light: sun -->
+      <template v-else-if="theme === 'light'">
+        <circle cx="12" cy="12" r="3.8" />
+        <path
+          d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"
+        />
+      </template>
+      <!-- Dark: moon -->
+      <path v-else d="M19.5 14.6A7.8 7.8 0 019.4 4.5a7.8 7.8 0 1010.1 10.1z" />
     </svg>
   </button>
 </template>

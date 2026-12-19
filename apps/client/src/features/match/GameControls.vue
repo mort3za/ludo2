@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { playerColorHex } from "@/entities/game/board-geometry";
 import type { GameState } from "@ludo/shared";
 
 const props = defineProps<{
@@ -9,7 +8,6 @@ const props = defineProps<{
   mySeat: number;
   legalTokenIds: string[];
   actionLocked: boolean;
-  seatConnected?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -18,10 +16,6 @@ const isMyTurn = computed(() => props.state.activeSeat === props.mySeat);
 
 const activeSeat = computed(() =>
   props.state.seats.find((s) => s.index === props.state.activeSeat),
-);
-
-const activeSeatColor = computed(() =>
-  activeSeat.value ? playerColorHex(activeSeat.value.color) : "#888",
 );
 
 const activeSeatIsBot = computed(() => activeSeat.value?.isBot ?? false);
@@ -68,26 +62,18 @@ const statusText = computed(() => {
       return t("match.yourTurnMove");
   }
 });
+
+/** Second line while picking: which value the player is moving. */
+const hint = computed(() =>
+  myPlace.value === null && phase.value === "pick" && props.state.diceValue
+    ? t("match.youRolled", { value: props.state.diceValue })
+    : "",
+);
 </script>
 
 <template>
-  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full">
-    <p
-      class="text-xs sm:text-body-sm text-text-muted font-sans flex items-center gap-1.5 flex-1 min-w-0"
-    >
-      <span
-        class="inline-block size-2 sm:size-3 rounded-full shrink-0"
-        :class="{ 'animate-pulse': activeSeatIsBot && phase === 'waiting' }"
-        :style="{ backgroundColor: activeSeatColor }"
-      ></span>
-      <span class="truncate">{{ statusText }}</span>
-      <span
-        v-if="!seatConnected"
-        class="ms-auto text-caption text-text-muted whitespace-nowrap"
-        :title="t('match.playerDisconnected')"
-      >
-        {{ t("match.away") }}
-      </span>
-    </p>
+  <div class="min-w-0" aria-live="polite">
+    <p class="text-title font-[620] text-text-primary">{{ statusText }}</p>
+    <p v-if="hint" class="mt-1 text-body-sm text-text-muted">{{ hint }}</p>
   </div>
 </template>

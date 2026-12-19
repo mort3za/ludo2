@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Создание…",
-    "error": "Что-то пошло не так"
+    "error": "Что-то пошло не так",
+    "tagline": "Спокойная гонка домой для 2–8 игроков. Поделитесь ссылкой — регистрация не нужна."
   },
   "playerName": {
     "edit": "Изменить имя",
@@ -50,7 +51,9 @@
     "settings": "Настройки игры",
     "imReady": "Я готов",
     "youreReady": "Вы готовы",
-    "startGame": "Начать игру"
+    "startGame": "Начать игру",
+    "players": "Игроки",
+    "playerCount": "{count} из {capacity}"
   },
   "match": {
     "theirTurn": "Их ход",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Только один ход — выбираем автоматически…",
     "yourTurnMove": "Ваш ход — передвиньте фишку!",
     "aiThinking": "Игрок {seat} (ИИ) думает…",
-    "away": "(отошёл)",
+    "away": "Отошёл",
     "playerDisconnected": "Игрок отключился",
     "roll": "Бросок",
     "loadingGame": "Загрузка игры…",
     "captureSentHome": "Фишка {color} отправлена домой",
     "secondsSuffix": "с",
-    "youFinished": "Ваше место: {place} — смотрите за остальными"
+    "youFinished": "Ваше место: {place} — смотрите за остальными",
+    "moveToken": "Передвинуть фишку: {color}",
+    "rollDice": "Бросить кубик",
+    "dice": "Кубик",
+    "ai": "ИИ",
+    "you": "вы",
+    "tokensHome": "Фишек дома: {count} из 4",
+    "youRolled": "Выпало {value}. Нажмите на фишку с кольцом."
   },
   "spectator": {
     "badge": "Наблюдение",

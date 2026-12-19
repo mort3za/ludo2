@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Criando…",
-    "error": "Algo deu errado"
+    "error": "Algo deu errado",
+    "tagline": "Uma corrida tranquila para casa para 2 a 8 jogadores. Compartilhe um link, sem cadastro."
   },
   "playerName": {
     "edit": "Editar o seu nome",
@@ -50,7 +51,9 @@
     "settings": "Configurações do jogo",
     "imReady": "Estou pronto",
     "youreReady": "Você está pronto",
-    "startGame": "Iniciar jogo"
+    "startGame": "Iniciar jogo",
+    "players": "Jogadores",
+    "playerCount": "{count} de {capacity}"
   },
   "match": {
     "theirTurn": "Vez deles",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Apenas uma jogada — escolhendo automaticamente…",
     "yourTurnMove": "Sua vez — mova uma peça!",
     "aiThinking": "O jogador {seat} (IA) está pensando…",
-    "away": "(ausente)",
+    "away": "Ausente",
     "playerDisconnected": "Jogador desconectado",
     "roll": "Lançar",
     "loadingGame": "Carregando jogo…",
     "captureSentHome": "A peça de {color} foi enviada de volta à base",
     "secondsSuffix": "s",
-    "youFinished": "Você terminou em {place} lugar — assistindo aos outros"
+    "youFinished": "Você terminou em {place} lugar — assistindo aos outros",
+    "moveToken": "Mover a peça de {color}",
+    "rollDice": "Lançar o dado",
+    "dice": "Dado",
+    "ai": "IA",
+    "you": "você",
+    "tokensHome": "{count} de 4 peças em casa",
+    "youRolled": "Você tirou {value}. Toque em uma peça com anel."
   },
   "spectator": {
     "badge": "Assistindo",

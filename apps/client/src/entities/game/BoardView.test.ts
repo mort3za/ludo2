@@ -1,6 +1,8 @@
 import { createApp, nextTick } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Seat, Token } from "@ludo/shared";
+import { createI18n } from "vue-i18n";
+import en from "@/shared/i18n/locales/en.json";
 import { computeBoardLayout } from "./board-geometry";
 import BoardView from "./BoardView.vue";
 
@@ -15,6 +17,8 @@ const tokens: Token[] = [
   { id: "b1", color: "blue", cell: "T/8" },
   { id: "r1", color: "red", cell: "T/8" },
 ];
+
+const i18n = createI18n({ legacy: false, locale: "en", messages: { en } });
 
 const mountedApps: Array<{ unmount: () => void }> = [];
 
@@ -40,6 +44,7 @@ async function renderBoard(options?: {
     hiddenStackBadgeCellId: options?.hiddenStackBadgeCellId,
     animatingTokenId: options?.animatingTokenId,
   });
+  app.use(i18n);
   mountedApps.push(app);
   app.mount(container);
   await nextTick();
@@ -48,22 +53,13 @@ async function renderBoard(options?: {
 }
 
 function hasStackBadge(container: HTMLElement) {
-  return [...container.querySelectorAll("text")].some(
-    (element) => element.textContent?.trim() === "2",
-  );
+  return container.querySelector('[data-stack-count="2"]') !== null;
 }
 
-/**
- * Token positions live on the wrapping <g>'s `transform: translate(Xpx, Ypx)`
- * (GPU-composited), not the circle's cx/cy. Read them back as `x,y` strings.
- */
-function tokenPositions(container: HTMLElement): string[] {
-  return [...container.querySelectorAll('circle[stroke="var(--color-board-ink)"]')].map(
-    (circle) => {
-      const transform = (circle.parentElement as Element | null)?.getAttribute("style") ?? "";
-      const match = transform.match(/translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\s*\)/);
-      return match ? `${match[1]},${match[2]}` : "";
-    },
+/** The cell each token is drawn on (after the finished-token fan-out). */
+function tokenCells(container: HTMLElement): string[] {
+  return [...container.querySelectorAll<HTMLElement>("[data-token]")].map(
+    (el) => el.dataset.cell ?? "",
   );
 }
 
@@ -96,10 +92,10 @@ describe("BoardView", () => {
       ],
     });
 
-    const positions = tokenPositions(container);
-    const expectedPositions = computeBoardLayout(4).homes[0]!.map((cell) => `${cell.x},${cell.y}`);
+    const cells = tokenCells(container);
+    const expectedCells = computeBoardLayout(4).homes[0]!.map((cell) => cell.id);
 
-    expect(new Set(positions)).toEqual(new Set(expectedPositions));
+    expect(new Set(cells)).toEqual(new Set(expectedCells));
     expect(hasStackBadge(container)).toBe(false);
   });
 
@@ -112,13 +108,11 @@ describe("BoardView", () => {
       ],
     });
 
-    const positions = tokenPositions(container);
+    const cells = tokenCells(container);
     const homeCells = computeBoardLayout(4).homes[0]!;
-    const expectedPositions = [homeCells[1]!, homeCells[2]!, homeCells[3]!].map(
-      (cell) => `${cell.x},${cell.y}`,
-    );
+    const expectedCells = [homeCells[1]!, homeCells[2]!, homeCells[3]!].map((cell) => cell.id);
 
-    expect(new Set(positions)).toEqual(new Set(expectedPositions));
+    expect(new Set(cells)).toEqual(new Set(expectedCells));
     expect(hasStackBadge(container)).toBe(false);
   });
 });

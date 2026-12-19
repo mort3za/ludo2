@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Aanmaken…",
-    "error": "Er ging iets mis"
+    "error": "Er ging iets mis",
+    "tagline": "Een rustige race naar huis voor 2 tot 8 spelers. Deel één link, zonder account."
   },
   "playerName": {
     "edit": "Je naam bewerken",
@@ -50,7 +51,9 @@
     "settings": "Spelinstellingen",
     "imReady": "Ik ben klaar",
     "youreReady": "Je bent klaar",
-    "startGame": "Spel starten"
+    "startGame": "Spel starten",
+    "players": "Spelers",
+    "playerCount": "{count} van {capacity}"
   },
   "match": {
     "theirTurn": "Hun beurt",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Maar één zet — automatisch kiezen…",
     "yourTurnMove": "Jouw beurt — verplaats een pion!",
     "aiThinking": "Speler {seat} (AI) is aan het nadenken…",
-    "away": "(afwezig)",
+    "away": "Afwezig",
     "playerDisconnected": "Speler verbinding verbroken",
     "roll": "Gooien",
     "loadingGame": "Spel laden…",
     "captureSentHome": "De pion van {color} is naar huis gestuurd",
     "secondsSuffix": "s",
-    "youFinished": "Je bent {place} geworden — je kijkt naar de rest"
+    "youFinished": "Je bent {place} geworden — je kijkt naar de rest",
+    "moveToken": "Verplaats pion: {color}",
+    "rollDice": "Gooi de dobbelsteen",
+    "dice": "Dobbelsteen",
+    "ai": "AI",
+    "you": "jij",
+    "tokensHome": "{count} van 4 pionnen thuis",
+    "youRolled": "Je gooide {value}. Tik op een pion met een ring."
   },
   "spectator": {
     "badge": "Toeschouwer",

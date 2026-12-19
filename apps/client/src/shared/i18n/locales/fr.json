@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Création…",
-    "error": "Une erreur est survenue"
+    "error": "Une erreur est survenue",
+    "tagline": "Une course tranquille vers la maison pour 2 à 8 joueurs. Partagez un lien, sans inscription."
   },
   "playerName": {
     "edit": "Modifier votre nom",
@@ -50,7 +51,9 @@
     "settings": "Paramètres du jeu",
     "imReady": "Je suis prêt",
     "youreReady": "Vous êtes prêt",
-    "startGame": "Démarrer la partie"
+    "startGame": "Démarrer la partie",
+    "players": "Joueurs",
+    "playerCount": "{count} sur {capacity}"
   },
   "match": {
     "theirTurn": "Leur tour",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Un seul coup — sélection automatique…",
     "yourTurnMove": "À vous — déplacez un pion !",
     "aiThinking": "Le joueur {seat} (IA) réfléchit…",
-    "away": "(absent)",
+    "away": "Absent",
     "playerDisconnected": "Joueur déconnecté",
     "roll": "Lancer",
     "loadingGame": "Chargement de la partie…",
     "captureSentHome": "Le pion de {color} est renvoyé à la base",
     "secondsSuffix": "s",
-    "youFinished": "Tu as fini {place} — tu regardes les autres"
+    "youFinished": "Tu as fini {place} — tu regardes les autres",
+    "moveToken": "Déplacer le pion de {color}",
+    "rollDice": "Lancer le dé",
+    "dice": "Dé",
+    "ai": "IA",
+    "you": "toi",
+    "tokensHome": "{count} pions sur 4 à la maison",
+    "youRolled": "Tu as fait {value}. Touche un pion entouré."
   },
   "spectator": {
     "badge": "Spectateur",
