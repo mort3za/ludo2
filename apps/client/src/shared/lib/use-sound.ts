@@ -95,6 +95,8 @@ interface AudioSessionNavigator {
 const DECODE_RATE = 48_000;
 /** A sound starts this far ahead on the audio clock, so its start time is exact. */
 const START_AHEAD_S = 0.01;
+/** A context whose clock has not moved for this long between two gestures is dead. */
+const DEAD_CLOCK_MS = 500;
 
 /** Decoded files of the current pack, loaded once. */
 let buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
@@ -104,6 +106,8 @@ let decoder: OfflineAudioContext | null = null;
  * closed when the page hides or the game is muted. See `sleep`.
  */
 let context: AudioContext | null = null;
+/** The context's clock at a gesture, to see if it moves. See `clockStopped`. */
+let clockSample = { at: 0, time: 0 };
 
 function load(name: SoundName): Promise<AudioBuffer | null> {
   let buffer = buffers.get(name);
@@ -131,6 +135,7 @@ function loadPack(): void {
  */
 function wake(): void {
   if (muted.value) return;
+  if (context && clockStopped(context)) sleep();
   if (!context) {
     const session = (navigator as AudioSessionNavigator).audioSession;
     if (session) session.type = "playback";
@@ -140,8 +145,24 @@ function wake(): void {
       if ((ctx.state as string) === "interrupted" && context === ctx) sleep();
     };
     context = ctx;
+    clockSample = { at: performance.now(), time: ctx.currentTime };
   }
   if (context.state !== "running") void context.resume().catch(() => {});
+}
+
+/**
+ * True when the clock of the context has not moved since a gesture at least
+ * `DEAD_CLOCK_MS` ago. After an app switch iOS can give a new context that
+ * never plays, whatever its state says; a context with no sound output has a
+ * clock that stands still. The next fresh context plays. Checked only at
+ * gestures, so the events of one tap never replace the context they made.
+ */
+function clockStopped(ctx: AudioContext): boolean {
+  const now = performance.now();
+  if (now - clockSample.at < DEAD_CLOCK_MS) return false;
+  const stopped = ctx.currentTime === clockSample.time;
+  clockSample = { at: now, time: ctx.currentTime };
+  return stopped;
 }
 
 /**

@@ -211,6 +211,37 @@ describe("sound engine", () => {
     expect(contexts).toHaveLength(2);
     expect(contexts[1]!.state).toBe("running");
   });
+
+  // After an app switch iOS can give a context that says "running" but never
+  // plays. Its clock stands still; only a fresh context plays again.
+  it("replaces a context whose clock stood still since the last tap", async () => {
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { playSound } = await import("./use-sound");
+    await tap();
+    now += 100;
+    await tap(); // the same touch: too soon to judge the clock
+    expect(contexts).toHaveLength(1);
+
+    now += 1000;
+    await tap(); // the clock did not move in 1.1 s
+    expect(contexts[0]!.state).toBe("closed");
+    expect(contexts).toHaveLength(2);
+    expect(contexts[1]!.state).toBe("running");
+    expect(await playSound("diceRoll")).not.toBeNull();
+  });
+
+  it("keeps a context whose clock moves", async () => {
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    await import("./use-sound");
+    await tap();
+    now += 1000;
+    contexts[0]!.currentTime += 1;
+    await tap();
+    expect(contexts).toHaveLength(1);
+    expect(contexts[0]!.state).toBe("running");
+  });
 });
 
 describe("sound packs", () => {

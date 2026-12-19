@@ -28,6 +28,11 @@ Play every game sound on one `AudioContext`
   iOS a context that was running through a lock or an app switch can stay
   silent until the tab is closed, even across reloads (seen on the user's
   iPhone, 2026-12-19; WebKit bugs 276016, 283419).
+- Replace a context whose clock (`currentTime`) has not moved since a gesture
+  at least 500 ms ago. After an app switch the first new context could still
+  be silent, and only a mute and unmute (a second fresh context) brought sound
+  back. A context with no sound output has a clock that stands still, whatever
+  its state says.
 - Decode each file of the pack once, at app start, on a small
   `OfflineAudioContext`. Each play is a one-shot `AudioBufferSourceNode`.
 - Start a sound 10 ms ahead on the audio clock and return `audibleAt`: the
@@ -41,7 +46,11 @@ Play every game sound on one `AudioContext`
 
 - The dice throw starts at the moment its sound is heard, within one frame.
 - After the page comes back, sound needs one tap first. A spectator who never
-  taps hears nothing until then.
+  taps hears nothing until then. If iOS gives a silent context, sound comes
+  back one tap later.
+- Where a browser has no audio output (headless test browsers), the clock
+  never moves, so each tap after a pause makes a new context. This does no
+  harm.
 - No media elements, so the iPhone slowdown from 0004 (one live media session
   per play) cannot come back.
 - iOS 16 and older have no audio session API: there the silent switch mutes the
