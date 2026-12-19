@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "생성 중…",
-    "error": "문제가 발생했습니다"
+    "error": "문제가 발생했습니다",
+    "tagline": "2~8명이 즐기는 느긋한 레이스 게임. 링크 하나만 공유하세요 — 가입은 필요 없어요."
   },
   "playerName": {
     "edit": "이름 편집",
@@ -50,7 +51,9 @@
     "settings": "게임 설정",
     "imReady": "준비 완료",
     "youreReady": "준비되었습니다",
-    "startGame": "게임 시작"
+    "startGame": "게임 시작",
+    "players": "플레이어",
+    "playerCount": "{capacity}명 중 {count}명"
   },
   "match": {
     "theirTurn": "상대 턴",
@@ -60,13 +63,20 @@
     "onlyOneMove": "수가 하나뿐 — 자동으로 선택합니다…",
     "yourTurnMove": "당신 차례 — 말을 움직이세요!",
     "aiThinking": "플레이어 {seat}(AI)가 생각하는 중…",
-    "away": "(자리 비움)",
+    "away": "자리 비움",
     "playerDisconnected": "플레이어 연결이 끊겼습니다",
     "roll": "굴리기",
     "loadingGame": "게임을 불러오는 중…",
     "captureSentHome": "{color}의 말이 집으로 돌아갔습니다",
     "secondsSuffix": "초",
-    "youFinished": "{place}로 완주 — 다른 플레이어 관전 중"
+    "youFinished": "{place}로 완주 — 다른 플레이어 관전 중",
+    "moveToken": "{color} 말 움직이기",
+    "rollDice": "주사위 굴리기",
+    "dice": "주사위",
+    "ai": "AI",
+    "you": "나",
+    "tokensHome": "말 4개 중 {count}개 도착",
+    "youRolled": "주사위 눈: {value}. 링이 있는 말을 탭하세요."
   },
   "spectator": {
     "badge": "관전 중",

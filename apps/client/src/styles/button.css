@@ -1,37 +1,87 @@
+/* Buttons. Pills everywhere; one accent (primary), quiet glass for the rest.
+   Press feedback is a transform only, and hover effects only exist on devices
+   that really hover (no sticky hover on touch). */
 .d-btn {
-  @apply inline-flex items-center justify-center font-sans font-medium text-sm tracking-wide transition-colors cursor-pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.d-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.d-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .d-btn--primary {
-  @apply bg-accent text-on-accent rounded-pill px-4 py-1.5;
-}
-
-.d-btn--ghost {
-  @apply text-accent border border-accent rounded-pill px-4 py-1.5;
-  background: var(--color-surface-secondary);
-}
-
-.d-btn--tertiary {
-  @apply px-4 py-1.5;
-  background: var(--color-surface-card);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  border-radius: 32px;
-}
-
-.d-btn--tertiary:hover {
+  min-height: 52px;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  border-color: var(--color-accent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 8px 20px -10px rgba(31, 58, 20, 0.6);
 }
 
-.d-btn--circle {
-  @apply p-0 rounded-full;
-  width: 28px;
-  height: 28px;
-  line-height: 1;
+html[data-theme="dark"] .d-btn--primary {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 8px 24px -10px rgba(168, 212, 140, 0.35);
 }
 
+.d-btn--quiet {
+  background: var(--color-glass);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+}
+
+.d-btn--ok {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+/* Round 44 px icon button on glass. */
+.d-btn--icon {
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--color-glass);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+}
+
+.d-btn:disabled,
 .d-btn--disabled {
-  @apply opacity-50 cursor-not-allowed;
+  background: var(--color-fill-2);
+  color: var(--color-text-faint);
+  box-shadow: none;
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .d-btn--quiet:hover:not(:disabled),
+  .d-btn--icon:hover:not(:disabled) {
+    background: var(--color-glass-strong);
+  }
 }

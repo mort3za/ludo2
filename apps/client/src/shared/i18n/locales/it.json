@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Creazione…",
-    "error": "Qualcosa è andato storto"
+    "error": "Qualcosa è andato storto",
+    "tagline": "Una corsa tranquilla verso casa per 2-8 giocatori. Condividi un link, senza registrazione."
   },
   "playerName": {
     "edit": "Modifica il tuo nome",
@@ -50,7 +51,9 @@
     "settings": "Impostazioni di gioco",
     "imReady": "Sono pronto",
     "youreReady": "Sei pronto",
-    "startGame": "Inizia la partita"
+    "startGame": "Inizia la partita",
+    "players": "Giocatori",
+    "playerCount": "{count} su {capacity}"
   },
   "match": {
     "theirTurn": "Il loro turno",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Una sola mossa: scelta automatica…",
     "yourTurnMove": "Tocca a te: muovi una pedina!",
     "aiThinking": "Il giocatore {seat} (IA) sta pensando…",
-    "away": "(assente)",
+    "away": "Assente",
     "playerDisconnected": "Giocatore disconnesso",
     "roll": "Tira",
     "loadingGame": "Caricamento partita…",
     "captureSentHome": "La pedina di {color} è stata rimandata alla base",
     "secondsSuffix": "s",
-    "youFinished": "Hai finito {place} — guardi gli altri"
+    "youFinished": "Hai finito {place} — guardi gli altri",
+    "moveToken": "Muovi la pedina: {color}",
+    "rollDice": "Tira il dado",
+    "dice": "Dado",
+    "ai": "IA",
+    "you": "tu",
+    "tokensHome": "{count} pedine su 4 a casa",
+    "youRolled": "Hai fatto {value}. Tocca una pedina cerchiata."
   },
   "spectator": {
     "badge": "In osservazione",

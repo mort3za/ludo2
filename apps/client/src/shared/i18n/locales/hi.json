@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "बनाया जा रहा है…",
-    "error": "कुछ गलत हो गया"
+    "error": "कुछ गलत हो गया",
+    "tagline": "2 से 8 खिलाड़ियों के लिए घर तक की एक शांत दौड़। बस एक लिंक साझा करें — साइन-अप नहीं।"
   },
   "playerName": {
     "edit": "अपना नाम संपादित करें",
@@ -50,7 +51,9 @@
     "settings": "गेम सेटिंग्स",
     "imReady": "मैं तैयार हूँ",
     "youreReady": "आप तैयार हैं",
-    "startGame": "खेल शुरू करें"
+    "startGame": "खेल शुरू करें",
+    "players": "खिलाड़ी",
+    "playerCount": "{capacity} में से {count}"
   },
   "match": {
     "theirTurn": "उनकी बारी",
@@ -60,13 +63,20 @@
     "onlyOneMove": "केवल एक चाल — अपने आप चुनी जा रही है…",
     "yourTurnMove": "आपकी बारी — एक गोटी चलाएँ!",
     "aiThinking": "खिलाड़ी {seat} (एआई) सोच रहा है…",
-    "away": "(अनुपस्थित)",
+    "away": "अनुपस्थित",
     "playerDisconnected": "खिलाड़ी डिस्कनेक्ट हो गया",
     "roll": "फेंकें",
     "loadingGame": "खेल लोड हो रहा है…",
     "captureSentHome": "{color} की गोटी घर भेज दी गई",
     "secondsSuffix": "से",
-    "youFinished": "आप {place} स्थान पर रहे — बाकी को देख रहे हैं"
+    "youFinished": "आप {place} स्थान पर रहे — बाकी को देख रहे हैं",
+    "moveToken": "{color} की गोटी चलाएँ",
+    "rollDice": "पासा फेंकें",
+    "dice": "पासा",
+    "ai": "एआई",
+    "you": "आप",
+    "tokensHome": "4 में से {count} गोटियाँ घर पहुँचीं",
+    "youRolled": "आपने {value} फेंका। घेरे वाली गोटी पर टैप करें।"
   },
   "spectator": {
     "badge": "दर्शक",

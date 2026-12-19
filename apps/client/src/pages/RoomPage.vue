@@ -43,13 +43,56 @@ const canStart = computed(
   () => isOwner.value && players.value.length >= 2 && players.value.every((p) => p.ready),
 );
 
+/** The setup list shows joiners and bots; the owner is not listed. */
 const visiblePlayers = computed(() => {
   return players.value.filter((p) => p.playerId !== ownerId.value);
 });
 
+/** House rules, in display order, with their test ids. */
+const OPTION_ROWS = [
+  {
+    key: "wallEnabled",
+    label: "room.wallFeature",
+    hint: "room.wallFeatureHint",
+    testid: "wall-toggle",
+  },
+  {
+    key: "autoMoveEnabled",
+    label: "room.autoMove",
+    hint: "room.autoMoveHint",
+    testid: "auto-move-toggle",
+  },
+  {
+    key: "timerEnabled",
+    label: "room.turnTimer",
+    hint: "room.turnTimerHint",
+    testid: "timer-toggle",
+  },
+  {
+    key: "startGuardEnabled",
+    label: "room.startGuard",
+    hint: "room.startGuardHint",
+    testid: "start-guard-toggle",
+  },
+  {
+    key: "consecutiveSixLimitEnabled",
+    label: "room.consecutiveSixLimit",
+    hint: "room.consecutiveSixLimitHint",
+    testid: "consecutive-six-limit-toggle",
+  },
+] as const satisfies readonly {
+  key: keyof GameOptions;
+  label: string;
+  hint: string;
+  testid: string;
+}[];
+
+function initialOf(name: string): string {
+  return name.trim().charAt(0).toUpperCase() || "?";
+}
+
 const shareLink = computed(() => `${globalThis.location.origin}/room/${props.roomId}`);
 const copied = ref(false);
-const showSettings = ref(false);
 
 function copyLink() {
   navigator.clipboard.writeText(shareLink.value);
@@ -181,306 +224,438 @@ const canAddBot = computed(
 </script>
 
 <template>
-  <main class="flex-1 flex items-center justify-center py-4">
+  <main class="room">
     <ReconnectBanner v-if="ws && !roomGone" :status="ws.status.value" />
 
-    <DCard v-if="roomGone" class="p-8 w-full max-w-sm" data-testid="room-gone">
-      <p class="text-body-sm text-text-primary font-sans text-center mb-2">
+    <DCard v-if="roomGone" strong class="room-note" data-testid="room-gone">
+      <p class="text-title text-center">
         {{ roomGone === "expired" ? t("room.expired") : t("room.notFound") }}
       </p>
-      <p class="text-caption text-text-muted font-sans text-center mb-6">
-        {{ t("room.expiredHint") }}
-      </p>
+      <p class="mt-2 mb-6 text-center text-body-sm text-text-muted">{{ t("room.expiredHint") }}</p>
       <DButton class="w-full" data-testid="room-gone-play" @click="router.push({ name: 'home' })">
         {{ t("common.play") }}
       </DButton>
     </DCard>
 
-    <DCard v-else-if="connecting && !joined" class="p-8 w-full max-w-sm">
-      <p class="text-body-sm text-text-muted font-sans text-center">{{ t("room.joining") }}</p>
+    <DCard v-else-if="connecting && !joined" strong class="room-note">
+      <p class="text-center text-body-sm text-text-muted">{{ t("room.joining") }}</p>
     </DCard>
 
-    <DCard v-else-if="!joined" class="p-8 w-full max-w-sm">
-      <p
-        v-if="joinError"
-        class="text-caption text-danger font-sans text-center"
-        data-testid="join-error"
-      >
+    <DCard v-else-if="!joined" strong class="room-note">
+      <p v-if="joinError" class="text-center text-caption text-danger" data-testid="join-error">
         {{ joinError }}
       </p>
     </DCard>
 
-    <!-- Lobby view after joining -->
-    <DCard v-else class="bg-frost rounded-lg p-8 w-full max-w-sm">
-      <h2 class="text-heading font-sans text-text-primary text-center mb-6">
-        {{ t("room.title") }}
-      </h2>
+    <template v-else>
+      <div class="room-body">
+        <h2 class="px-2 text-heading font-[640]">{{ t("room.title") }}</h2>
 
-      <div class="mb-6">
-        <p class="text-body-sm text-text-muted font-sans mb-2">
-          {{ t("room.sharePrompt") }}
-        </p>
-        <div class="flex items-center gap-2">
-          <DButton class="w-full" variant="ghost" @click="copyLink">
-            {{ copied ? t("common.copied") : t("common.copyLink") }}
-          </DButton>
+        <!-- Invite -->
+        <DCard class="room-card">
+          <div class="flex items-baseline justify-between gap-3">
+            <p class="text-body-sm text-text-muted">{{ t("room.sharePrompt") }}</p>
+            <p class="tnum shrink-0 text-caption text-text-muted">
+              {{ t("room.playerCount", { count: players.length, capacity }) }}
+            </p>
+          </div>
+          <div class="link-field">
+            <span class="truncate tnum text-body-sm font-[600] text-text-muted" dir="ltr">{{
+              shareLink
+            }}</span>
+            <button
+              type="button"
+              class="link-copy"
+              :class="copied && 'link-copy--done'"
+              @click="copyLink"
+            >
+              <svg
+                v-if="copied"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5.5 12.5l4 4L18.5 7.5" />
+              </svg>
+              {{ copied ? t("common.copied") : t("common.copyLink") }}
+            </button>
+          </div>
+        </DCard>
+
+        <!-- Players -->
+        <div>
+          <p class="label-caps px-2 pb-2">{{ t("room.players") }}</p>
+          <ul class="room-list glass" data-testid="player-list">
+            <li v-for="p in visiblePlayers" :key="p.playerId" class="member">
+              <span class="member-avatar" aria-hidden="true">
+                <svg
+                  v-if="p.isBot"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="5" y="8.5" width="14" height="10" rx="3.2" />
+                  <path d="M12 5v3.5" />
+                  <circle cx="9.4" cy="13.4" r="1.15" fill="currentColor" stroke="none" />
+                  <circle cx="14.6" cy="13.4" r="1.15" fill="currentColor" stroke="none" />
+                </svg>
+                <template v-else>{{ initialOf(p.name) }}</template>
+                <span
+                  v-if="!p.isBot"
+                  class="member-presence"
+                  :class="p.connected ? 'bg-presence-on' : 'bg-presence-off'"
+                  :title="p.connected ? t('room.connected') : t('room.disconnected')"
+                />
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-[15px] font-[620] tracking-[-0.01em]">
+                  {{ p.name }}
+                  <span v-if="p.isBot" class="text-caption font-[520] text-text-muted">{{
+                    t("common.bot")
+                  }}</span>
+                  <span
+                    v-if="p.playerId === session.playerId"
+                    class="text-[13.5px] font-[520] text-text-muted"
+                  >
+                    · {{ t("match.you") }}
+                  </span>
+                </p>
+                <p class="text-caption text-text-muted">
+                  {{ p.connected ? t("room.connected") : t("room.disconnected") }}
+                </p>
+              </div>
+              <span class="pill" :class="p.ready ? 'pill--ready' : 'pill--waiting'">
+                {{ p.ready ? t("common.ready") : t("common.notReady") }}
+              </span>
+              <button
+                v-if="isOwner"
+                type="button"
+                class="member-remove"
+                :data-testid="`remove-player-${p.playerId}`"
+                :aria-label="p.isBot ? t('room.removeAi') : t('room.removePlayer')"
+                @click="removePlayer(p.playerId)"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 7l10 10M17 7L7 17" />
+                </svg>
+              </button>
+            </li>
+            <li v-if="canAddBot" class="px-0.5 py-1.5">
+              <button type="button" class="add-bot press" data-testid="add-bot-btn" @click="addBot">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5.5v13M5.5 12h13" />
+                </svg>
+                {{ t("room.addAi") }}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- House rules -->
+        <div data-testid="game-options">
+          <p class="label-caps px-2 pb-2">{{ t("room.settings") }}</p>
+          <div class="room-list glass">
+            <label
+              v-for="row in OPTION_ROWS"
+              :key="row.key"
+              class="option"
+              :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
+            >
+              <span class="min-w-0">
+                <span class="block text-[15px] font-[620]">{{ t(row.label) }}</span>
+                <span class="block text-caption text-text-muted">{{ t(row.hint) }}</span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                class="switch"
+                :checked="options[row.key]"
+                :disabled="!isOwner"
+                :data-testid="row.testid"
+                @change="setOption(row.key, ($event.target as HTMLInputElement).checked)"
+              />
+            </label>
+          </div>
         </div>
       </div>
 
-      <!-- Player list -->
-      <ul class="mb-3 flex flex-col gap-2" data-testid="player-list">
-        <li
-          v-for="p in visiblePlayers"
-          :key="p.playerId"
-          class="flex items-center justify-between rounded-sm bg-surface-muted font-sans text-body-sm px-3 py-2"
+      <div class="room-bar glass-strong">
+        <DButton
+          :variant="myReady ? 'ok' : 'primary'"
+          class="room-ready"
+          data-testid="ready-btn"
+          @click="toggleReady"
         >
-          <span class="text-text-primary flex items-center gap-2">
-            <span
-              class="w-2 h-2 rounded-full shrink-0"
-              :class="p.connected ? 'bg-success' : 'bg-text-muted'"
-              :title="p.connected ? t('room.connected') : t('room.disconnected')"
-            ></span>
-            {{ p.name }}
-            <span v-if="p.isBot" class="text-caption text-text-muted">{{ t("common.bot") }}</span>
-          </span>
-          <div class="flex items-center gap-2">
-            <span :class="p.ready ? 'text-success' : 'text-text-muted'" class="text-caption">
-              {{ p.ready ? t("common.ready") : t("common.notReady") }}
-            </span>
-            <button
-              v-if="isOwner"
-              type="button"
-              class="d-btn d-btn--tertiary d-btn--circle"
-              :data-testid="`remove-player-${p.playerId}`"
-              :aria-label="p.isBot ? t('room.removeAi') : t('room.removePlayer')"
-              @click="removePlayer(p.playerId)"
-            >
-              ×
-            </button>
-          </div>
-        </li>
-      </ul>
-
-      <DButton
-        v-if="canAddBot"
-        variant="ghost"
-        class="mb-6 w-full"
-        data-testid="add-bot-btn"
-        @click="addBot"
-      >
-        <span class="inline-flex items-center justify-center gap-2">
           <svg
-            class="w-4 h-4"
+            v-if="myReady"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
+            stroke-width="2.4"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <rect x="3" y="8" width="18" height="12" rx="2" />
-            <path d="M12 3v5" />
-            <circle cx="12" cy="3" r="1" />
-            <path d="M8 13h.01M16 13h.01" />
-            <path d="M3 14H1m22 0h-2" />
+            <path d="M5.5 12.5l4 4L18.5 7.5" />
           </svg>
-          {{ t("room.addAi") }}
-        </span>
-      </DButton>
-
-      <!-- Game options -->
-      <div class="mb-6">
-        <button
-          type="button"
-          class="flex w-full items-center justify-between gap-2 rounded-sm bg-surface-muted px-3 py-2.5 font-sans text-body-sm text-text-primary transition-colors hover:bg-border"
-          :aria-expanded="showSettings"
-          data-testid="settings-toggle"
-          @click="showSettings = !showSettings"
-        >
-          <span class="flex items-center gap-2">
-            <svg
-              class="w-4 h-4 text-text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-              />
-            </svg>
-            <span class="font-medium">{{ t("room.settings") }}</span>
-          </span>
-          <svg
-            class="w-4 h-4 text-text-muted transition-transform"
-            :class="showSettings ? 'rotate-180' : ''"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-              clip-rule="evenodd"
-            />
-          </svg>
-        </button>
-
-        <div v-show="showSettings" class="mt-4 flex flex-col gap-4" data-testid="game-options">
-          <label
-            class="flex items-center justify-between gap-3"
-            :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
-          >
-            <span class="font-sans">
-              <span class="block text-body-sm text-text-primary">{{ t("room.wallFeature") }}</span>
-              <span class="block text-caption text-text-muted">{{
-                t("room.wallFeatureHint")
-              }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="peer sr-only"
-              :checked="options.wallEnabled"
-              :disabled="!isOwner"
-              data-testid="wall-toggle"
-              @change="setOption('wallEnabled', ($event.target as HTMLInputElement).checked)"
-            />
-            <span
-              class="relative h-6 w-11 shrink-0 rounded-full bg-border transition-colors after:absolute after:top-0.5 after:inset-s-0.5 after:size-5 after:rounded-full after:bg-on-accent after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
-            ></span>
-          </label>
-
-          <label
-            class="flex items-center justify-between gap-3"
-            :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
-          >
-            <span class="font-sans">
-              <span class="block text-body-sm text-text-primary">{{ t("room.autoMove") }}</span>
-              <span class="block text-caption text-text-muted">{{ t("room.autoMoveHint") }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="peer sr-only"
-              :checked="options.autoMoveEnabled"
-              :disabled="!isOwner"
-              data-testid="auto-move-toggle"
-              @change="setOption('autoMoveEnabled', ($event.target as HTMLInputElement).checked)"
-            />
-            <span
-              class="relative h-6 w-11 shrink-0 rounded-full bg-border transition-colors after:absolute after:top-0.5 after:inset-s-0.5 after:size-5 after:rounded-full after:bg-on-accent after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
-            ></span>
-          </label>
-
-          <label
-            class="flex items-center justify-between gap-3"
-            :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
-          >
-            <span class="font-sans">
-              <span class="block text-body-sm text-text-primary">{{ t("room.turnTimer") }}</span>
-              <span class="block text-caption text-text-muted">{{ t("room.turnTimerHint") }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="peer sr-only"
-              :checked="options.timerEnabled"
-              :disabled="!isOwner"
-              data-testid="timer-toggle"
-              @change="setOption('timerEnabled', ($event.target as HTMLInputElement).checked)"
-            />
-            <span
-              class="relative h-6 w-11 shrink-0 rounded-full bg-border transition-colors after:absolute after:top-0.5 after:inset-s-0.5 after:size-5 after:rounded-full after:bg-on-accent after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
-            ></span>
-          </label>
-
-          <label
-            class="flex items-center justify-between gap-3"
-            :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
-          >
-            <span class="font-sans">
-              <span class="block text-body-sm text-text-primary">{{ t("room.startGuard") }}</span>
-              <span class="block text-caption text-text-muted">{{ t("room.startGuardHint") }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="peer sr-only"
-              :checked="options.startGuardEnabled"
-              :disabled="!isOwner"
-              data-testid="start-guard-toggle"
-              @change="setOption('startGuardEnabled', ($event.target as HTMLInputElement).checked)"
-            />
-            <span
-              class="relative h-6 w-11 shrink-0 rounded-full bg-border transition-colors after:absolute after:top-0.5 after:inset-s-0.5 after:size-5 after:rounded-full after:bg-on-accent after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
-            ></span>
-          </label>
-
-          <label
-            class="flex items-center justify-between gap-3"
-            :class="isOwner ? 'cursor-pointer' : 'opacity-60'"
-          >
-            <span class="font-sans">
-              <span class="block text-body-sm text-text-primary">{{
-                t("room.consecutiveSixLimit")
-              }}</span>
-              <span class="block text-caption text-text-muted">{{
-                t("room.consecutiveSixLimitHint")
-              }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="peer sr-only"
-              :checked="options.consecutiveSixLimitEnabled"
-              :disabled="!isOwner"
-              data-testid="consecutive-six-limit-toggle"
-              @change="
-                setOption('consecutiveSixLimitEnabled', ($event.target as HTMLInputElement).checked)
-              "
-            />
-            <span
-              class="relative h-6 w-11 shrink-0 rounded-full bg-border transition-colors after:absolute after:top-0.5 after:inset-s-0.5 after:size-5 after:rounded-full after:bg-on-accent after:transition-transform peer-checked:bg-success peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
-            ></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <DButton
-          :variant="myReady ? 'ghost' : 'primary'"
-          data-testid="ready-btn"
-          @click="toggleReady"
-        >
-          <span class="inline-flex items-center justify-center gap-2">
-            <svg
-              v-if="myReady"
-              class="w-4 h-4 text-success"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.42 0l-3.5-3.5a1 1 0 011.42-1.42L8.5 12.08l6.79-6.79a1 1 0 011.414 0z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            {{ myReady ? t("room.youreReady") : t("room.imReady") }}
-          </span>
+          {{ myReady ? t("room.youreReady") : t("room.imReady") }}
         </DButton>
-
         <DButton
           v-if="isOwner"
-          variant="primary"
           :disabled="!canStart"
+          class="flex-1"
           data-testid="start-btn"
           @click="startGame"
         >
           {{ t("room.startGame") }}
         </DButton>
       </div>
-    </DCard>
+    </template>
   </main>
 </template>
+
+<style scoped>
+.room {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 12px calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.room-note {
+  margin: auto;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+}
+
+.room-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.room-card {
+  padding: 14px;
+}
+
+.link-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  margin-top: 10px;
+  padding-inline: 14px 4px;
+  border-radius: var(--radius-field);
+  background: var(--color-fill);
+}
+
+.link-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-body-sm);
+  font-weight: 640;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease;
+}
+.link-copy:active {
+  transform: scale(0.97);
+}
+.link-copy--done {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.room-list {
+  border-radius: var(--radius-card);
+  padding: 2px 8px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 56px;
+  padding-inline: 4px 0;
+}
+.member + .member,
+.option + .option {
+  border-top: 0.5px solid var(--color-border);
+}
+
+.member-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-fill-2);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 680;
+}
+.member-presence {
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-surface);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 640;
+}
+.pill--ready {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.pill--waiting {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.member-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+
+.add-bot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-field);
+  border: 1.5px dashed var(--color-border);
+  font-size: 14.5px;
+  font-weight: 620;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+}
+
+/* iOS-style switch on a real checkbox (keeps keyboard and form behavior). */
+.switch {
+  appearance: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill-2);
+  cursor: inherit;
+  transition: background-color 200ms ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  transition: transform 200ms var(--ease-out);
+}
+.switch:checked {
+  background: var(--color-accent);
+}
+.switch:checked::after {
+  transform: translateX(20px);
+}
+.switch:checked:dir(rtl)::after {
+  transform: translateX(-20px);
+}
+.switch:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.room-bar {
+  position: fixed;
+  inset-inline: max(8px, calc((100vw - 560px) / 2));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-sheet);
+}
+.room-ready {
+  flex: 1;
+}
+.room-bar .d-btn {
+  min-height: 52px;
+}
+</style>

@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Oluşturuluyor…",
-    "error": "Bir şeyler ters gitti"
+    "error": "Bir şeyler ters gitti",
+    "tagline": "2 ile 8 oyuncu için sakin bir eve yarışı. Tek bir bağlantı paylaş, kayıt yok."
   },
   "playerName": {
     "edit": "Adını düzenle",
@@ -50,7 +51,9 @@
     "settings": "Oyun ayarları",
     "imReady": "Hazırım",
     "youreReady": "Hazırsın",
-    "startGame": "Oyunu başlat"
+    "startGame": "Oyunu başlat",
+    "players": "Oyuncular",
+    "playerCount": "{count} / {capacity}"
   },
   "match": {
     "theirTurn": "Onların sırası",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Tek hamle var — otomatik seçiliyor…",
     "yourTurnMove": "Sıra sende — bir taş oynat!",
     "aiThinking": "Oyuncu {seat} (YZ) düşünüyor…",
-    "away": "(uzakta)",
+    "away": "Uzakta",
     "playerDisconnected": "Oyuncunun bağlantısı kesildi",
     "roll": "At",
     "loadingGame": "Oyun yükleniyor…",
     "captureSentHome": "{color} taşı başlangıca gönderildi",
     "secondsSuffix": "sn",
-    "youFinished": "{place} oldun — diğerlerini izliyorsun"
+    "youFinished": "{place} oldun — diğerlerini izliyorsun",
+    "moveToken": "{color} taşı oynat",
+    "rollDice": "Zarı at",
+    "dice": "Zar",
+    "ai": "YZ",
+    "you": "sen",
+    "tokensHome": "4 taştan {count} tanesi evde",
+    "youRolled": "{value} attın. Halkalı bir taşa dokun."
   },
   "spectator": {
     "badge": "İzleniyor",

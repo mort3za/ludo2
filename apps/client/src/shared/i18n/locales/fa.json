@@ -24,7 +24,8 @@
   },
   "home": {
     "creating": "در حال ساخت…",
-    "error": "مشکلی پیش آمد"
+    "error": "مشکلی پیش آمد",
+    "tagline": "مسابقه‌ای آرام برای ۲ تا ۸ بازیکن. فقط یک لینک بفرستید — بدون ثبت‌نام."
   },
   "playerName": {
     "edit": "ویرایش نام شما",
@@ -58,7 +59,9 @@
     "settings": "تنظیمات بازی",
     "imReady": "آماده‌ام",
     "youreReady": "شما آماده‌اید",
-    "startGame": "شروع بازی"
+    "startGame": "شروع بازی",
+    "players": "بازیکنان",
+    "playerCount": "تعداد {count} از {capacity}"
   },
   "match": {
     "theirTurn": "نوبت آن‌ها",
@@ -68,13 +71,20 @@
     "onlyOneMove": "تنها یک حرکت — انتخاب خودکار…",
     "yourTurnMove": "نوبت شماست — یک مهره را حرکت دهید!",
     "aiThinking": "بازیکن {seat} (ربات) در حال فکر کردن است…",
-    "away": "(غایب)",
+    "away": "غایب",
     "playerDisconnected": "ارتباط بازیکن قطع شد",
     "roll": "تاس",
     "loadingGame": "در حال بارگذاری بازی…",
     "captureSentHome": "مهرهٔ {color} به خانه فرستاده شد",
     "secondsSuffix": "ث",
-    "youFinished": "شما {place} شدید — در حال تماشای بقیه"
+    "youFinished": "شما {place} شدید — در حال تماشای بقیه",
+    "moveToken": "حرکت مهرهٔ {color}",
+    "rollDice": "انداختن تاس",
+    "dice": "تاس",
+    "ai": "ربات",
+    "you": "شما",
+    "tokensHome": "تعداد مهره‌های رسیده به خانه: {count} از ۴",
+    "youRolled": "شما {value} آوردید. روی یکی از مهره‌های حلقه‌دار بزنید."
   },
   "spectator": {
     "badge": "تماشاگر",

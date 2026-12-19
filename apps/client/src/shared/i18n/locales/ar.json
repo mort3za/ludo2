@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "جارٍ الإنشاء…",
-    "error": "حدث خطأ ما"
+    "error": "حدث خطأ ما",
+    "tagline": "سباق هادئ نحو المنزل لـ 2 إلى 8 لاعبين. شارك رابطًا واحدًا — بلا تسجيل."
   },
   "playerName": {
     "edit": "تعديل اسمك",
@@ -50,7 +51,9 @@
     "settings": "إعدادات اللعبة",
     "imReady": "أنا جاهز",
     "youreReady": "أنت جاهز",
-    "startGame": "ابدأ اللعبة"
+    "startGame": "ابدأ اللعبة",
+    "players": "اللاعبون",
+    "playerCount": "العدد: {count} من {capacity}"
   },
   "match": {
     "theirTurn": "دورهم",
@@ -60,13 +63,20 @@
     "onlyOneMove": "حركة واحدة فقط — يتم الاختيار تلقائياً…",
     "yourTurnMove": "دورك — حرّك قطعة!",
     "aiThinking": "اللاعب {seat} (ذكاء اصطناعي) يفكّر…",
-    "away": "(غائب)",
+    "away": "غائب",
     "playerDisconnected": "انقطع اتصال اللاعب",
     "roll": "ارمِ",
     "loadingGame": "جارٍ تحميل اللعبة…",
     "captureSentHome": "أُعيدت قطعة {color} إلى القاعدة",
     "secondsSuffix": "ث",
-    "youFinished": "حللت في المركز {place} — تشاهد الباقين"
+    "youFinished": "حللت في المركز {place} — تشاهد الباقين",
+    "moveToken": "حرّك قطعة {color}",
+    "rollDice": "ارمِ النرد",
+    "dice": "النرد",
+    "ai": "ذكاء اصطناعي",
+    "you": "أنت",
+    "tokensHome": "عدد القطع في المنزل: {count} من 4",
+    "youRolled": "رميت {value}. اضغط على قطعة محاطة بحلقة."
   },
   "spectator": {
     "badge": "مشاهدة",

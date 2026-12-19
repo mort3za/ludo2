@@ -55,7 +55,7 @@ switches the client.
 | Debug tools    | On (see below).                                                    | Refused (`debug-disabled`).                                                      |
 | Rate limits    | Off: dev and e2e clients all share one IP.                         | Guest login 10/min, room create 5/min per client IP.                             |
 | Undo history   | Kept (max 100 states per game).                                    | Not kept.                                                                        |
-| Service worker | Not registered.                                                    | Caches background images.                                                        |
+| Service worker | Not registered.                                                    | Not registered (the retired `sw.js` only cleans up old installs).                |
 | WS log         | Client logs every message to the console.                          | Silent.                                                                          |
 
 > ⚠️ **The turn timer has two gates** that must change together: the server
@@ -108,6 +108,36 @@ running server.
 Write a failing test first (Linear issues titled `(TDD)` require it). Build
 game positions with `makeState` / `seat` / `tok` from
 [apps/server/src/test/make-state.ts](../apps/server/src/test/make-state.ts).
+
+## Performance benchmark
+
+[scripts/perf/match-perf.ts](../scripts/perf/match-perf.ts) measures the match
+screen of a production build, without a game server: it serves the built
+client, mocks the WebSocket with a fixed, server-paced game (4 and 8 seats),
+and records two phases in headless Chromium (phone viewport, 4× CPU
+throttling): **moves** (24 turns of rolls and token glides) and
+**idle-my-turn** (10 s waiting for the player, with tappable tokens and the
+turn timer running). It reports main-thread time, total renderer/GPU CPU from
+a trace, paint counts and frame pacing, as the median of several runs.
+
+```bash
+bun run build                                     # or vite build --outDir <dir>
+bun scripts/perf/match-perf.ts --dist apps/client/dist --out /tmp/perf.json --runs 3
+```
+
+Rules the numbers protect: [ui.md → Performance](ui.md#performance).
+
+## Sounds
+
+The 11 sound effects are synthesized by
+[scripts/sounds/generate.ts](../scripts/sounds/generate.ts) (seeded, so every
+run gives the same files). It needs `ffmpeg` and `ffprobe` with libopus on the
+`PATH`.
+
+```bash
+bun scripts/sounds/generate.ts           # writes apps/client/public/sounds/*.ogg
+bun scripts/sounds/generate.ts --docs    # also a preview + spectrograms in $TMPDIR/ludo-sounds-preview
+```
 
 ## CI
 

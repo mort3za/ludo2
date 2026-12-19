@@ -24,7 +24,8 @@
   },
   "home": {
     "creating": "Creating…",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "tagline": "A calm race home for 2 to 8 players. Share one link — no sign-up."
   },
   "playerName": {
     "edit": "Edit your name",
@@ -60,7 +61,9 @@
     "settings": "Game settings",
     "imReady": "I'm Ready",
     "youreReady": "You're Ready",
-    "startGame": "Start Game"
+    "startGame": "Start Game",
+    "players": "Players",
+    "playerCount": "{count} of {capacity}"
   },
   "match": {
     "theirTurn": "Their turn",
@@ -70,13 +73,20 @@
     "onlyOneMove": "Only one move — auto-picking…",
     "yourTurnMove": "Your turn — move a token!",
     "aiThinking": "Player{seat} (AI) is thinking…",
-    "away": "(away)",
+    "away": "Away",
     "playerDisconnected": "Player disconnected",
     "roll": "Roll",
     "loadingGame": "Loading game…",
     "captureSentHome": "{color}'s token sent home",
     "secondsSuffix": "s",
-    "youFinished": "You finished {place} — watching the rest"
+    "youFinished": "You finished {place} — watching the rest",
+    "moveToken": "Move {color} token",
+    "rollDice": "Roll the dice",
+    "dice": "Dice",
+    "ai": "AI",
+    "you": "you",
+    "tokensHome": "{count} of 4 tokens home",
+    "youRolled": "You rolled {value}. Tap a ringed token."
   },
   "spectator": {
     "badge": "Spectating",

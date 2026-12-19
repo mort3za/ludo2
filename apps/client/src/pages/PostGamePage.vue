@@ -94,29 +94,54 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="flex-1 flex flex-col items-center justify-center p-4">
+  <main class="postgame">
     <PostGameStandings
       v-if="gameResult.state"
       :state="gameResult.state"
       :player-id="session.playerId"
     />
 
-    <p v-else-if="loading" class="text-body-sm text-text-muted font-sans">
+    <p v-else-if="loading" class="m-auto text-body-sm text-text-muted">
       {{ t("postgame.loading") }}
     </p>
+    <p v-else class="m-auto text-body-sm text-text-muted">{{ t("postgame.noData") }}</p>
 
-    <p v-else class="text-body-sm text-text-muted font-sans">{{ t("postgame.noData") }}</p>
-
-    <div class="mt-4 flex flex-col items-center gap-2 w-full max-w-sm">
-      <DButton v-if="rematchAvailable" class="w-full" @click="sendRematch">
+    <div class="mt-auto flex flex-col gap-2.5 pt-6">
+      <DButton v-if="rematchAvailable" class="w-full text-[17px]" @click="sendRematch">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12a7 7 0 11-2.05-4.95" />
+          <path d="M19 4.5v4h-4" />
+        </svg>
         {{ t("postgame.rematch") }}
       </DButton>
-      <p v-else-if="isOwner" class="text-caption text-text-muted text-center font-sans">
+      <p v-else-if="isOwner" class="text-center text-caption text-text-muted">
         {{ t("postgame.rematchExpired") }}
       </p>
-      <DButton variant="ghost" class="w-full" :disabled="!canReturnToLobby" @click="goToLobby">
+      <DButton variant="quiet" class="w-full" :disabled="!canReturnToLobby" @click="goToLobby">
         {{ t("postgame.backToLobby") }}
       </DButton>
     </div>
   </main>
 </template>
+
+<style scoped>
+.postgame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 32px 16px max(28px, env(safe-area-inset-bottom));
+}
+</style>

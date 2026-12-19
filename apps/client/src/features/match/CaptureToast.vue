@@ -2,6 +2,7 @@
 import { ref, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { PlayerColor } from "@ludo/shared";
+import { playerColorHex } from "@/entities/game/board-geometry";
 
 const props = defineProps<{
   /** A new object per capture, so the same color captured twice still re-shows. */
@@ -34,12 +35,10 @@ watch(
 </script>
 
 <template>
-  <div class="fixed inset-x-0 top-0 z-50 flex justify-center pointer-events-none">
-    <Transition name="slide-down">
-      <div
-        v-if="isVisible"
-        class="bg-surface-inverse text-text-inverse px-6 py-3 mt-4 rounded-lg text-body-sm font-sans font-medium shadow-lg"
-      >
+  <div class="toast-host" aria-live="polite">
+    <Transition name="toast">
+      <div v-if="isVisible && capture" class="toast glass-strong">
+        <span class="toast-dot" :style="{ background: playerColorHex(capture.color) }" />
         {{ t("match.captureSentHome", { color: displayName }) }}
       </div>
     </Transition>
@@ -47,16 +46,45 @@ watch(
 </template>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition:
-    transform 0.35s ease-out,
-    opacity 0.35s ease-out;
+.toast-host {
+  position: fixed;
+  inset-inline: 0;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.slide-down-enter-from,
-.slide-down-leave-to {
-  transform: translateY(-150%);
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.toast-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.55);
+}
+
+/* Enters and leaves the same way: from above, transform and opacity only. */
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    transform 400ms var(--ease-out),
+    opacity 400ms var(--ease-out);
+}
+.toast-enter-from,
+.toast-leave-to {
+  transform: translateY(-120%);
   opacity: 0;
 }
 </style>

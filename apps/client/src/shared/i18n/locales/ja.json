@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "作成中…",
-    "error": "問題が発生しました"
+    "error": "問題が発生しました",
+    "tagline": "2〜8人で遊ぶ、のんびりゴールレース。リンクを共有するだけ、登録は不要です。"
   },
   "playerName": {
     "edit": "名前を編集",
@@ -50,7 +51,9 @@
     "settings": "ゲーム設定",
     "imReady": "準備完了",
     "youreReady": "準備完了しました",
-    "startGame": "ゲーム開始"
+    "startGame": "ゲーム開始",
+    "players": "プレイヤー",
+    "playerCount": "{capacity}人中{count}人"
   },
   "match": {
     "theirTurn": "相手のターン",
@@ -60,13 +63,20 @@
     "onlyOneMove": "手が1つだけ — 自動で選択します…",
     "yourTurnMove": "あなたのターン — 駒を動かそう！",
     "aiThinking": "プレイヤー{seat}（AI）が考えています…",
-    "away": "（離席）",
+    "away": "離席中",
     "playerDisconnected": "プレイヤーが切断しました",
     "roll": "振る",
     "loadingGame": "ゲームを読み込み中…",
     "captureSentHome": "{color}の駒が振り出しに戻されました",
     "secondsSuffix": "秒",
-    "youFinished": "{place}でゴール — 他のプレイヤーを観戦中"
+    "youFinished": "{place}でゴール — 他のプレイヤーを観戦中",
+    "moveToken": "{color}の駒を動かす",
+    "rollDice": "サイコロを振る",
+    "dice": "サイコロ",
+    "ai": "AI",
+    "you": "あなた",
+    "tokensHome": "4つ中{count}つがゴール",
+    "youRolled": "{value}が出ました。輪のついた駒をタップしてください。"
   },
   "spectator": {
     "badge": "観戦中",

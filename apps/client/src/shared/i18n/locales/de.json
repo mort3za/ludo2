@@ -18,7 +18,8 @@
   },
   "home": {
     "creating": "Wird erstellt…",
-    "error": "Etwas ist schiefgelaufen"
+    "error": "Etwas ist schiefgelaufen",
+    "tagline": "Ein ruhiges Rennen nach Hause für 2 bis 8 Spieler. Einen Link teilen — keine Anmeldung."
   },
   "playerName": {
     "edit": "Namen bearbeiten",
@@ -50,7 +51,9 @@
     "settings": "Spieleinstellungen",
     "imReady": "Ich bin bereit",
     "youreReady": "Du bist bereit",
-    "startGame": "Spiel starten"
+    "startGame": "Spiel starten",
+    "players": "Spieler",
+    "playerCount": "{count} von {capacity}"
   },
   "match": {
     "theirTurn": "Gegner ist am Zug",
@@ -60,13 +63,20 @@
     "onlyOneMove": "Nur ein Zug — wird automatisch gewählt…",
     "yourTurnMove": "Du bist dran — ziehe einen Stein!",
     "aiThinking": "Spieler{seat} (KI) denkt nach…",
-    "away": "(abwesend)",
+    "away": "Abwesend",
     "playerDisconnected": "Spieler getrennt",
     "roll": "Würfeln",
     "loadingGame": "Spiel wird geladen…",
     "captureSentHome": "{color}s Stein wurde nach Hause geschickt",
     "secondsSuffix": "s",
-    "youFinished": "Du bist auf Platz {place} — du schaust den anderen zu"
+    "youFinished": "Du bist auf Platz {place} — du schaust den anderen zu",
+    "moveToken": "Stein bewegen: {color}",
+    "rollDice": "Würfeln",
+    "dice": "Würfel",
+    "ai": "KI",
+    "you": "du",
+    "tokensHome": "{count} von 4 Steinen zu Hause",
+    "youRolled": "Du hast eine {value} gewürfelt. Tippe auf einen Stein mit Ring."
   },
   "spectator": {
     "badge": "Zuschauen",

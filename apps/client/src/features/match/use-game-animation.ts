@@ -8,10 +8,23 @@ export interface AnimatingToken {
   type: "move" | "capture" | "deploy";
 }
 
+/** The full path of the token moving now, so the board can glide it in one animation. */
+export interface MovingPath {
+  tokenId: string;
+  /** Cell the token starts from, then every cell it visits, in order. */
+  from: Cell;
+  path: Cell[];
+  /** Delay before the first hop, ms (the hop timers use the same). */
+  delay: number;
+  /** Bumped per move, so the same token moving twice restarts the glide. */
+  nonce: number;
+}
+
 export interface GameAnimationState {
   gameState: Ref<GameState | null>;
   animating: Ref<AnimatingToken | null>;
   stackingTokenId: Ref<string | null>;
+  movingPath: Ref<MovingPath | null>;
   lastRolledValue: Ref<number | null>;
   /**
    * Bumped once per actual `rolled` event to request a dice spin. Decoupled from
@@ -42,6 +55,8 @@ export function useGameAnimation(
   const gameState = ref<GameState | null>(null);
   const animating = ref<AnimatingToken | null>(null);
   const stackingTokenId = ref<string | null>(null);
+  const movingPath = ref<MovingPath | null>(null);
+  let moveNonce = 0;
   // Persists across turn changes — only replaced when next player rolls.
   const lastRolledValue = ref<number | null>(null);
   const rollNonce = ref(0);
@@ -229,6 +244,7 @@ export function useGameAnimation(
         movementEndsAt = 0;
         turnPassEndsAt = 0;
         clearStackingPriority();
+        movingPath.value = null;
         gameState.value = msg.state;
         animating.value = null;
         lastRolledValue.value = msg.state.diceValue;
@@ -247,6 +263,16 @@ export function useGameAnimation(
           type: "move",
         };
         stackingTokenId.value = msg.tokenId;
+        movingPath.value =
+          msg.path.length > 0
+            ? {
+                tokenId: msg.tokenId,
+                from: token.cell,
+                path: msg.path,
+                delay: FIRST_STEP_DELAY_MS,
+                nonce: ++moveNonce,
+              }
+            : null;
         movementEndsAt = Date.now() + animateAlongPath(token, msg.path, msg.to);
         schedulePendingWork();
         emitAppliedMessage(msg);
@@ -368,6 +394,7 @@ export function useGameAnimation(
     gameState,
     animating,
     stackingTokenId,
+    movingPath,
     lastRolledValue,
     rollNonce,
     isActionLocked,

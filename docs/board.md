@@ -40,9 +40,10 @@ Helpers: `parseCell`, `yard`, `track`, `home` in
 
 - Seats are numbered `1..S` **clockwise**.
 - Seat 1 is the logical origin. Seats sit `360°/S` apart.
-- Each client turns the drawing so the viewer's own seat is at the
-  **bottom-left**, like a chess board seen from your side. Cell IDs never
-  change; this is display only.
+- Each client turns the drawing so the viewer's own arm points to the
+  **bottom** and their yard sits at the **bottom-left**, like a chess board
+  seen from your side (`boardRotation`). Cell IDs never change; this is
+  display only.
 
 Each seat has one yard, one start square, one entry square and one home column.
 
@@ -94,7 +95,20 @@ cyan, pink.
 
 ## Screen layout
 
-`computeBoardLayout(S)` maps every cell ID to an `(x, y)` point inside an SVG
-`viewBox`. The 4-seat cross is hand-tuned; `S ≥ 5` uses a star built from the
-same arm shape. The layout puts each start square on the board edge next to its
-yard, and each entry square on the arm tip next to `H/si/1`.
+`computeBoardLayout(S)` maps every cell ID to an `(x, y)` point (cell pitch =
+1 unit, center at `(0, 0)`). The 4-seat cross is hand-tuned; `S ≥ 5` uses a star
+built from the same arm shape. The layout puts each start square on the board
+edge next to its yard, and each entry square on the arm tip next to `H/si/1`.
+Each yard sits on the bisector between two arms, far enough out to clear both
+neighbours (`max(R + 2.5, 2.75 / sin(π/S))`, which only moves it for 7 and 8
+seats).
+
+`computeBoardFrame(S)` adds drawing-only data: the square viewBox, the panel
+shape, the rotation of every cell's rounded square (snapped to its arm), the
+entry chevron directions, the yard nests and one rosette leaf per seat.
+
+[BoardView.vue](../apps/client/src/entities/game/BoardView.vue) draws the static
+art once as SVG and places tokens, walls, badges and landing ghosts in an HTML
+layer above it: each item is a one-unit box moved with
+`translate(x·100%, y·100%)`, using cell points already turned by
+`boardRotation` (see [ui.md](ui.md#board)).
