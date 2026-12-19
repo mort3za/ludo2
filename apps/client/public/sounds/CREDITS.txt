@@ -1,23 +1,30 @@
 Game sound effects
 ==================
 
-All files in this folder are from Kenney's Sound Pack (https://kenney.nl),
-released under the Creative Commons Zero (CC0) license — public domain.
-You may use, modify, and redistribute them freely, including commercially,
-with no attribution required.
+All files in this folder are original sounds, synthesized from scratch in code
+by scripts/sounds/generate.ts (no samples, no third-party audio). They are
+project-owned and released as CC0 (public domain).
 
-Event mapping (renamed from the original Kenney files):
+Style ("Grove"): porcelain and wood ticks, marimba, kalimba and a faint wind
+chime, all in D major pentatonic, with one shared small-room reverb.
 
-  no-moves.ogg           Synthesized locally (soft descending two-note cue, when a roll yields no legal moves) — CC0
-  token-select.ogg  Interface Sounds / click_003
-  token-step.ogg    Digital Audio / pepSound1   (play once per step)
-  turn-change.ogg   Interface Sounds / bong_001
-  my-turn.ogg            Synthesized locally (soft ascending two-note cue, when it becomes the local player's turn) — CC0
-  game-start.ogg         Synthesized locally (soft ascending C-major arpeggio, gentler than the old retro jingle) — CC0
-  win.ogg           Music Jingles (Retro) / jingles-retro_07
-  game-over.ogg          Digital Audio / lowThreeTone
-  token-capture-win.ogg  Synthesized locally (rising fanfare, for the attacker) — CC0
-  token-capture-sad.ogg  Synthesized locally (descending "sad trombone" sweep) — CC0
+  dice-roll.ogg          wooden die rattling in a cup, then settling on the board
+  token-step.ogg         light wooden tick on porcelain (plays once per cell)
+  token-select.ogg       porcelain "tock" with a small D6 ping
+  turn-change.ogg        one soft low marimba note (A3)
+  my-turn.ogg            two rising kalimba notes (A4 -> D5)
+  no-moves.ogg           muted marimba, falling E4 -> B3
+  token-capture-win.ogg  quick rising marimba D5 F#5 A5 D6
+  token-capture-sad.ogg  hollow wood bonk, then a soft fall A4 F#4 E4
+  game-start.ogg         kalimba arpeggio with a faint chime shimmer
+  win.ogg                short marimba + kalimba phrase that lands on D6, chimes
+  game-over.ogg          gentle descent A4 F#4 E4 D4
 
-Swap any file for a different one from the same CC0 pack if a clip
-doesn't fit; keep the filename so no code changes are needed.
+Format: Ogg Opus, mono, 48 kHz, 48 kbps.
+
+To regenerate (needs ffmpeg with libopus):
+
+  bun scripts/sounds/generate.ts           # rewrites the .ogg files here
+  bun scripts/sounds/generate.ts --docs    # also preview + spectrograms in docs/my/redesign/sounds/
+
+Keep the file names: apps/client/src/shared/lib/use-sound.ts loads them by name.
