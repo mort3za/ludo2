@@ -14,7 +14,13 @@
   "nav": {
     "home": "Accueil",
     "language": "Langue",
-    "toggleSound": "Activer/désactiver le son"
+    "toggleSound": "Activer/désactiver le son",
+    "theme": "Thème",
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    }
   },
   "home": {
     "creating": "Création…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Joue votre coup automatiquement lorsqu'un seul est possible.",
     "turnTimer": "Minuteur de tour",
     "turnTimerHint": "Limite chaque tour à 30 secondes. Désactivez pour un temps illimité.",
+    "startGuard": "Protéger la case de départ",
+    "startGuardHint": "Vous ne pouvez pas sortir un nouveau pion tant qu'un de vos pions se trouve sur votre case de départ.",
+    "consecutiveSixLimit": "Limiter les six consécutifs",
+    "consecutiveSixLimitHint": "Vous perdez votre tour si vous faites trois 6 d'affilée (deux 6 maximum autorisés).",
     "settings": "Paramètres du jeu",
     "imReady": "Je suis prêt",
     "youreReady": "Vous êtes prêt",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Vous avez gagné !",
     "gameOver": "Partie terminée",
+    "loading": "Chargement des résultats…",
     "noData": "Aucune donnée de partie disponible.",
     "rematch": "Revanche",
     "rematchExpired": "Délai de revanche expiré",

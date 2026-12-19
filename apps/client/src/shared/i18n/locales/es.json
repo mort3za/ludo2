@@ -14,7 +14,13 @@
   "nav": {
     "home": "Inicio",
     "language": "Idioma",
-    "toggleSound": "Activar/desactivar sonido"
+    "toggleSound": "Activar/desactivar sonido",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
   },
   "home": {
     "creating": "Creando…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Realiza tu movimiento automáticamente cuando solo hay uno posible.",
     "turnTimer": "Temporizador de turno",
     "turnTimerHint": "Limita cada turno a 30 segundos. Desactívalo para tiempo ilimitado.",
+    "startGuard": "Proteger casilla de salida",
+    "startGuardHint": "No puedes sacar una ficha nueva mientras una de tus fichas esté en tu casilla de salida.",
+    "consecutiveSixLimit": "Limitar seises seguidos",
+    "consecutiveSixLimitHint": "Pierdes el turno si sacas tres 6 seguidos (máximo dos 6 permitidos).",
     "settings": "Ajustes del juego",
     "imReady": "Estoy listo",
     "youreReady": "Estás listo",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "¡Has ganado!",
     "gameOver": "Fin de la partida",
+    "loading": "Cargando resultados…",
     "noData": "No hay datos de la partida disponibles.",
     "rematch": "Revancha",
     "rematchExpired": "Ventana de revancha expirada",

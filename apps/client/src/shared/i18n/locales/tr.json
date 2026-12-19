@@ -14,7 +14,13 @@
   "nav": {
     "home": "Ana sayfa",
     "language": "Dil",
-    "toggleSound": "Sesi aç/kapat"
+    "toggleSound": "Sesi aç/kapat",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistem",
+      "light": "Açık",
+      "dark": "Koyu"
+    }
   },
   "home": {
     "creating": "Oluşturuluyor…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Yalnızca tek bir hamle mümkün olduğunda hamleni otomatik yapar.",
     "turnTimer": "Tur zamanlayıcısı",
     "turnTimerHint": "Her turu 30 saniyeyle sınırlar. Sınırsız süre için kapat.",
+    "startGuard": "Başlangıç koruması",
+    "startGuardHint": "Taşlarından biri başlangıç karende dururken yeni bir taş çıkaramazsın.",
+    "consecutiveSixLimit": "Art arda altıları sınırla",
+    "consecutiveSixLimitHint": "Art arda üç altı atarsan turunu kaybedersin (en fazla iki altıya izin verilir).",
     "settings": "Oyun ayarları",
     "imReady": "Hazırım",
     "youreReady": "Hazırsın",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Kazandın!",
     "gameOver": "Oyun bitti",
+    "loading": "Sonuçlar yükleniyor…",
     "noData": "Kullanılabilir oyun verisi yok.",
     "rematch": "Rövanş",
     "rematchExpired": "Rövanş süresi doldu",
