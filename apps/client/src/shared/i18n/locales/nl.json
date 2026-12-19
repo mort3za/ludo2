@@ -14,7 +14,13 @@
   "nav": {
     "home": "Start",
     "language": "Taal",
-    "toggleSound": "Geluid aan/uit"
+    "toggleSound": "Geluid aan/uit",
+    "theme": "Thema",
+    "themes": {
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker"
+    }
   },
   "home": {
     "creating": "Aanmaken…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Voert je zet automatisch uit als er maar één mogelijk is.",
     "turnTimer": "Beurttimer",
     "turnTimerHint": "Beperkt elke beurt tot 30 seconden. Zet uit voor onbeperkte tijd.",
+    "startGuard": "Startbescherming",
+    "startGuardHint": "Je kunt geen nieuwe pion inzetten zolang een van je pionnen op je startvak staat.",
+    "consecutiveSixLimit": "Zessen beperken",
+    "consecutiveSixLimitHint": "Je beurt vervalt als je drie keer achter elkaar zes gooit (maximaal twee zessen toegestaan).",
     "settings": "Spelinstellingen",
     "imReady": "Ik ben klaar",
     "youreReady": "Je bent klaar",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Je hebt gewonnen!",
     "gameOver": "Spel afgelopen",
+    "loading": "Resultaten laden…",
     "noData": "Geen spelgegevens beschikbaar.",
     "rematch": "Revanche",
     "rematchExpired": "Revanchevenster verlopen",

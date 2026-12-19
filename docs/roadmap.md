@@ -19,15 +19,14 @@ Keep each of these behind a clear seam (an option, a module), never hard-coded.
 
 ## Known gaps
 
-Rows 1–2 were found while rewriting these docs (2026-12-01), rows 3–4 during
-the Grove redesign (2026-12-19). Each one is small; none is fixed yet.
+Rows 1–2 were found while rewriting these docs (2026-12-01), row 3 during the
+Grove redesign (2026-12-19). Each one is small; none is fixed yet.
 
-| #   | Gap                                                                                                                                                                             | Where                                  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | `scripts/deploy.sh` (rsync + systemd + `--migrate`) does not match the real deploy (Docker Compose via GitHub Actions).                                                         | `scripts/deploy.sh`                    |
-| 2   | The comment `createDb(); // in-memory SQLite` is wrong when `DB_PATH` is set.                                                                                                   | `apps/server/src/index.ts`             |
-| 3   | 13 locales miss 9 keys (`nav.theme`, `nav.themes.*`, `postgame.loading`, `room.startGuard*`, `room.consecutiveSixLimit*`); `fa` misses the last two. They fall back to English. | `apps/client/src/shared/i18n/locales/` |
-| 4   | `public/sw.js` is a retired worker that only unregisters old installs. Delete it once old installs have updated (a few months after 2026-12-19).                                | `apps/client/public/sw.js`             |
+| #   | Gap                                                                                                                                              | Where                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| 1   | `scripts/deploy.sh` (rsync + systemd + `--migrate`) does not match the real deploy (Docker Compose via GitHub Actions).                          | `scripts/deploy.sh`        |
+| 2   | The comment `createDb(); // in-memory SQLite` is wrong when `DB_PATH` is set.                                                                    | `apps/server/src/index.ts` |
+| 3   | `public/sw.js` is a retired worker that only unregisters old installs. Delete it once old installs have updated (a few months after 2026-12-19). | `apps/client/public/sw.js` |
 
 ## Unused code
 

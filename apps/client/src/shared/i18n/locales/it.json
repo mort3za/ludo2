@@ -14,7 +14,13 @@
   "nav": {
     "home": "Home",
     "language": "Lingua",
-    "toggleSound": "Attiva/disattiva audio"
+    "toggleSound": "Attiva/disattiva audio",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Chiaro",
+      "dark": "Scuro"
+    }
   },
   "home": {
     "creating": "Creazione…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Esegue la tua mossa automaticamente quando ne è possibile solo una.",
     "turnTimer": "Timer del turno",
     "turnTimerHint": "Limita ogni turno a 30 secondi. Disattivalo per tempo illimitato.",
+    "startGuard": "Proteggi la casella di partenza",
+    "startGuardHint": "Non puoi far uscire una nuova pedina finché una delle tue pedine è sulla tua casella di partenza.",
+    "consecutiveSixLimit": "Limita i sei consecutivi",
+    "consecutiveSixLimitHint": "Perdi il turno se tiri tre 6 di fila (massimo due 6 consentiti).",
     "settings": "Impostazioni di gioco",
     "imReady": "Sono pronto",
     "youreReady": "Sei pronto",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Hai vinto!",
     "gameOver": "Partita finita",
+    "loading": "Caricamento dei risultati…",
     "noData": "Nessun dato della partita disponibile.",
     "rematch": "Rivincita",
     "rematchExpired": "Finestra per la rivincita scaduta",

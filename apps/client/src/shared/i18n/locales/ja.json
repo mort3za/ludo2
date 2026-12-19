@@ -14,7 +14,13 @@
   "nav": {
     "home": "ホーム",
     "language": "言語",
-    "toggleSound": "サウンドの切り替え"
+    "toggleSound": "サウンドの切り替え",
+    "theme": "テーマ",
+    "themes": {
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク"
+    }
   },
   "home": {
     "creating": "作成中…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "可能な手が1つだけのとき、自動で着手します。",
     "turnTimer": "ターンタイマー",
     "turnTimerHint": "各ターンを30秒に制限します。オフにすると時間無制限になります。",
+    "startGuard": "スタートガード",
+    "startGuardHint": "自分の駒がスタートマスにある間は、新しい駒を出せません。",
+    "consecutiveSixLimit": "6の連続を制限",
+    "consecutiveSixLimitHint": "6を3回連続で出すとターンを失います（6は最大2回まで）。",
     "settings": "ゲーム設定",
     "imReady": "準備完了",
     "youreReady": "準備完了しました",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "勝利しました！",
     "gameOver": "ゲーム終了",
+    "loading": "結果を読み込み中…",
     "noData": "利用できるゲームデータがありません。",
     "rematch": "再戦",
     "rematchExpired": "再戦の受付時間が終了しました",

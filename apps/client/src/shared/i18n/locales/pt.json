@@ -14,7 +14,13 @@
   "nav": {
     "home": "Início",
     "language": "Idioma",
-    "toggleSound": "Alternar som"
+    "toggleSound": "Alternar som",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    }
   },
   "home": {
     "creating": "Criando…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Faz a sua jogada automaticamente quando só há uma possível.",
     "turnTimer": "Cronômetro do turno",
     "turnTimerHint": "Limita cada turno a 30 segundos. Desligue para tempo ilimitado.",
+    "startGuard": "Proteção da saída",
+    "startGuardHint": "Você não pode tirar um novo peão enquanto um dos seus peões estiver na sua casa de saída.",
+    "consecutiveSixLimit": "Limitar seis seguidos",
+    "consecutiveSixLimitHint": "Você perde o turno se tirar três seis seguidos (máximo de dois seis permitidos).",
     "settings": "Configurações do jogo",
     "imReady": "Estou pronto",
     "youreReady": "Você está pronto",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Você venceu!",
     "gameOver": "Fim de jogo",
+    "loading": "Carregando resultados…",
     "noData": "Nenhum dado do jogo disponível.",
     "rematch": "Revanche",
     "rematchExpired": "Janela de revanche expirada",

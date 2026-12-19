@@ -14,7 +14,13 @@
   "nav": {
     "home": "홈",
     "language": "언어",
-    "toggleSound": "소리 켜기/끄기"
+    "toggleSound": "소리 켜기/끄기",
+    "theme": "테마",
+    "themes": {
+      "system": "시스템",
+      "light": "라이트",
+      "dark": "다크"
+    }
   },
   "home": {
     "creating": "생성 중…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "이동할 수 있는 수가 하나뿐일 때 자동으로 둡니다.",
     "turnTimer": "턴 타이머",
     "turnTimerHint": "각 턴을 30초로 제한합니다. 끄면 시간 제한이 없습니다.",
+    "startGuard": "출발 보호",
+    "startGuardHint": "내 말이 출발 칸에 있는 동안에는 새 말을 꺼낼 수 없습니다.",
+    "consecutiveSixLimit": "연속 6 제한",
+    "consecutiveSixLimitHint": "6이 세 번 연속 나오면 턴을 잃습니다(6은 최대 두 번까지 허용).",
     "settings": "게임 설정",
     "imReady": "준비 완료",
     "youreReady": "준비되었습니다",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "승리했습니다!",
     "gameOver": "게임 종료",
+    "loading": "결과 불러오는 중…",
     "noData": "사용할 수 있는 게임 데이터가 없습니다.",
     "rematch": "재대결",
     "rematchExpired": "재대결 시간이 만료되었습니다",

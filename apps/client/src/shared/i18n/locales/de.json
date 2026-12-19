@@ -14,7 +14,13 @@
   "nav": {
     "home": "Startseite",
     "language": "Sprache",
-    "toggleSound": "Ton umschalten"
+    "toggleSound": "Ton umschalten",
+    "theme": "Design",
+    "themes": {
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    }
   },
   "home": {
     "creating": "Wird erstellt…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "Führe deinen Zug automatisch aus, wenn nur einer möglich ist.",
     "turnTimer": "Zugzeit-Limit",
     "turnTimerHint": "Begrenze jeden Zug auf 30 Sekunden. Zum Deaktivieren ausschalten.",
+    "startGuard": "Startfeld schützen",
+    "startGuardHint": "Du kannst keine neue Figur herausbringen, solange eine deiner Figuren auf deinem Startfeld steht.",
+    "consecutiveSixLimit": "Sechsen begrenzen",
+    "consecutiveSixLimitHint": "Der Zug verfällt, wenn du dreimal hintereinander eine 6 würfelst (höchstens zwei Sechsen erlaubt).",
     "settings": "Spieleinstellungen",
     "imReady": "Ich bin bereit",
     "youreReady": "Du bist bereit",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "Du hast gewonnen!",
     "gameOver": "Spiel vorbei",
+    "loading": "Ergebnisse werden geladen…",
     "noData": "Keine Spieldaten verfügbar.",
     "rematch": "Revanche",
     "rematchExpired": "Revanche-Zeitfenster abgelaufen",

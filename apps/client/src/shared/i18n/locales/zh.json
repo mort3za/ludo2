@@ -14,7 +14,13 @@
   "nav": {
     "home": "首页",
     "language": "语言",
-    "toggleSound": "切换声音"
+    "toggleSound": "切换声音",
+    "theme": "主题",
+    "themes": {
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色"
+    }
   },
   "home": {
     "creating": "创建中…",
@@ -48,6 +54,10 @@
     "autoMoveHint": "当只有一种走法时自动走子。",
     "turnTimer": "回合计时器",
     "turnTimerHint": "每回合限时 30 秒。关闭则不限时。",
+    "startGuard": "起点保护",
+    "startGuardHint": "只要你有棋子还停在自己的起点格上，就不能放出新棋子。",
+    "consecutiveSixLimit": "限制连续六点",
+    "consecutiveSixLimitHint": "连续掷出三个六会失去本回合（最多允许两个六）。",
     "settings": "游戏设置",
     "imReady": "我准备好了",
     "youreReady": "你已准备",
@@ -91,6 +101,7 @@
   "postgame": {
     "youWon": "你赢了！",
     "gameOver": "游戏结束",
+    "loading": "正在加载结果…",
     "noData": "没有可用的游戏数据。",
     "rematch": "再来一局",
     "rematchExpired": "再战时间已过",
