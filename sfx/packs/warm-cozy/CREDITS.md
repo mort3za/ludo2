@@ -10,7 +10,7 @@ dice-roll is not a patch: `scripts/sounds/build-dice-roll.ts` builds it from `so
 - piano-C3.wav (game-start, win, game-over) ← 794429, "Upright Piano Remeau 8 C3", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794429/, CC0
 - piano-C4.wav (game-start, win, game-over) ← 794435, "Upright Piano Remeau up close XY - C4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794435/, CC0
 - piano-E4.wav (token-capture-win, token-capture-sad, game-start, win, game-over) ← 794459, "Upright Piano Remeau up close XY - E4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794459/, CC0
-- piano-G4.wav (my-turn, token-capture-win, game-start, win, game-over) ← 794463, "Upright Piano Remeau up close XY - G4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794463/, CC0
+- piano-G4.wav (token-capture-win, game-start, win, game-over) ← 794463, "Upright Piano Remeau up close XY - G4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794463/, CC0
 - piano-A4.wav (token-capture-sad, game-over) ← 794432, "Upright Piano Remeau up close XY - A4", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794432/, CC0
 - piano-C5.wav (my-turn, token-capture-win, game-start, win) ← 794436, "Upright Piano Remeau up close XY - C5", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794436/, CC0
 - piano-E5.wav (win) ← 794373, "Upright Piano Remeau 15 E5", Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/794373/, CC0

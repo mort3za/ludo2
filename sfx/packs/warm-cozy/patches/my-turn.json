@@ -1,24 +1,24 @@
 {
   "name": "my-turn",
-  "description": "Your turn: two soft notes on a home upright piano, G4 then C5 (a friendly rising fourth), recorded up close in a living room (Freesound 794463, 794436, Sadiquecat, CC0). Notes as recorded, no pitch change; they fade out by 0.55 s like a lifted key. Processing: trim, fades, level. No EQ, no reverb (the room is the real living room).",
+  "description": "Your turn: the same soft note on a home upright piano, C5, played twice, quickly, the second a little softer, like a 'ding-ding' at the door (Freesound 794436, Sadiquecat, CC0, recorded up close in a living room). A repeated note, so it cannot be mistaken for the rising capture-win (E4 G4 C5) or the falling capture-sad. Note as recorded, no pitch change; each key is lifted after a short hold. Processing: trim, fades, level. No EQ, no reverb (the room is the real living room).",
   "caption": { "text": "two piano notes: your turn", "type": "gameplay" },
   "key": "C major",
   "layers": [
     {
       "wave": "sample",
-      "file": "../sources/piano-G4.wav",
-      "gain_db": -1,
+      "file": "../sources/piano-C5.wav",
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.12, "release": 0.4, "curve": 2 }
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.12, "curve": 2 }
     },
     {
       "wave": "sample",
       "file": "../sources/piano-C5.wav",
-      "at": [0.13],
+      "at": [0.16],
+      "gain_db": -2,
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.1, "release": 0.31, "curve": 2 }
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.33, "curve": 2 }
     }
   ],
   "master": { "lufs": -23, "peak_db": -1, "limit_db": 0 },
-  "expect": { "duration": [0.45, 0.6] }
+  "expect": { "duration": [0.5, 0.65], "pitch": "steady", "hits": [2, 2] }
 }

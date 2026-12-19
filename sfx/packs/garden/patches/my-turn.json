@@ -1,42 +1,35 @@
 {
   "name": "my-turn",
-  "description": "Garden group. Your turn: one fluted whistle of a blackbird in the garden (Freesound 189536, CC0, field recording). A friendly nudge, short and dry.",
-  "caption": {
-    "text": "bird whistles",
-    "type": "gameplay"
-  },
+  "description": "Garden group. Your turn: a blackbird in the garden whistles the same short fluted note twice, the second a little softer, a 'hey-hey' call (Freesound 189536, CC0, field recording). A repeated note, so it cannot be mistaken for the pebble + water drop of capture-win. Short and dry.",
+  "caption": { "text": "bird whistles twice", "type": "gameplay" },
   "layers": [
     {
       "wave": "sample",
       "file": "../sources/blackbird-note_189536.wav",
       "start": 0.0272,
-      "length": 0.36,
-      "env": {
-        "attack": 0.004,
-        "hold": 0.22,
-        "release": 0.13,
-        "curve": 1.5
-      },
+      "length": 0.22,
+      "lead": true,
+      "env": { "attack": 0.004, "hold": 0.13, "release": 0.08, "curve": 1.5 },
       "filters": [
-        {
-          "type": "highpass",
-          "cutoff": 900
-        },
-        {
-          "type": "lowpass",
-          "cutoff": 7000
-        }
-      ],
-      "gain_db": 0
+        { "type": "highpass", "cutoff": 900 },
+        { "type": "lowpass", "cutoff": 7000 }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/blackbird-note_189536.wav",
+      "start": 0.0272,
+      "length": 0.3,
+      "at": [0.26],
+      "gain_db": -2,
+      "lead": true,
+      "env": { "attack": 0.004, "hold": 0.18, "release": 0.11, "curve": 1.5 },
+      "filters": [
+        { "type": "highpass", "cutoff": 900 },
+        { "type": "lowpass", "cutoff": 7000 }
+      ]
     }
   ],
-  "master": {
-    "lufs": -23,
-    "peak_db": -1,
-    "highpass": 100
-  },
-  "expect": {
-    "duration": [0.25, 0.45],
-    "allow": ["harsh"]
-  }
+  "master": { "lufs": -23, "peak_db": -1, "highpass": 100 },
+  "expect": { "duration": [0.45, 0.65], "hits": [2, 2], "allow": ["harsh"] }
 }

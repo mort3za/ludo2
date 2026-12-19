@@ -1,14 +1,26 @@
 {
   "name": "my-turn",
-  "description": "Your turn: one warm concert-harp D5 (real sample, VSCO 2 CE harp E5 shifted down 2 semitones, Freesound 373568, sgossner, CC0), damped after half a second like a hand on the string. A friendly nudge, not an alarm.",
-  "caption": { "text": "harp note: your turn", "type": "gameplay" },
+  "description": "Your turn: the same warm concert-harp D5 plucked twice, quickly, the second a little softer, like a 'ding-ding' at the door (VSCO 2 CE harp E5 shifted down 2 semitones, Freesound 373568, sgossner, CC0). A repeated note, so it cannot be mistaken for the rising capture-win or the falling capture-sad. Each pluck is damped like a hand on the string. A friendly nudge, not an alarm.",
+  "caption": { "text": "two harp notes: your turn", "type": "gameplay" },
   "key": "D major pentatonic",
   "layers": [
     {
       "wave": "sample",
       "file": "../sources/harp-D5.wav",
       "lead": true,
-      "env": { "attack": 0.001, "hold": 0.15, "release": 0.4, "curve": 2 },
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.12, "curve": 2 },
+      "filters": [
+        { "type": "highpass", "cutoff": 150 },
+        { "type": "lowpass", "cutoff": 7000 }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/harp-D5.wav",
+      "at": [0.16],
+      "gain_db": -2,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.35, "curve": 2 },
       "filters": [
         { "type": "highpass", "cutoff": 150 },
         { "type": "lowpass", "cutoff": 7000 }
@@ -16,5 +28,5 @@
     }
   ],
   "master": { "lufs": -23, "peak_db": -1, "highpass": 120 },
-  "expect": { "duration": [0.4, 0.6] }
+  "expect": { "duration": [0.5, 0.65], "pitch": "steady", "hits": [2, 2] }
 }

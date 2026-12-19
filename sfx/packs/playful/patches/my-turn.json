@@ -1,45 +1,33 @@
 {
   "name": "my-turn",
-  "description": "Playful group. One bright handbell ding on D6 (CC0 handbell recording, Freesound 448501), cut to 0.55 s with a gentle fade, two low-pass stages at 2.5 kHz so its loud 3.9 kHz partial does not ping. A friendly nudge that it is my turn. Harsh allowed: that partial is what makes it a bell.",
-  "caption": {
-    "text": "bell dings",
-    "type": "gameplay"
-  },
+  "description": "Playful group. Your turn: a bright handbell D6 rung twice, quickly, the second a little softer, like a shop-door 'ding-ding' (CC0 handbell recording, Freesound 448501). A repeated note, so it is not the cork pop + bell of capture-win. Two low-pass stages at 2.5 kHz so its loud 3.9 kHz partial does not ping. Harsh allowed: that partial is what makes it a bell.",
+  "caption": { "text": "bell dings twice", "type": "gameplay" },
   "layers": [
     {
       "wave": "sample",
       "file": "../sources/handbell-d6-448501.wav",
-      "start": 0,
-      "length": 0.55,
-      "env": {
-        "attack": 0.001,
-        "hold": 0.15,
-        "release": 0.4,
-        "curve": 2
-      },
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.12, "curve": 2 },
       "filters": [
-        {
-          "type": "highpass",
-          "cutoff": 300
-        },
-        {
-          "type": "lowpass",
-          "cutoff": 2500
-        },
-        {
-          "type": "lowpass",
-          "cutoff": 2500
-        }
+        { "type": "highpass", "cutoff": 300 },
+        { "type": "lowpass", "cutoff": 2500 },
+        { "type": "lowpass", "cutoff": 2500 }
+      ]
+    },
+    {
+      "wave": "sample",
+      "file": "../sources/handbell-d6-448501.wav",
+      "at": [0.16],
+      "gain_db": -2,
+      "lead": true,
+      "env": { "attack": 0.001, "hold": 0.1, "release": 0.35, "curve": 2 },
+      "filters": [
+        { "type": "highpass", "cutoff": 300 },
+        { "type": "lowpass", "cutoff": 2500 },
+        { "type": "lowpass", "cutoff": 2500 }
       ]
     }
   ],
-  "master": {
-    "lufs": -23,
-    "peak_db": -4.5,
-    "highpass": 250
-  },
-  "expect": {
-    "duration": [0.4, 0.6],
-    "allow": ["harsh"]
-  }
+  "master": { "lufs": -23, "peak_db": -4.5, "highpass": 250 },
+  "expect": { "duration": [0.5, 0.65], "hits": [2, 2], "allow": ["harsh"] }
 }

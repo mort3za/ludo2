@@ -43,6 +43,10 @@ in Settings (`shared/ui/SettingsButton.vue`); `cinematic` is the default.
 - Every sound carries the feeling of its moment: dice = anticipation, my
   capture = small triumph, my token captured = gentle "oh no", my turn = a
   friendly nudge, win = joy, game over = a kind ending.
+- my-turn has its own shape in every pack: the **same note twice**, quickly,
+  the second 2 dB softer ("ding-ding"). Captures rise or fall, so a repeated
+  note cannot be mistaken for them. Do not give my-turn a rising or falling
+  phrase.
 - Per-turn sounds under 0.65 s; game-start, win and game-over up to about 2.5 s.
   Exception: dice-roll (next point).
 - **dice-roll is built on the dice timeline, not rendered from a patch.**
@@ -142,3 +146,7 @@ Sources per sound: each pack's `CREDITS.md`.
   `cinematic` as the default and asked for the other three as options in
   Settings.
 - 2026-12-19 warm-cozy: reworked; the user asked for no digital effects in it.
+- 2026-12-19 my-turn (all packs): rewritten as the same note twice. Before,
+  cinematic (harp A4-D5 in capture-win, D5 alone in my-turn) and warm-cozy
+  (G4-C5 inside the capture-win run E4 G4 C5) used the capture-win notes, and
+  three packs played one single note that was easy to miss.
