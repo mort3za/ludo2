@@ -96,3 +96,4 @@ mcp__plugin_linear_linear__save_issue
 - TDD: tests-first items are titled `... (TDD)` — write the failing test before the impl in the same issue.
 - Architecture lives in [docs/architecture.md](docs/architecture.md), design rationale in [docs/decisions/](docs/decisions/), deferred work and known gaps in [docs/roadmap.md](docs/roadmap.md). Do not duplicate that content into Linear.
 - Committing: after finishing every Linear task, create a git commit using /commit-general.
+- Pushing: "push" means push the commits to `main`. Every push to `main` runs the Deploy workflow, so it goes to production.
