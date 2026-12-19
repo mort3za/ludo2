@@ -137,6 +137,9 @@ scroll:
   center.
 - Grid columns follow the writing direction, so the rails and the sheet flip in
   RTL. The board does not.
+- **No double-tap zoom:** `html` has `touch-action: manipulation`
+  (`styles/main.css`), so fast taps on the dice and tokens do not zoom the page.
+  Pinch zoom stays on for accessibility.
 
 ## Board
 

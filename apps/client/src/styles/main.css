@@ -222,6 +222,8 @@ html {
   /* Solid color shown before the drawn landscape paints. */
   background-color: var(--sky-2);
   min-height: 100%;
+  /* No double-tap zoom (fast taps on dice and tokens); pinch zoom stays. */
+  touch-action: manipulation;
 }
 
 body {
