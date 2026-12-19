@@ -41,7 +41,7 @@ function save() {
     @click="open"
   >
     <span class="name-avatar" aria-hidden="true">{{ initial }}</span>
-    <span class="truncate">{{ playerName }}</span>
+    <span class="truncate" dir="auto">{{ playerName }}</span>
     <svg
       width="15"
       height="15"

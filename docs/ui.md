@@ -192,6 +192,11 @@ RTL rules:
   its tokens are placed with transforms in board units, so `dir` does not move
   cells — keep it that way. The timer ring does not mirror either.
 - Keep IDs and dev controls `dir="ltr"`. Use Latin digits for room IDs.
+- User text (player names) gets `dir="auto"` (or `<bdi>` inside a sentence), so
+  a Latin name in a Persian page, or the reverse, keeps its own direction.
+- Translations do not need to avoid a leading digit, Latin word or
+  placeholder: `<html dir>` sets the paragraph direction, so the text shows in
+  the right order.
 
 **Add a language:** add `locales/<code>.json` with every key from `en.json`,
 import it and add the code to `SUPPORTED_LOCALES` in `index.ts`, add it to

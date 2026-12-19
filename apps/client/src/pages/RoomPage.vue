@@ -320,7 +320,7 @@ const canAddBot = computed(
               </span>
               <div class="min-w-0 flex-1">
                 <p class="truncate text-[15px] font-[620] tracking-[-0.01em]">
-                  {{ p.name }}
+                  <bdi>{{ p.name }}</bdi>
                   <span v-if="p.isBot" class="text-caption font-[520] text-text-muted">{{
                     t("common.bot")
                   }}</span>
