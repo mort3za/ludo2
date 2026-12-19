@@ -158,9 +158,10 @@ const canRoll = computed(() => {
 });
 
 /**
- * The one die sits in the section of the seat whose turn it is: my sheet on my
- * turn, else that player's plate. Only one die exists, so its throw and its
- * sound play once.
+ * Seat whose die throws: the active seat. Its die is in its own section (my
+ * sheet, or that player's plate). My die stays in my sheet on other turns too,
+ * dimmed, but only the active seat's die throws, so a throw and its sound play
+ * once.
  */
 const diceSeat = computed(() =>
   gameState.value && gameState.value.status !== "finished" ? gameState.value.activeSeat : null,
@@ -169,6 +170,19 @@ const diceSeat = computed(() =>
 const diceValue = computed(() =>
   gameState.value?.diceValue === null ? null : lastRolledValue.value,
 );
+const isMyDiceTurn = computed(() => mySeat.value !== null && diceSeat.value === mySeat.value);
+/** My own rolls only, so my die does not throw when another player rolls. */
+const myRollNonce = ref(0);
+watch(rollNonce, () => {
+  if (isMyDiceTurn.value) myRollNonce.value++;
+});
+/** My last rolled number, kept on my die while the others play. */
+const myLastValue = ref<number | null>(null);
+watch(diceValue, (value) => {
+  if (isMyDiceTurn.value && value !== null) myLastValue.value = value;
+});
+/** On my turn the live value (null while it throws); else my last number. */
+const myDiceValue = computed(() => (isMyDiceTurn.value ? diceValue.value : myLastValue.value));
 
 /** Active seat's color, used to tint the dice "ready" glow. */
 const activeSeatColor = computed(() => {
@@ -503,12 +517,11 @@ onUnmounted(() => {
           />
           <div class="sheet-row">
             <SeatPlate v-bind="plateProps(mySeatData)" variant="self" you />
-            <!-- The slot keeps its size when the die is elsewhere, so the board does not jump. -->
-            <div class="sheet-dice">
+            <!-- Off my turn my die stays, dimmed, with my last number. -->
+            <div class="sheet-dice" :class="{ 'sheet-dice--idle': !isMyDiceTurn }">
               <BoardDice
-                v-if="diceSeat === mySeat"
-                :value="diceValue"
-                :roll-nonce="rollNonce"
+                :value="myDiceValue"
+                :roll-nonce="myRollNonce"
                 :can-roll="canRoll"
                 :color="activeSeatColor"
                 @roll="onRoll"
@@ -674,6 +687,19 @@ onUnmounted(() => {
   height: 76px;
   flex: none;
   margin-inline-end: 6px;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+/* Not my turn: faded and a little smaller (compositor-only, no filter). */
+.sheet-dice--idle {
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-dice {
+    transition: none;
+  }
 }
 /* Narrow sheet (wide layout, side rail): my plate and the dice do not fit on
    one row, so the dice goes under the plate instead of over my name. */

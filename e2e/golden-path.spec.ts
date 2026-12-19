@@ -31,17 +31,17 @@ test("golden-path: two players create, join, ready, start, and play", async ({ b
     await p2.waitForURL(/\/match\/.+/, { timeout: 5000 });
     const p1Dice = p1.getByRole("button", { name: "Roll the dice" });
     await expect(p1Dice).toBeEnabled({ timeout: 5000 });
-    // The die is in the active seat's section: player 2 sees it on player 1's
-    // plate (display only), so player 2 has no dice button.
+    // Player 2 sees player 1's die on player 1's plate, and their own die
+    // dimmed and disabled in their sheet.
     await expect(p2.locator(".plate .dice")).toHaveCount(1);
-    await expect(p2.getByRole("button", { name: /dice/i })).toHaveCount(0);
+    await expect(p2.getByRole("button", { name: "Dice", exact: true })).toBeDisabled();
 
     // Player 1 rolls. With every token in the yard, a 1-5 passes the turn to
     // player 2; a 6 deploys a token and gives player 1 another roll.
     await p1Dice.click();
     await expect(p1.getByRole("button", { name: "Dice", exact: true })).toBeDisabled();
     // count() does not wait for the element, unlike isEnabled(): after a 6,
-    // player 2 never gets a die to roll.
+    // player 2's dice never offers a roll.
     const canRoll = async (page: typeof p1) =>
       (await page.getByRole("button", { name: "Roll the dice", disabled: false }).count()) > 0;
     await expect
