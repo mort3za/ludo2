@@ -39,12 +39,12 @@ export const TIMINGS = {
    */
   tokenStep: 140,
   /**
-   * Length of one on or off step of the legal-token halo flash. 250 ms gives
+   * Length of one on or off step of the legal-token flash. 250 ms gives
    * 2 flashes per second, under the WCAG 2.3.1 limit of 3 per second.
    */
   legalFlashStep: 250,
   /**
-   * How long the halo flashes after the legal tokens change. Then it holds
+   * How long legal tokens flash after the legal tokens change. Then it holds
    * still, so the GPU rests while the player thinks.
    */
   legalFlashDuration: 3000,

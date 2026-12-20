@@ -344,7 +344,7 @@ last hop and its land sound. Change it in `TIMINGS` only.
 | What        | Motion                                                                                               |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | Token glide | One canvas run over the whole path, `TIMINGS.tokenStep` per cell, soft start and stop, round corners |
-| Legal token | Static lift, halo and rings; the inner circle flashes in steps for 3 s when the set changes          |
+| Legal token | Static lift and shadow; the inner circle flashes in steps for 3 s when the set changes               |
 | Dice shake  | After my tap, until `rolled`: face strip and ±8° rattle step together every 75 ms                    |
 | Dice throw  | One Web Animation, `TIMINGS.diceReveal` long (see below), then a 180 ms settle pop                   |
 | Dice ready  | Static ring in the seat color                                                                        |
@@ -380,7 +380,7 @@ The match screen must stay smooth on old phones. Rules:
   elements to the moving board, and do not read styles per frame (colors come
   from `theme.ts`).
 - **No endless loops, and no long smooth animations.** A compositor-only
-  animation still makes the GPU draw a frame on every vsync. Cues (halo, dice
+  animation still makes the GPU draw a frame on every vsync. Cues (legal-token lift, dice
   ring) are static; the timer ring and its seconds chip step once per second;
   the dice shake and face strip step every 75 ms, so the GPU draws only when
   something changes. The dice throw is the one short smooth exception: it runs

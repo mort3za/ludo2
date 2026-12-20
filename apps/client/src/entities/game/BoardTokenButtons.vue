@@ -98,11 +98,11 @@ defineExpose({ focusToken });
   border-radius: 50%;
 }
 
-/* The focus ring sits just outside the halo the canvas draws (1.2 units wide). */
+/* The focus ring sits just outside the disc the canvas draws (inset 17%). */
 .token-button:focus-visible::before {
   content: "";
   position: absolute;
-  inset: -10%;
+  inset: 17%;
   border-radius: 50%;
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

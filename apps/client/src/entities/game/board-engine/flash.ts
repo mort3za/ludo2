@@ -1,6 +1,6 @@
 /**
- * The legal-token flash: when the set of legal tokens changes, their halos
- * switch on and off in steps for a short time, then hold still. Pure — time is
+ * The legal-token flash: when the set of legal tokens changes, their inner
+ * circles switch on and off in steps for a short time, then hold still. Pure — time is
  * always passed in, never read.
  *
  * It starts "on" the moment the set becomes non-empty or changes to a

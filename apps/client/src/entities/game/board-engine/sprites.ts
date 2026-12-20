@@ -1,9 +1,9 @@
 /**
  * Token sprites: each (color, legal, flash) token is drawn once into an
  * offscreen canvas at device pixels, then every frame is a `drawImage`. A
- * sprite is the contact shadow, the halo (legal tokens only) and the disc,
- * centered on the token's center. The flash variant of a legal sprite lights
- * up the disc's inner circle; the halo, rings, lift and shadow stay the same.
+ * sprite is the contact shadow and the disc, centered on the token's center.
+ * A legal sprite is lifted, with a longer shadow; its flash variant lights up
+ * the disc's inner circle, and nothing else changes.
  */
 
 export type SpriteCanvas = HTMLCanvasElement | OffscreenCanvas;
@@ -25,11 +25,10 @@ export interface SpriteCache {
   clear(): void;
 }
 
-/** Wide enough for the halo (radius 0.6) and the legal lift. */
-const SPRITE_UNITS = 1.4;
+/** Wide enough for the disc and the legal lift's shadow (0.45 from the center). */
+const SPRITE_UNITS = 1;
 /** The disc is inset 17% of the one-unit token box. */
 const DISC_RADIUS = 0.33;
-const HALO_RADIUS = 0.6;
 
 /** `#rrggbb` with an alpha, as a canvas color. */
 function withAlpha(hex: string, alpha: number): string {
@@ -84,26 +83,6 @@ function drawSprite(
   const diameter = DISC_RADIUS * 2;
   // Legal tokens are lifted a little, with a longer shadow.
   disc(ctx, diameter * (legal ? 0.18 : 0.1), DISC_RADIUS, shadow);
-
-  if (legal) {
-    const tint = withAlpha(color, 0.2);
-    disc(
-      ctx,
-      0,
-      HALO_RADIUS,
-      ringGradient(
-        ctx,
-        HALO_RADIUS,
-        [
-          [0, 0.8, tint],
-          [0.81, 0.92, color],
-          [0.93, 0.95, tint],
-          [0.96, 0.99, "rgba(255, 255, 255, 0.9)"],
-        ],
-        "rgba(255, 255, 255, 0)",
-      ),
-    );
-  }
 
   disc(
     ctx,
