@@ -2,9 +2,8 @@
  * Token sprites: each (color, legal, flash) token is drawn once into an
  * offscreen canvas at device pixels, then every frame is a `drawImage`. A
  * sprite is the contact shadow, the halo (legal tokens only) and the disc,
- * centered on the token's center. The flash variant of a legal sprite has a
- * bright white halo ring and a stronger tint; the disc, lift and shadow stay
- * the same, so only the halo changes.
+ * centered on the token's center. The flash variant of a legal sprite lights
+ * up the disc's inner circle; the halo, rings, lift and shadow stay the same.
  */
 
 export type SpriteCanvas = HTMLCanvasElement | OffscreenCanvas;
@@ -36,6 +35,13 @@ const HALO_RADIUS = 0.6;
 function withAlpha(hex: string, alpha: number): string {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** `#rrggbb` mixed toward white by `amount` (0 to 1), as a canvas color. */
+function lighten(hex: string, amount: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) * amount);
+  return `rgb(${mix((n >> 16) & 255)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`;
 }
 
 /** A CSS-like gradient with hard bands: `[from, to, color]` as fractions of the radius. */
@@ -80,8 +86,7 @@ function drawSprite(
   disc(ctx, diameter * (legal ? 0.18 : 0.1), DISC_RADIUS, shadow);
 
   if (legal) {
-    const tint = withAlpha(color, flash ? 0.38 : 0.2);
-    const ring = flash ? "#ffffff" : color;
+    const tint = withAlpha(color, 0.2);
     disc(
       ctx,
       0,
@@ -91,7 +96,7 @@ function drawSprite(
         HALO_RADIUS,
         [
           [0, 0.8, tint],
-          [0.81, 0.92, ring],
+          [0.81, 0.92, color],
           [0.93, 0.95, tint],
           [0.96, 0.99, "rgba(255, 255, 255, 0.9)"],
         ],
@@ -108,7 +113,7 @@ function drawSprite(
       ctx,
       DISC_RADIUS,
       [
-        [0, 0.52, color],
+        [0, 0.52, flash ? lighten(color, 0.6) : color],
         [0.54, 0.66, "rgba(255, 255, 255, 0.88)"],
         [0.68, 0.88, color],
         [0.9, 0.99, edge],

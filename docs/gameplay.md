@@ -237,8 +237,8 @@ All in `TIMINGS`, [packages/shared/src/constants/rules.ts](../packages/shared/sr
 | `diceShow`           | 300 ms | Hold after the dice settles, before the token moves.       |
 | `turnPass`           | 500 ms | Pause when the turn changes.                               |
 | `tokenStep`          | 140 ms | Time per square a token travels (also the CSS transition). |
-| `legalFlashStep`     | 250 ms | One on or off step of the legal-token halo flash.          |
-| `legalFlashDuration` | 3 s    | How long the halo flashes before it holds still.           |
+| `legalFlashStep`     | 250 ms | One on or off step of the legal-token flash.               |
+| `legalFlashDuration` | 3 s    | How long legal tokens flash before they hold still.        |
 | `turnTimeout`        | 30 s   | Turn deadline (timer option on, production only).          |
 | `kickAfterMisses`    | 3      | Missed turns in a row before a kick.                       |
 | `idleRoomExpiry`     | 15 min | Idle lobby lifetime.                                       |

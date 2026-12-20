@@ -55,11 +55,11 @@ This supersedes points 3 and 5 of 0007. The rest of 0007 still holds.
 
 ## Legal-token flash
 
-When the set of legal tokens changes, their halos flash, then hold still:
+When the set of legal tokens changes, their inner circles flash, then hold still:
 
 - **Stepped.** The legal sprite switches between its normal and a "flash"
-  variant (bright white halo ring, stronger tint; disc, lift and shadow
-  unchanged). `TIMINGS.legalFlashStep` per step, starting "on": 2 flashes per
+  variant (the disc's inner circle mixed 60% toward white; halo, rings, lift
+  and shadow unchanged, so no ring appears outside the token). `TIMINGS.legalFlashStep` per step, starting "on": 2 flashes per
   second, under the WCAG 2.3.1 limit of 3.
 - **Timeout-driven, no loop.** `flash.ts` is a pure timeline. While it runs and
   nothing moves, the renderer sets one `setTimeout` to the next step, then draws
