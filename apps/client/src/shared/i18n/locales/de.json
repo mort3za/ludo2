@@ -227,5 +227,23 @@
         "hint": "Steine, Wassertropfen und Vogelgesang"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "close": "Schließen",
+    "general": "Allgemein",
+    "match": "Im Spiel",
+    "showGuide": "Diese Übersicht ein- oder ausblenden",
+    "toggleSound": "Ton ein- oder ausschalten",
+    "changeTheme": "Design ändern",
+    "closeGuide": "Diese Übersicht oder ein Menü schließen",
+    "roll": "Würfeln",
+    "chooseToken": "Stein auswählen",
+    "moveToken": "Gewählten Stein bewegen",
+    "keys": {
+      "space": "Leertaste",
+      "enter": "Eingabe",
+      "esc": "Esc"
+    }
   }
 }

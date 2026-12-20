@@ -61,5 +61,11 @@ export function useTheme() {
     applyThemeToDocument(next);
   }
 
-  return { theme: choice, availableThemes: THEME_CHOICES, setTheme };
+  /** Cycle system → light → dark → system. */
+  function cycleTheme(): void {
+    const i = THEME_CHOICES.indexOf(choice.value);
+    setTheme(THEME_CHOICES[(i + 1) % THEME_CHOICES.length]!);
+  }
+
+  return { theme: choice, setTheme, cycleTheme };
 }

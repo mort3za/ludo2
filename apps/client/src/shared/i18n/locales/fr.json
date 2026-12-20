@@ -227,5 +227,23 @@
         "hint": "Pierres, gouttes d'eau et chants d'oiseaux"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "close": "Fermer",
+    "general": "Général",
+    "match": "Pendant une partie",
+    "showGuide": "Afficher ou masquer ce guide",
+    "toggleSound": "Activer ou désactiver le son",
+    "changeTheme": "Changer le thème",
+    "closeGuide": "Fermer ce guide ou un menu",
+    "roll": "Lancer le dé",
+    "chooseToken": "Choisir un pion",
+    "moveToken": "Déplacer le pion choisi",
+    "keys": {
+      "space": "Espace",
+      "enter": "Entrée",
+      "esc": "Échap"
+    }
   }
 }

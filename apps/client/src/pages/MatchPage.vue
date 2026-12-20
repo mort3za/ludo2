@@ -21,6 +21,7 @@ import SpectatorBadge from "@/features/match/SpectatorBadge.vue";
 import CaptureToast from "@/features/match/CaptureToast.vue";
 import { SettingsButton, SoundToggle, ThemeSelect } from "@/shared/ui";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { useShortcuts } from "@/shared/lib/use-shortcuts";
 
 const props = defineProps<{ roomId: string }>();
 const { t } = useI18n();
@@ -380,6 +381,26 @@ function onRoll() {
   ws?.send({ type: "roll" });
 }
 
+const board = ref<InstanceType<typeof BoardView> | null>(null);
+const myDice = ref<InstanceType<typeof BoardDice> | null>(null);
+
+/**
+ * Space rolls through my die, so it shakes as on a tap. When I cannot roll,
+ * Space is left to the browser: on a focused token it moves that token.
+ * The arrows move the focus between my legal tokens (the board never mirrors,
+ * so they do not flip in RTL); Enter or Space then moves the focused one.
+ */
+useShortcuts({
+  Space: () => {
+    if (!canRoll.value || !myDice.value) return false;
+    myDice.value.roll();
+  },
+  ArrowRight: () => board.value?.focusToken(1) ?? false,
+  ArrowDown: () => board.value?.focusToken(1) ?? false,
+  ArrowLeft: () => board.value?.focusToken(-1) ?? false,
+  ArrowUp: () => board.value?.focusToken(-1) ?? false,
+});
+
 function onMove(tokenId: string) {
   if (!canSendAction.value) return;
   playSound("tokenSelect");
@@ -418,7 +439,9 @@ onMounted(() => {
   }
   ws = createWsConnection(props.roomId, session.token);
   ws.onMessage(onServerMessage);
-  watch(ws.status, (status) => (connected.value = status === "connected"), { immediate: true });
+  watch(ws.status, (status) => (connected.value = status === "connected"), {
+    immediate: true,
+  });
 });
 
 onUnmounted(() => {
@@ -501,6 +524,7 @@ onUnmounted(() => {
       <div class="stage">
         <div class="board-box">
           <BoardView
+            ref="board"
             :board-size="gameState.seats.length"
             :local-seat="mySeat ?? undefined"
             :tokens="gameState.tokens"
@@ -533,6 +557,7 @@ onUnmounted(() => {
             <!-- Off my turn my die stays, dimmed, with my last number. -->
             <div class="sheet-dice" :class="{ 'sheet-dice--idle': !isMyDiceTurn }">
               <BoardDice
+                ref="myDice"
                 :value="myDiceValue"
                 :roll-nonce="myRollNonce"
                 :can-roll="canRoll"

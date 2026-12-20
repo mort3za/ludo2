@@ -4,13 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useTheme } from "@/shared/lib/use-theme";
 
 const { t } = useI18n();
-const { theme, availableThemes, setTheme } = useTheme();
-
-/** Cycle system → light → dark → system on each click. */
-function cycleTheme(): void {
-  const i = availableThemes.indexOf(theme.value);
-  setTheme(availableThemes[(i + 1) % availableThemes.length]!);
-}
+const { theme, cycleTheme } = useTheme();
 
 const label = computed(() => `${t("nav.theme")}: ${t(`nav.themes.${theme.value}`)}`);
 </script>

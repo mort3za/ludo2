@@ -227,5 +227,23 @@
         "hint": "Stones, water drops and birdsong"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "close": "Close",
+    "general": "General",
+    "match": "In a match",
+    "showGuide": "Show or hide this guide",
+    "toggleSound": "Sound on or off",
+    "changeTheme": "Change the theme",
+    "closeGuide": "Close this guide or a menu",
+    "roll": "Roll the dice",
+    "chooseToken": "Choose a token",
+    "moveToken": "Move the chosen token",
+    "keys": {
+      "space": "Space",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

@@ -227,5 +227,23 @@
         "hint": "石、水のしずく、鳥のさえずり"
       }
     }
+  },
+  "shortcuts": {
+    "title": "キーボードショートカット",
+    "close": "閉じる",
+    "general": "全般",
+    "match": "対戦中",
+    "showGuide": "このガイドを表示/非表示",
+    "toggleSound": "サウンドのオン/オフ",
+    "changeTheme": "テーマを変更",
+    "closeGuide": "このガイドやメニューを閉じる",
+    "roll": "サイコロを振る",
+    "chooseToken": "駒を選ぶ",
+    "moveToken": "選んだ駒を動かす",
+    "keys": {
+      "space": "スペース",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

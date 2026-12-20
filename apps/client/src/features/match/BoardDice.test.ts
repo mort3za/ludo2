@@ -1,4 +1,4 @@
-import { createApp, h, nextTick, reactive } from "vue";
+import { createApp, h, nextTick, reactive, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import en from "@/shared/i18n/locales/en.json";
@@ -29,7 +29,11 @@ beforeEach(() => {
   started = [];
   // jsdom has no Web Animations; record what would run instead.
   HTMLElement.prototype.animate = function () {
-    const a: FakeAnimation = { startTime: null, onfinish: null, cancel: () => {} };
+    const a: FakeAnimation = {
+      startTime: null,
+      onfinish: null,
+      cancel: () => {},
+    };
     started.push(a);
     return a as unknown as Animation;
   };
@@ -41,7 +45,11 @@ afterEach(() => {
 });
 
 async function mount() {
-  const props = reactive({ value: null as number | null, rollNonce: 0, canRoll: false });
+  const props = reactive({
+    value: null as number | null,
+    rollNonce: 0,
+    canRoll: false,
+  });
   const host = document.createElement("div");
   document.body.appendChild(host);
   const app = createApp({ render: () => h(BoardDice, props) });
@@ -133,5 +141,47 @@ describe("BoardDice throw and sound", () => {
     await nextTick();
     expect(document.querySelector(".dice__window")).toBeNull();
     expect(document.querySelectorAll(".dice__svg circle")).toHaveLength(4);
+  });
+});
+
+describe("BoardDice roll from the keyboard", () => {
+  async function mountWithRef(canRoll: boolean) {
+    const dice = ref<{ roll: () => void } | null>(null);
+    const rolls: number[] = [];
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const app = createApp({
+      render: () =>
+        h(BoardDice, {
+          ref: dice,
+          value: null,
+          canRoll,
+          onRoll: () => rolls.push(1),
+        }),
+    });
+    app.use(createI18n({ legacy: false, locale: "en", messages: { en } }));
+    app.mount(host);
+    await nextTick();
+    return { dice, rolls };
+  }
+
+  it("rolls and shakes like a tap", async () => {
+    const { dice, rolls } = await mountWithRef(true);
+
+    dice.value!.roll();
+    await nextTick();
+
+    expect(rolls).toHaveLength(1);
+    expect(document.querySelector(".dice--shaking")).not.toBeNull();
+  });
+
+  it("does nothing when it may not roll", async () => {
+    const { dice, rolls } = await mountWithRef(false);
+
+    dice.value!.roll();
+    await nextTick();
+
+    expect(rolls).toHaveLength(0);
+    expect(document.querySelector(".dice--shaking")).toBeNull();
   });
 });

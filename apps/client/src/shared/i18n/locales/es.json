@@ -227,5 +227,23 @@
         "hint": "Piedras, gotas de agua y canto de pájaros"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "close": "Cerrar",
+    "general": "General",
+    "match": "En una partida",
+    "showGuide": "Mostrar u ocultar esta guía",
+    "toggleSound": "Activar o desactivar el sonido",
+    "changeTheme": "Cambiar el tema",
+    "closeGuide": "Cerrar esta guía o un menú",
+    "roll": "Lanzar el dado",
+    "chooseToken": "Elegir una ficha",
+    "moveToken": "Mover la ficha elegida",
+    "keys": {
+      "space": "Espacio",
+      "enter": "Intro",
+      "esc": "Esc"
+    }
   }
 }

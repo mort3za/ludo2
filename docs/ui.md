@@ -181,6 +181,41 @@ scene, pure), `motion.ts` (glide and tween timeline, pure), `theme.ts` (reads
 Cell positions and the drawing data come from `computeBoardLayout` and
 `computeBoardFrame` ([board.md](board.md#screen-layout)).
 
+## Keyboard
+
+Shortcuts come from
+[shared/lib/use-shortcuts.ts](../apps/client/src/shared/lib/use-shortcuts.ts):
+`useShortcuts({ Space: …, KeyM: … })` listens on `window` while the component
+is mounted.
+
+| Key                   | Where      | Does                                                    |
+| --------------------- | ---------- | ------------------------------------------------------- |
+| `Shift` + `/` (`?`)   | Every page | Shows or hides the shortcuts guide                      |
+| `M`                   | Every page | Sound on or off                                         |
+| `T`                   | Every page | Next theme (system → light → dark)                      |
+| `Esc`                 | Every page | Closes the guide or a popover (the browser does it)     |
+| `Space`               | Match      | Rolls my die, when I may roll                           |
+| `←` `→` (and `↑` `↓`) | Match      | Moves the focus to the next or previous legal token     |
+| `Enter` / `Space`     | Match      | Moves the focused token (the browser clicks the button) |
+
+Rules:
+
+- **Letters use the physical key** (`KeyboardEvent.code`), so `M` and `T` work
+  on Persian, Russian and other layouts. `?` is matched by its character and
+  by `Shift` + `Slash`, so it works where `?` sits on another key.
+- **No shortcut while typing** in a text field, with `Ctrl`, `Alt` or `Meta`
+  held, or on a held key's repeats. `Shift` counts only for `?`.
+- **A handler that returns `false` leaves the key to the browser.** `Space`
+  rolls only when I may roll; at other times a focused token button takes it.
+- **The guide blocks the other shortcuts** while it is open
+  (`shortcutsGuideOpen`).
+- `Space` calls the die's exposed `roll()`, the same path as a tap, so the die
+  shakes at once. The arrows call `BoardView`'s `focusToken()`. The board never
+  mirrors, so the arrows do not flip in RTL.
+- The guide is [app/ShortcutsGuide.vue](../apps/client/src/app/ShortcutsGuide.vue),
+  a native modal `<dialog>` in `App.vue`. It also owns `M` and `T`. Its list
+  is written by hand: a new shortcut goes in the guide too.
+
 ## Theme
 
 [shared/lib/use-theme.ts](../apps/client/src/shared/lib/use-theme.ts):
@@ -211,7 +246,8 @@ vue-i18n 11, Composition API (`legacy: false`). Files in
   → `en`.
 - `setLocale` updates `<html lang>` and `<html dir>`. **RTL:** `fa`, `ar`.
 - Keys are grouped by area: `common`, `nav`, `home`, `playerName`, `room`,
-  `match`, `spectator`, `connection`, `postgame`, `colors`, `about`, `howto`.
+  `match`, `spectator`, `connection`, `postgame`, `colors`, `about`, `howto`,
+  `shortcuts`.
 - In components use `useI18n().t`; in plain `.ts` modules use `i18n.global.t`.
 - Server error codes stay English codes; the client maps them to text.
 
@@ -299,7 +335,7 @@ last hop and its land sound. Change it in `TIMINGS` only.
 | What        | Motion                                                                                               |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | Token glide | One canvas run over the whole path, `TIMINGS.tokenStep` per cell, soft start and stop, round corners |
-| Legal token | Static lift, halo and rings; the halo flashes in steps for 3 s when the set changes                  |
+| Legal token | Static lift, halo and rings; the inner circle flashes in steps for 3 s when the set changes          |
 | Dice shake  | After my tap, until `rolled`: face strip and ±8° rattle step together every 75 ms                    |
 | Dice throw  | One Web Animation, `TIMINGS.diceReveal` long (see below), then a 180 ms settle pop                   |
 | Dice ready  | Static ring in the seat color                                                                        |
@@ -340,7 +376,7 @@ The match screen must stay smooth on old phones. Rules:
   the dice shake and face strip step every 75 ms, so the GPU draws only when
   something changes. The dice throw is the one short smooth exception: it runs
   once, for `TIMINGS.diceReveal`, then stops.
-  The other exception: the legal-token halo flashes in steps
+  The other exception: the legal-token inner circle flashes in steps
   (`TIMINGS.legalFlashStep`, 2 per second) for `TIMINGS.legalFlashDuration`
   after the legal set changes, then holds still. It runs on one timeout per
   step, not a frame loop, repaints only the legal tokens' rectangle, and is off

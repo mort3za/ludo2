@@ -227,5 +227,23 @@
         "hint": "돌, 물방울, 새소리"
       }
     }
+  },
+  "shortcuts": {
+    "title": "키보드 단축키",
+    "close": "닫기",
+    "general": "일반",
+    "match": "게임 중",
+    "showGuide": "이 안내 표시/숨기기",
+    "toggleSound": "소리 켜기/끄기",
+    "changeTheme": "테마 변경",
+    "closeGuide": "이 안내나 메뉴 닫기",
+    "roll": "주사위 굴리기",
+    "chooseToken": "말 선택하기",
+    "moveToken": "선택한 말 움직이기",
+    "keys": {
+      "space": "Space",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

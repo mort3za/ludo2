@@ -227,5 +227,23 @@
         "hint": "Stenen, waterdruppels en vogelzang"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Sneltoetsen",
+    "close": "Sluiten",
+    "general": "Algemeen",
+    "match": "In een spel",
+    "showGuide": "Deze gids tonen of verbergen",
+    "toggleSound": "Geluid aan of uit",
+    "changeTheme": "Het thema wijzigen",
+    "closeGuide": "Deze gids of een menu sluiten",
+    "roll": "Gooi de dobbelsteen",
+    "chooseToken": "Een pion kiezen",
+    "moveToken": "De gekozen pion verplaatsen",
+    "keys": {
+      "space": "Spatiebalk",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

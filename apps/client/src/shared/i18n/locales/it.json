@@ -227,5 +227,23 @@
         "hint": "Pietre, gocce d'acqua e canto di uccelli"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "close": "Chiudi",
+    "general": "Generali",
+    "match": "In una partita",
+    "showGuide": "Mostra o nascondi questa guida",
+    "toggleSound": "Attiva o disattiva l'audio",
+    "changeTheme": "Cambia il tema",
+    "closeGuide": "Chiudi questa guida o un menu",
+    "roll": "Tira il dado",
+    "chooseToken": "Scegli una pedina",
+    "moveToken": "Muovi la pedina scelta",
+    "keys": {
+      "space": "Spazio",
+      "enter": "Invio",
+      "esc": "Esc"
+    }
   }
 }

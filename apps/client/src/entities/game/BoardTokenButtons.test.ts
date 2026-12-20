@@ -26,15 +26,22 @@ async function renderButtons(legalTokenIds: string[]) {
   const moves: string[] = [];
 
   const app = createApp(BoardTokenButtons, {
-    scene: computeBoardScene({ boardSize: 4, tokens, legalTokenIds, reducedMotion: false }),
+    scene: computeBoardScene({
+      boardSize: 4,
+      tokens,
+      legalTokenIds,
+      reducedMotion: false,
+    }),
     onMove: (id: string) => moves.push(id),
   });
   app.use(i18n);
   mountedApps.push(app);
-  app.mount(container);
+  const vm = app.mount(container) as unknown as {
+    focusToken: (step: 1 | -1) => boolean;
+  };
   await nextTick();
 
-  return { container, moves };
+  return { container, moves, vm };
 }
 
 describe("BoardTokenButtons", () => {
@@ -61,5 +68,33 @@ describe("BoardTokenButtons", () => {
     container.querySelector<HTMLElement>('[data-token="r1"]')!.click();
 
     expect(moves).toEqual(["r1"]);
+  });
+
+  it("moves the keyboard focus through the legal tokens, wrapping around", async () => {
+    const { vm } = await renderButtons(["b1", "r1"]);
+    const focused = () => (document.activeElement as HTMLElement).dataset.token;
+
+    expect(vm.focusToken(1)).toBe(true);
+    expect(focused()).toBe("b1");
+    vm.focusToken(1);
+    expect(focused()).toBe("r1");
+    vm.focusToken(1);
+    expect(focused()).toBe("b1");
+    vm.focusToken(-1);
+    expect(focused()).toBe("r1");
+  });
+
+  it("starts from the last legal token when going back", async () => {
+    const { vm } = await renderButtons(["b1", "r1"]);
+
+    vm.focusToken(-1);
+
+    expect((document.activeElement as HTMLElement).dataset.token).toBe("r1");
+  });
+
+  it("has nothing to focus when no token is legal", async () => {
+    const { vm } = await renderButtons([]);
+
+    expect(vm.focusToken(1)).toBe(false);
   });
 });

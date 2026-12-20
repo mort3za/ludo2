@@ -227,5 +227,23 @@
         "hint": "Taşlar, su damlaları ve kuş sesleri"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Klavye kısayolları",
+    "close": "Kapat",
+    "general": "Genel",
+    "match": "Maç sırasında",
+    "showGuide": "Bu rehberi göster veya gizle",
+    "toggleSound": "Sesi aç veya kapat",
+    "changeTheme": "Temayı değiştir",
+    "closeGuide": "Bu rehberi veya bir menüyü kapat",
+    "roll": "Zarı at",
+    "chooseToken": "Bir taş seç",
+    "moveToken": "Seçilen taşı oynat",
+    "keys": {
+      "space": "Boşluk",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

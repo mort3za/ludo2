@@ -225,5 +225,23 @@
         "hint": "石头、水滴和鸟鸣"
       }
     }
+  },
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "close": "关闭",
+    "general": "常规",
+    "match": "对局中",
+    "showGuide": "显示或隐藏此指南",
+    "toggleSound": "开启或关闭声音",
+    "changeTheme": "切换主题",
+    "closeGuide": "关闭此指南或菜单",
+    "roll": "掷骰子",
+    "chooseToken": "选择一枚棋子",
+    "moveToken": "移动所选棋子",
+    "keys": {
+      "space": "空格",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }

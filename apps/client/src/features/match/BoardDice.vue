@@ -258,16 +258,19 @@ watch(
 );
 
 /**
- * Start shaking immediately on click. The value-driven watch can't be relied
- * on for this: on the very first roll `value` is already null, so the server's
- * `value → null` reset is a no-op and nothing would move. Shaking on click also
- * makes the dice feel responsive ahead of the server round-trip.
+ * Roll, from a tap or the Space key. Shaking starts at once: the value-driven
+ * watch can't be relied on for this, because on the very first roll `value` is
+ * already null, so the server's `value → null` reset is a no-op and nothing
+ * would move. Shaking at once also makes the dice feel responsive ahead of the
+ * server round-trip.
  */
-function onClick() {
+function roll() {
   if (!props.canRoll || props.interactive === false) return;
   startShake();
   emit("roll");
 }
+
+defineExpose({ roll });
 
 onUnmounted(() => {
   cancelAnimations();
@@ -290,7 +293,7 @@ onUnmounted(() => {
       'dice--shaking': phase === 'shaking',
     }"
     :style="{ '--dice-ring': color ?? 'var(--color-accent)' }"
-    @click="onClick"
+    @click="roll"
   >
     <span class="dice__ring" />
     <span ref="bodyEl" class="dice__body">

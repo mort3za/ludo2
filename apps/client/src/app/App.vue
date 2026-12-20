@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppHeader from "@/shared/ui/AppHeader.vue";
 import AppBackground from "./AppBackground.vue";
+import ShortcutsGuide from "./ShortcutsGuide.vue";
 </script>
 
 <template>
@@ -9,4 +10,5 @@ import AppBackground from "./AppBackground.vue";
     <AppHeader />
     <router-view />
   </div>
+  <ShortcutsGuide />
 </template>

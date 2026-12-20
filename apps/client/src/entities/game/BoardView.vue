@@ -4,7 +4,7 @@
  * it, and invisible buttons over the legal tokens take the input. The engine is
  * in board-engine/; see decisions/0008.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { Seat, Token } from "@ludo/shared";
 import type { MovingPath } from "@/features/match/use-game-animation";
 import BoardCanvas from "./BoardCanvas.vue";
@@ -36,12 +36,19 @@ const reducedMotion =
   !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const scene = computed(() => computeBoardScene({ ...props, reducedMotion }));
+
+const tokenButtons = ref<InstanceType<typeof BoardTokenButtons> | null>(null);
+
+defineExpose({
+  /** Move the keyboard focus to the next (1) or previous (-1) legal token; false when none. */
+  focusToken: (step: 1 | -1): boolean => tokenButtons.value?.focusToken(step) ?? false,
+});
 </script>
 
 <template>
   <div class="board" :class="scene.panel === 'square' ? 'board--square' : 'board--circle'">
     <BoardCanvas :scene="scene" />
-    <BoardTokenButtons :scene="scene" @move="emit('move', $event)" />
+    <BoardTokenButtons ref="tokenButtons" :scene="scene" @move="emit('move', $event)" />
   </div>
 </template>
 

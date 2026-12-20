@@ -8,7 +8,7 @@
  * `translate(X * 100%, Y * 100%)` moves it X units — no pixel math, and it
  * scales with the board.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Scene } from "./board-engine/scene";
 
@@ -32,10 +32,27 @@ const buttons = computed(() =>
       transform: `translate(${(token.cx - 0.5) * 100}%, ${(token.cy - 0.5) * 100}%)`,
     })),
 );
+
+const root = ref<HTMLElement | null>(null);
+
+/**
+ * Keyboard choice of a token: move the focus to the next legal token (step 1)
+ * or the previous one (-1), wrapping around. False when no token is legal.
+ */
+function focusToken(step: 1 | -1): boolean {
+  const all = [...(root.value?.querySelectorAll<HTMLButtonElement>(".token-button") ?? [])];
+  if (all.length === 0) return false;
+  const current = all.indexOf(document.activeElement as HTMLButtonElement);
+  const next = current === -1 ? (step === 1 ? 0 : all.length - 1) : current + step;
+  all[(next + all.length) % all.length]!.focus();
+  return true;
+}
+
+defineExpose({ focusToken });
 </script>
 
 <template>
-  <div class="token-buttons" :style="{ '--unit': unit }">
+  <div ref="root" class="token-buttons" :style="{ '--unit': unit }">
     <button
       v-for="b in buttons"
       :key="b.id"

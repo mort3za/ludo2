@@ -227,5 +227,23 @@
         "hint": "Pedras, gotas de água e canto de pássaros"
       }
     }
+  },
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "close": "Fechar",
+    "general": "Geral",
+    "match": "Numa partida",
+    "showGuide": "Mostrar ou ocultar este guia",
+    "toggleSound": "Ativar ou desativar o som",
+    "changeTheme": "Mudar o tema",
+    "closeGuide": "Fechar este guia ou um menu",
+    "roll": "Lançar o dado",
+    "chooseToken": "Escolher uma peça",
+    "moveToken": "Mover a peça escolhida",
+    "keys": {
+      "space": "Espaço",
+      "enter": "Enter",
+      "esc": "Esc"
+    }
   }
 }
