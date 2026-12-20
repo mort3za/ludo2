@@ -233,6 +233,7 @@
     "close": "Sluiten",
     "general": "Algemeen",
     "match": "In een spel",
+    "room": "In de kamer",
     "showGuide": "Deze gids tonen of verbergen",
     "toggleSound": "Geluid aan of uit",
     "changeTheme": "Het thema wijzigen",
@@ -240,6 +241,10 @@
     "roll": "Gooi de dobbelsteen",
     "chooseToken": "Een pion kiezen",
     "moveToken": "De gekozen pion verplaatsen",
+    "toggleReady": "Klaar of niet klaar",
+    "copyLink": "De uitnodigingslink kopiëren",
+    "addBot": "Robotspeler toevoegen",
+    "startGame": "Spel starten",
     "keys": {
       "space": "Spatiebalk",
       "enter": "Enter",

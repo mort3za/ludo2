@@ -8,6 +8,7 @@ import { useGameResultStore } from "@/stores/game-result";
 import { ApiError, guestLogin, refreshToken } from "@/shared/api/client";
 import { createWsConnection, type WsConnection } from "@/shared/lib/ws";
 import { usePlayerName } from "@/shared/lib/use-player-name";
+import { useShortcuts } from "@/shared/lib/use-shortcuts";
 import ReconnectBanner from "@/features/match/ReconnectBanner.vue";
 import type { ServerMessage, LobbyPlayer, GameOptions } from "@ludo/shared";
 
@@ -221,6 +222,32 @@ function removePlayer(playerId: string) {
 const canAddBot = computed(
   () => isOwner.value && capacity.value > 0 && players.value.length < capacity.value,
 );
+
+/** In the lobby: joined, and the link still resolves to a room. */
+const inLobby = computed(() => joined.value && roomGone.value === null);
+
+/**
+ * R ready, C copy the link, B add a robot, S start: the same rules as the
+ * buttons. A key that cannot act now is left to the browser.
+ */
+useShortcuts({
+  KeyR: () => {
+    if (!inLobby.value) return false;
+    toggleReady();
+  },
+  KeyC: () => {
+    if (!inLobby.value) return false;
+    copyLink();
+  },
+  KeyB: () => {
+    if (!inLobby.value || !canAddBot.value) return false;
+    addBot();
+  },
+  KeyS: () => {
+    if (!inLobby.value || !canStart.value) return false;
+    startGame();
+  },
+});
 </script>
 
 <template>

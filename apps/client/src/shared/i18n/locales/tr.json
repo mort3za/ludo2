@@ -233,6 +233,7 @@
     "close": "Kapat",
     "general": "Genel",
     "match": "Maç sırasında",
+    "room": "Odada",
     "showGuide": "Bu rehberi göster veya gizle",
     "toggleSound": "Sesi aç veya kapat",
     "changeTheme": "Temayı değiştir",
@@ -240,6 +241,10 @@
     "roll": "Zarı at",
     "chooseToken": "Bir taş seç",
     "moveToken": "Seçilen taşı oynat",
+    "toggleReady": "Hazır veya hazır değil",
+    "copyLink": "Davet bağlantısını kopyala",
+    "addBot": "YZ oyuncusu ekle",
+    "startGame": "Oyunu başlat",
     "keys": {
       "space": "Boşluk",
       "enter": "Enter",

@@ -233,6 +233,7 @@
     "close": "닫기",
     "general": "일반",
     "match": "게임 중",
+    "room": "방에서",
     "showGuide": "이 안내 표시/숨기기",
     "toggleSound": "소리 켜기/끄기",
     "changeTheme": "테마 변경",
@@ -240,6 +241,10 @@
     "roll": "주사위 굴리기",
     "chooseToken": "말 선택하기",
     "moveToken": "선택한 말 움직이기",
+    "toggleReady": "준비 완료 또는 준비 취소",
+    "copyLink": "초대 링크 복사",
+    "addBot": "로봇 플레이어 추가",
+    "startGame": "게임 시작",
     "keys": {
       "space": "Space",
       "enter": "Enter",

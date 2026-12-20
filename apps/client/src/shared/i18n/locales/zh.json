@@ -231,6 +231,7 @@
     "close": "关闭",
     "general": "常规",
     "match": "对局中",
+    "room": "在房间中",
     "showGuide": "显示或隐藏此指南",
     "toggleSound": "开启或关闭声音",
     "changeTheme": "切换主题",
@@ -238,6 +239,10 @@
     "roll": "掷骰子",
     "chooseToken": "选择一枚棋子",
     "moveToken": "移动所选棋子",
+    "toggleReady": "准备或取消准备",
+    "copyLink": "复制邀请链接",
+    "addBot": "添加机器人玩家",
+    "startGame": "开始游戏",
     "keys": {
       "space": "空格",
       "enter": "Enter",

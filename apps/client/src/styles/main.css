@@ -240,6 +240,21 @@ body {
   letter-spacing: -0.006em;
 }
 
+/* A key cap (the shortcuts guide, the Settings row that opens it). */
+kbd {
+  min-width: 26px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  background: var(--color-fill);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  font-weight: 620;
+  line-height: 1.35;
+  text-align: center;
+}
+
 /* Persian locale: prefer Vazirmatn. `font-sans` resolves `var(--font-sans)` at
    use-site, so overriding the variable here re-fonts the whole RTL subtree. */
 [lang="fa"] {

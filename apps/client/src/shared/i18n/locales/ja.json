@@ -233,6 +233,7 @@
     "close": "閉じる",
     "general": "全般",
     "match": "対戦中",
+    "room": "ルームで",
     "showGuide": "このガイドを表示/非表示",
     "toggleSound": "サウンドのオン/オフ",
     "changeTheme": "テーマを変更",
@@ -240,6 +241,10 @@
     "roll": "サイコロを振る",
     "chooseToken": "駒を選ぶ",
     "moveToken": "選んだ駒を動かす",
+    "toggleReady": "準備完了/準備中の切り替え",
+    "copyLink": "招待リンクをコピー",
+    "addBot": "ロボットプレイヤーを追加",
+    "startGame": "ゲーム開始",
     "keys": {
       "space": "スペース",
       "enter": "Enter",

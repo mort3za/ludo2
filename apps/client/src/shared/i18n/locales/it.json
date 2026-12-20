@@ -233,6 +233,7 @@
     "close": "Chiudi",
     "general": "Generali",
     "match": "In una partita",
+    "room": "Nella stanza",
     "showGuide": "Mostra o nascondi questa guida",
     "toggleSound": "Attiva o disattiva l'audio",
     "changeTheme": "Cambia il tema",
@@ -240,6 +241,10 @@
     "roll": "Tira il dado",
     "chooseToken": "Scegli una pedina",
     "moveToken": "Muovi la pedina scelta",
+    "toggleReady": "Pronto o non pronto",
+    "copyLink": "Copia il link di invito",
+    "addBot": "Aggiungi un giocatore robot",
+    "startGame": "Inizia la partita",
     "keys": {
       "space": "Spazio",
       "enter": "Invio",

@@ -233,6 +233,7 @@
     "close": "Cerrar",
     "general": "General",
     "match": "En una partida",
+    "room": "En la sala",
     "showGuide": "Mostrar u ocultar esta guía",
     "toggleSound": "Activar o desactivar el sonido",
     "changeTheme": "Cambiar el tema",
@@ -240,6 +241,10 @@
     "roll": "Lanzar el dado",
     "chooseToken": "Elegir una ficha",
     "moveToken": "Mover la ficha elegida",
+    "toggleReady": "Listo o no listo",
+    "copyLink": "Copiar el enlace de invitación",
+    "addBot": "Añadir un jugador robot",
+    "startGame": "Iniciar la partida",
     "keys": {
       "space": "Espacio",
       "enter": "Intro",

@@ -197,6 +197,10 @@ is mounted.
 | `Space`               | Match      | Rolls my die, when I may roll                           |
 | `←` `→` (and `↑` `↓`) | Match      | Moves the focus to the next or previous legal token     |
 | `Enter` / `Space`     | Match      | Moves the focused token (the browser clicks the button) |
+| `R`                   | Room       | Ready or not ready                                      |
+| `C`                   | Room       | Copies the invite link                                  |
+| `B`                   | Room       | Adds a robot player (owner, room not full)              |
+| `S`                   | Room       | Starts the game (owner, everyone ready)                 |
 
 Rules:
 
@@ -207,14 +211,19 @@ Rules:
   held, or on a held key's repeats. `Shift` counts only for `?`.
 - **A handler that returns `false` leaves the key to the browser.** `Space`
   rolls only when I may roll; at other times a focused token button takes it.
-- **The guide blocks the other shortcuts** while it is open
-  (`shortcutsGuideOpen`).
+  The room keys follow the same rules as their buttons and do nothing otherwise.
+- **`shortcutsGuideOpen` is the guide's switch.** `Shift` + `/` and the
+  Settings row set it, and the dialog follows it. While it is true, the other
+  shortcuts wait.
 - `Space` calls the die's exposed `roll()`, the same path as a tap, so the die
   shakes at once. The arrows call `BoardView`'s `focusToken()`. The board never
   mirrors, so the arrows do not flip in RTL.
 - The guide is [app/ShortcutsGuide.vue](../apps/client/src/app/ShortcutsGuide.vue),
   a native modal `<dialog>` in `App.vue`. It also owns `M` and `T`. Its list
   is written by hand: a new shortcut goes in the guide too.
+- **Settings has a "Keyboard shortcuts" row** that opens the guide. It shows
+  only under `(hover: hover) and (pointer: fine)`: a touch screen has no keys.
+- Key caps are `<kbd>`, styled once in `styles/main.css`.
 
 ## Theme
 

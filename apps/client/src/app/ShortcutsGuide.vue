@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * The keyboard shortcuts guide (Shift + /), and the shortcuts that work on
- * every page: M for sound, T for the theme. The match page adds its own (see
- * MatchPage.vue); this list names them all, so keep the two in step.
+ * The keyboard shortcuts guide (Shift + /, or the row in Settings), and the
+ * shortcuts that work on every page: M for sound, T for the theme. The match
+ * and room pages add their own (see MatchPage.vue, RoomPage.vue); this list
+ * names them all, so keep them in step.
  */
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useShortcuts, shortcutsGuideOpen } from "@/shared/lib/use-shortcuts";
 import { useSound } from "@/shared/lib/use-sound";
@@ -16,15 +17,20 @@ const { cycleTheme } = useTheme();
 
 const dialog = ref<HTMLDialogElement | null>(null);
 
-function toggleGuide() {
-  if (shortcutsGuideOpen.value) dialog.value?.close();
-  else {
-    dialog.value?.showModal();
-    shortcutsGuideOpen.value = true;
-  }
-}
+/** `shortcutsGuideOpen` is the switch: Shift + / and Settings set it, the dialog follows. */
+watch(
+  shortcutsGuideOpen,
+  (open) => {
+    if (open && !dialog.value?.open) dialog.value?.showModal();
+    if (!open && dialog.value?.open) dialog.value.close();
+  },
+  { flush: "sync" },
+);
 
-useShortcuts({ "?": toggleGuide }, { whileGuideOpen: true });
+useShortcuts(
+  { "?": () => void (shortcutsGuideOpen.value = !shortcutsGuideOpen.value) },
+  { whileGuideOpen: true },
+);
 useShortcuts({ KeyM: toggleMuted, KeyT: cycleTheme });
 
 /** Esc, the close button and Shift + / all end in the dialog's `close` event. */
@@ -57,6 +63,15 @@ const groups = [
         keys: [["shortcuts.keys.enter"], ["shortcuts.keys.space"]],
         label: "shortcuts.moveToken",
       },
+    ],
+  },
+  {
+    title: "shortcuts.room",
+    rows: [
+      { keys: [["R"]], label: "shortcuts.toggleReady" },
+      { keys: [["C"]], label: "shortcuts.copyLink" },
+      { keys: [["B"]], label: "shortcuts.addBot" },
+      { keys: [["S"]], label: "shortcuts.startGame" },
     ],
   },
 ];
@@ -173,19 +188,5 @@ function keyName(key: string): string {
   align-items: center;
   gap: 4px;
   flex: none;
-}
-
-kbd {
-  min-width: 26px;
-  padding: 3px 7px;
-  border-radius: 7px;
-  border: 1px solid var(--color-border);
-  border-bottom-width: 2px;
-  background: var(--color-fill);
-  font-family: inherit;
-  font-size: var(--text-caption);
-  font-weight: 620;
-  line-height: 1.35;
-  text-align: center;
 }
 </style>

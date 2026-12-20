@@ -233,6 +233,7 @@
     "close": "Schließen",
     "general": "Allgemein",
     "match": "Im Spiel",
+    "room": "Im Raum",
     "showGuide": "Diese Übersicht ein- oder ausblenden",
     "toggleSound": "Ton ein- oder ausschalten",
     "changeTheme": "Design ändern",
@@ -240,6 +241,10 @@
     "roll": "Würfeln",
     "chooseToken": "Stein auswählen",
     "moveToken": "Gewählten Stein bewegen",
+    "toggleReady": "Bereit oder nicht bereit",
+    "copyLink": "Einladungslink kopieren",
+    "addBot": "Roboter-Spieler hinzufügen",
+    "startGame": "Spiel starten",
     "keys": {
       "space": "Leertaste",
       "enter": "Eingabe",

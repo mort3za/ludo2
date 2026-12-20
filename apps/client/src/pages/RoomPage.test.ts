@@ -1,6 +1,7 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { GameState, ServerMessage } from "@ludo/shared";
+import { DEFAULT_GAME_OPTIONS } from "@ludo/shared";
+import type { GameState, LobbyPlayer, ServerMessage } from "@ludo/shared";
 
 let onMessage: (msg: ServerMessage) => void = () => {};
 const createWsConnection = vi.fn(() => ({
@@ -65,6 +66,51 @@ describe("RoomPage", () => {
 
     expect(setResult).toHaveBeenCalledWith(finished);
     expect(push).toHaveBeenCalledWith({ name: "post-game", params: { roomId: "room-1" } });
+    app.unmount();
+  });
+
+  it("takes the room's keyboard shortcuts, by the same rules as the buttons", async () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const app = createApp({ render: () => h(RoomPage, { roomId: "room-1" }) });
+    app.mount(host);
+    resolveRefresh({ token: "tok2" });
+    await vi.waitFor(() => expect(createWsConnection).toHaveBeenCalled());
+    const { send } = createWsConnection.mock.results.at(-1)!.value;
+    const player = (playerId: string, ready: boolean) =>
+      ({ playerId, name: playerId, isBot: false, ready, connected: true }) as LobbyPlayer;
+    const lobby = (players: LobbyPlayer[]) =>
+      onMessage({
+        type: "lobby",
+        players,
+        ownerId: "p1",
+        capacity: 2,
+        options: DEFAULT_GAME_OPTIONS,
+      } as ServerMessage);
+    const press = (code: string) => {
+      const event = new KeyboardEvent("keydown", { code, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      return event;
+    };
+
+    // The room is full and p2 is not ready: no robot, no start.
+    lobby([player("p1", true), player("p2", false)]);
+    await nextTick();
+    expect(press("KeyB").defaultPrevented).toBe(false);
+    expect(press("KeyS").defaultPrevented).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+
+    press("KeyR");
+    expect(send).toHaveBeenLastCalledWith({ type: "ready" });
+
+    lobby([player("p1", true), player("p2", true)]);
+    await nextTick();
+    press("KeyS");
+    expect(send).toHaveBeenLastCalledWith({ type: "start" });
+
+    lobby([player("p1", true)]);
+    await nextTick();
+    press("KeyB");
+    expect(send).toHaveBeenLastCalledWith({ type: "add_bot" });
     app.unmount();
   });
 });

@@ -1,6 +1,9 @@
 import { onMounted, onUnmounted, ref } from "vue";
 
-/** The shortcuts guide is open: the page's own shortcuts wait until it closes. */
+/**
+ * The shortcuts guide is open. Set it to open or close the guide (the dialog
+ * follows it); while it is true, the page's own shortcuts wait.
+ */
 export const shortcutsGuideOpen = ref(false);
 
 /** Input types that take text: their keys belong to the field, not to a shortcut. */

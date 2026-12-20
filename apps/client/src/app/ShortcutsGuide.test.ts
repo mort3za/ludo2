@@ -75,6 +75,22 @@ describe("ShortcutsGuide", () => {
     expect(keys).toEqual(expect.arrayContaining(["Shift", "/", "M", "T", "Space", "Enter"]));
   });
 
+  it("opens when Settings sets the open flag", async () => {
+    const dialog = await mount();
+
+    shortcutsGuideOpen.value = true;
+
+    expect(dialog.open).toBe(true);
+  });
+
+  it("lists the room's shortcuts", async () => {
+    const dialog = await mount();
+    press(shiftSlash);
+
+    expect(dialog.textContent).toContain("In the room");
+    expect(dialog.textContent).toContain("Start the game");
+  });
+
   it("closes from the close button", async () => {
     const dialog = await mount();
     press(shiftSlash);

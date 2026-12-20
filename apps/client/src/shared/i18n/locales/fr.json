@@ -233,6 +233,7 @@
     "close": "Fermer",
     "general": "Général",
     "match": "Pendant une partie",
+    "room": "Dans le salon",
     "showGuide": "Afficher ou masquer ce guide",
     "toggleSound": "Activer ou désactiver le son",
     "changeTheme": "Changer le thème",
@@ -240,6 +241,10 @@
     "roll": "Lancer le dé",
     "chooseToken": "Choisir un pion",
     "moveToken": "Déplacer le pion choisi",
+    "toggleReady": "Prêt ou pas prêt",
+    "copyLink": "Copier le lien d’invitation",
+    "addBot": "Ajouter un joueur robot",
+    "startGame": "Démarrer la partie",
     "keys": {
       "space": "Espace",
       "enter": "Entrée",

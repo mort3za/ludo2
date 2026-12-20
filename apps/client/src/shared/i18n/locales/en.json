@@ -233,6 +233,7 @@
     "close": "Close",
     "general": "General",
     "match": "In a match",
+    "room": "In the room",
     "showGuide": "Show or hide this guide",
     "toggleSound": "Sound on or off",
     "changeTheme": "Change the theme",
@@ -240,6 +241,10 @@
     "roll": "Roll the dice",
     "chooseToken": "Choose a token",
     "moveToken": "Move the chosen token",
+    "toggleReady": "Ready or not ready",
+    "copyLink": "Copy the invite link",
+    "addBot": "Add a robot player",
+    "startGame": "Start the game",
     "keys": {
       "space": "Space",
       "enter": "Enter",

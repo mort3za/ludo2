@@ -6,6 +6,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSound, type SoundPack } from "@/shared/lib/use-sound";
+import { shortcutsGuideOpen } from "@/shared/lib/use-shortcuts";
 
 const { t } = useI18n();
 const { muted, toggleMuted, pack, packs, setPack } = useSound();
@@ -22,6 +23,12 @@ const PACK_KEY: Record<SoundPack, string> = {
 
 function open() {
   popover.value?.showPopover();
+}
+
+/** Swap the popover for the shortcuts guide (a modal; the two never show together). */
+function openShortcuts() {
+  popover.value?.hidePopover();
+  shortcutsGuideOpen.value = true;
 }
 </script>
 
@@ -100,6 +107,19 @@ function open() {
         </span>
       </label>
     </fieldset>
+
+    <!-- Keyboards only: on a touch screen there is nothing to press. -->
+    <button
+      type="button"
+      class="shortcuts-row"
+      data-testid="settings-shortcuts"
+      @click="openShortcuts"
+    >
+      <span class="text-body-sm font-[620]">{{ t("shortcuts.title") }}</span>
+      <span class="flex items-center gap-1 text-caption text-text-faint" dir="ltr">
+        <kbd>Shift</kbd>+<kbd>/</kbd>
+      </span>
+    </button>
   </div>
 </template>
 
@@ -171,6 +191,33 @@ fieldset {
   background: var(--color-accent-soft);
 }
 .pack:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.shortcuts-row {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shortcuts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 10px;
+    border-radius: var(--radius-field);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .shortcuts-row:hover {
+    background: var(--color-fill);
+  }
+}
+.shortcuts-row:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
